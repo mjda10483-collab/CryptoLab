@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoLab — مختبر التشفير التعليمي والعملي</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <!-- ==================== Top Navigation Bar ==================== -->
+    <header class="topbar">
+      <div class="topbar-right">
+        <button
+          type="button"
+          id="sidebarToggleBtn"
+          class="icon-btn mobile-only"
+          aria-label="فتح قائمة الخوارزميات"
+          title="قائمة الخوارزميات"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <button type="button" id="brandHomeBtn" class="brand brand-btn" title="العودة إلى الصفحة الرئيسية">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              <circle cx="12" cy="16" r="1.4" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name" dir="ltr">CryptoLab</span>
+            <span class="brand-tagline">مختبر التشفير التعليمي التفاعلي</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Mode Switcher (3 Modes) -->
+      <nav class="mode-switcher" role="tablist" aria-label="أوضاع المنصة">
+        <button
+          type="button"
+          class="mode-tab"
+          id="tabAcademic"
+          data-mode="academic"
+          role="tab"
+          aria-selected="false"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span>المختبر التعليمي</span>
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
+          id="tabVault"
+          data-mode="vault"
+          role="tab"
+          aria-selected="false"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+          <span>تشفير الرسائل</span>
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
+          id="tabGame"
+          data-mode="game"
+          role="tab"
+          aria-selected="false"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span>تحدي فك الشيفرة</span>
+        </button>
+      </nav>
+
+      <!-- Topbar Utilities: Presenter Mode, Sound FX, Theme -->
+      <div class="topbar-left">
+        <button
+          type="button"
+          id="presenterToggleBtn"
+          class="util-btn"
+          aria-pressed="false"
+          title="تفعيل أو إيقاف وضع عرض المحاضرة (تكبير المسرح البصري وإخفاء القائمة الجانبية)"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span id="presenterLabel" class="util-label">وضع المحاضرة</span>
+        </button>
+
+        <button
+          type="button"
+          id="soundToggleBtn"
+          class="util-btn"
+          aria-pressed="true"
+          title="تشغيل أو كتم المؤثرات الصوتية"
+        >
+          <span class="sound-icon sound-icon-on" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </span>
+          <span class="sound-icon sound-icon-off hidden" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </span>
+          <span id="soundLabel" class="util-label">الصوت</span>
+        </button>
+
+        <button
+          type="button"
+          id="themeToggleBtn"
+          class="theme-btn"
+          aria-label="تبديل الوضع الليلي والنهاري"
+          title="تبديل المظهر"
+        >
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+          <span id="themeLabel" class="theme-label">نهاري</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== Mode 0: Minimalist Luxury Home ==================== -->
+    <main id="homeView" class="view-container home-layout home-minimal">
+      <canvas id="homeCanvas" class="home-canvas" aria-hidden="true"></canvas>
+      <div class="home-ambient-glow" aria-hidden="true"></div>
+
+      <div class="home-min-container">
+        <header class="home-min-hero">
+          <h1 class="home-giant-logo" dir="ltr" data-text="CryptoLab">CryptoLab</h1>
+          <p class="home-min-tagline">عالم التشفير الحي</p>
+        </header>
+
+        <nav class="home-min-cards" aria-label="أقسام المنصة الرئيسية">
+          <!-- 1. Academic Lab -->
+          <button
+            type="button"
+            class="portal-card-min portal-min-academic"
+            data-go-mode="academic"
+            data-portal-accent="#6366f1"
+          >
+            <div class="portal-min-glow" aria-hidden="true"></div>
+            <div class="portal-min-icon" aria-hidden="true">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+            </div>
+            <span class="portal-min-title">المختبر التعليمي</span>
+          </button>
+
+          <!-- 2. Message Vault -->
+          <button
+            type="button"
+            class="portal-card-min portal-min-vault"
+            data-go-mode="vault"
+            data-portal-accent="#22d3ee"
+          >
+            <div class="portal-min-glow" aria-hidden="true"></div>
+            <div class="portal-min-icon" aria-hidden="true">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <rect x="9" y="11" width="6" height="5" rx="1.2"></rect>
+                <path d="M10 11V9a2 2 0 1 1 4 0v2"></path>
+              </svg>
+            </div>
+            <span class="portal-min-title">تشفير الرسائل</span>
+          </button>
+
+          <!-- 3. Codebreaker Game -->
+          <button
+            type="button"
+            class="portal-card-min portal-min-game"
+            data-go-mode="game"
+            data-portal-accent="#fbbf24"
+          >
+            <div class="portal-min-glow" aria-hidden="true"></div>
+            <div class="portal-min-icon" aria-hidden="true">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+            </div>
+            <span class="portal-min-title">تحدي فك الشيفرة</span>
+          </button>
+        </nav>
+      </div>
+    </main>
+
+    <!-- ==================== Mode 1: Academic Lab ==================== -->
+    <main id="academicView" class="view-container academic-layout hidden">
+      <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+      <!-- Sidebar -->
+      <aside id="labSidebar" class="sidebar" aria-label="قائمة خوارزميات التشفير">
+        <div class="sidebar-header">
+          <div class="sidebar-title-group">
+            <h2>خوارزميات المختبر</h2>
+            <span id="sidebarActiveCount" class="badge badge-info">10 نشطة</span>
+          </div>
+          <button
+            type="button"
+            id="sidebarCloseBtn"
+            class="icon-btn mobile-only"
+            aria-label="إغلاق القائمة"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div id="sidebarCategories" class="sidebar-nav">
+          <!-- Dynamically populated from CryptoLab.Ciphers -->
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-tip">
+            <strong>وضع عرض المحاضرة</strong>
+            <p>اضغط <strong>وضع المحاضرة</strong> بالأعلى لإخفاء القائمة وتكبير المسرح التفاعلي للطلاب.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Academic Workspace (Split-Screen Ready) -->
+      <section class="workspace" aria-live="polite">
+        <div class="workspace-inner split-workspace">
+          <!-- Historical Story Banner + Header Controls -->
+          <article id="storyBannerCard" class="story-banner">
+            <div class="story-main">
+              <div id="storyArt" class="story-art" aria-hidden="true"></div>
+              <div class="story-body">
+                <div class="algo-breadcrumb">
+                  <span id="storyEra" class="story-era-pill">روما القديمة • 58 ق.م</span>
+                  <span id="algoCategoryLabel">التشفير الكلاسيكي</span>
+                  <span class="dot">•</span>
+                  <span id="algoEnglishName" dir="ltr">Caesar Cipher</span>
+                </div>
+                <h1 id="algoTitle">شفرة قيصر</h1>
+                <p id="storyText" class="story-text"></p>
+              </div>
+            </div>
+
+            <div class="story-actions">
+              <button type="button" id="loadExampleBtn" class="btn btn-accent">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span>جرّب مثالاً جاهزاً</span>
+              </button>
+
+              <button
+                type="button"
+                id="toggleDetailsBtn"
+                class="btn btn-ghost btn-sm"
+                aria-expanded="false"
+                aria-controls="infoCardCollapsible"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                <span id="toggleDetailsLabel">التفاصيل الأكاديمية والأمان</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Collapsible Academic Info & Security Card -->
+          <article id="infoCardCollapsible" class="card info-card hidden">
+            <div class="info-grid">
+              <div class="info-block">
+                <div class="info-block-title">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                  <span>فكرة وطريقة العمل</span>
+                </div>
+                <p id="algoSummary"></p>
+              </div>
+
+              <div class="info-block">
+                <div class="info-block-title">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="4 7 4 4 20 4 20 7"></polyline>
+                    <line x1="9" y1="20" x2="15" y2="20"></line>
+                    <line x1="12" y1="4" x2="12" y2="20"></line>
+                  </svg>
+                  <span>نوع الإدخال المطلوب</span>
+                </div>
+                <p id="algoInputReq"></p>
+              </div>
+
+              <div class="info-block info-security">
+                <div class="info-block-title">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                  <span>مستوى الأمان ونقطة الضعف</span>
+                </div>
+                <div class="security-level-row">
+                  <span id="algoSecurityBadge" class="badge badge-danger"></span>
+                </div>
+                <p id="algoVulnerability"></p>
+              </div>
+            </div>
+          </article>
+
+          <!-- ==================== Split-Screen Main Area ==================== -->
+          <div class="lab-split-grid">
+            <!-- Column 1 (Compact): Inputs, Controls & Final Output -->
+            <div class="lab-controls-col">
+              <article class="card lab-panel">
+                <div class="card-header compact-header">
+                  <h2>الإدخال والتحكم</h2>
+                  <span id="exampleNotePill" class="example-note hidden"></span>
+                </div>
+
+                <div class="inputs-stack">
+                  <!-- Text Input -->
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <label for="labTextInput" id="labTextLabel">النص</label>
+                      <span id="labTextCounter" class="field-counter" dir="ltr"></span>
+                    </div>
+                    <input
+                      type="text"
+                      id="labTextInput"
+                      class="input-control mono-input"
+                      dir="ltr"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <div class="field-meta-row">
+                      <span id="labTextHint" class="field-hint"></span>
+                    </div>
+                    <div id="labTextError" class="field-error hidden" role="alert"></div>
+                  </div>
+
+                  <!-- Key Input -->
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <label for="labKeyInput" id="labKeyLabel">المفتاح</label>
+                      <div class="field-label-actions">
+                        <button
+                          type="button"
+                          id="labKeyGenBtn"
+                          class="btn btn-gen btn-sm hidden"
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                          </svg>
+                          <span id="labKeyGenLabel">توليد مفتاح عشوائي</span>
+                        </button>
+                        <span id="labKeyCounter" class="field-counter" dir="ltr"></span>
+                      </div>
+                    </div>
+
+                    <!-- Standard Key Input -->
+                    <input
+                      type="text"
+                      id="labKeyInput"
+                      class="input-control mono-input"
+                      dir="ltr"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+
+                    <!-- Caesar Interactive Shift Slider -->
+                    <div id="caesarSliderWrap" class="caesar-slider-wrap hidden">
+                      <div class="caesar-slider-head">
+                        <span>تحريك عجلة قيصر تفاعلياً</span>
+                        <span id="caesarSliderValue" class="badge badge-info" dir="ltr">K = 3</span>
+                      </div>
+                      <input
+                        type="range"
+                        id="caesarShiftSlider"
+                        class="shift-slider"
+                        min="0"
+                        max="25"
+                        value="3"
+                        aria-label="شريط مقدار إزاحة قيصر من 0 إلى 25"
+                      />
+                    </div>
+
+                    <!-- 2x2 Matrix Key Input (Hill Cipher) -->
+                    <div id="labMatrixKeyWrap" class="matrix-input-wrap hidden">
+                      <div class="matrix-bracket-box" dir="ltr" aria-label="مصفوفة المفتاح 2 في 2">
+                        <div class="matrix-grid-2x2">
+                          <input type="text" id="hillK00" class="input-control mono-input matrix-cell" inputmode="numeric" placeholder="k11" aria-label="العنصر الأول الصف الأول" />
+                          <input type="text" id="hillK01" class="input-control mono-input matrix-cell" inputmode="numeric" placeholder="k12" aria-label="العنصر الثاني الصف الأول" />
+                          <input type="text" id="hillK10" class="input-control mono-input matrix-cell" inputmode="numeric" placeholder="k21" aria-label="العنصر الأول الصف الثاني" />
+                          <input type="text" id="hillK11" class="input-control mono-input matrix-cell" inputmode="numeric" placeholder="k22" aria-label="العنصر الثاني الصف الثاني" />
+                        </div>
+                      </div>
+                      <div id="hillMatrixStatus" class="matrix-status hidden"></div>
+                    </div>
+
+                    <!-- RSA Key Generation Inputs (p, q, optional e) -->
+                    <div id="labRsaKeyWrap" class="rsa-input-wrap hidden">
+                      <div class="rsa-inputs-row" dir="ltr">
+                        <div class="rsa-mini-field">
+                          <label for="rsaP">p (أولي)</label>
+                          <input type="text" id="rsaP" class="input-control mono-input" inputmode="numeric" placeholder="61" autocomplete="off" />
+                        </div>
+                        <div class="rsa-mini-field">
+                          <label for="rsaQ">q (أولي)</label>
+                          <input type="text" id="rsaQ" class="input-control mono-input" inputmode="numeric" placeholder="53" autocomplete="off" />
+                        </div>
+                        <div class="rsa-mini-field">
+                          <label for="rsaE">e (اختياري)</label>
+                          <input type="text" id="rsaE" class="input-control mono-input" inputmode="numeric" placeholder="تلقائي" autocomplete="off" />
+                        </div>
+                      </div>
+                      <div id="rsaKeyStatus" class="matrix-status hidden"></div>
+                    </div>
+
+                    <div class="field-meta-row">
+                      <span id="labKeyHint" class="field-hint"></span>
+                    </div>
+                    <div id="labKeyError" class="field-error hidden" role="alert"></div>
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="actions-bar compact-actions">
+                  <div class="actions-primary">
+                    <button type="button" id="labEncryptBtn" class="btn btn-primary">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                      </svg>
+                      <span id="labEncryptBtnLabel">تشفير (Encrypt)</span>
+                    </button>
+                    <button type="button" id="labDecryptBtn" class="btn btn-secondary">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                      </svg>
+                      <span>فك التشفير</span>
+                    </button>
+                  </div>
+
+                  <div class="actions-utils">
+                    <button
+                      type="button"
+                      id="labUseOutputBtn"
+                      class="btn btn-ghost btn-sm"
+                      disabled
+                      title="نقل النتيجة إلى خانة النص لاختبار العملية العكسية"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="17 1 21 5 17 9"></polyline>
+                        <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                        <polyline points="7 23 3 19 7 15"></polyline>
+                        <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                      </svg>
+                      <span>عكس الإدخال</span>
+                    </button>
+                    <button type="button" id="labClearBtn" class="btn btn-ghost btn-sm">
+                      <span>مسح</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Final Output Box -->
+                <div id="labResultBox" class="result-box hidden">
+                  <div class="result-header">
+                    <div class="result-title-group">
+                      <span id="labResultBadge" class="badge badge-success">نتيجة التشفير</span>
+                    </div>
+                    <button type="button" id="labCopyBtn" class="btn btn-copy">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                      <span>نسخ</span>
+                    </button>
+                  </div>
+                  <div id="labResultOutput" class="result-value mono-output" dir="ltr"></div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Column 2 (Wide): Live Visual Stage + Detailed Steps Tabs -->
+            <div class="lab-stage-col">
+              <article class="card stage-shell-card">
+                <div class="stage-shell-header">
+                  <div class="stage-view-tabs" role="tablist" aria-label="عرض المسرح أو الخطوات">
+                    <button
+                      type="button"
+                      id="stageTabVisual"
+                      class="stage-view-tab active"
+                      data-stage-tab="visual"
+                      role="tab"
+                      aria-selected="true"
+                    >
+                      <span>المسرح البصري الحي</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="stageTabSteps"
+                      class="stage-view-tab"
+                      data-stage-tab="steps"
+                      role="tab"
+                      aria-selected="false"
+                    >
+                      <span>خطوات الحل والجداول</span>
+                    </button>
+                  </div>
+
+                  <span id="visualizerModePill" class="badge badge-neutral hidden"></span>
+                </div>
+
+                <!-- Playback Toolbar (Visible on Visual Stage Tab) -->
+                <div id="stagePlaybackBar" class="playback-bar">
+                  <div class="playback-buttons">
+                    <button type="button" id="stagePlayPauseBtn" class="btn btn-primary btn-sm" disabled>
+                      <span id="stagePlayIcon">▶</span>
+                      <span id="stagePlayLabel">تشغيل</span>
+                    </button>
+                    <button type="button" id="stagePrevBtn" class="btn btn-ghost btn-sm" disabled title="الخطوة السابقة">⏮</button>
+                    <button type="button" id="stageNextBtn" class="btn btn-ghost btn-sm" disabled title="الخطوة التالية">⏭</button>
+                    <button type="button" id="stageResetBtn" class="btn btn-ghost btn-sm" disabled title="إعادة من البداية">↺</button>
+                  </div>
+
+                  <div class="playback-meta">
+                    <span id="stageStepCounter" class="badge badge-neutral" dir="ltr">جاهز</span>
+                    <label class="speed-control" for="stageSpeedSelect">
+                      <span>السرعة:</span>
+                      <select id="stageSpeedSelect" class="speed-select" dir="ltr">
+                        <option value="0.5">0.5×</option>
+                        <option value="1" selected>1×</option>
+                        <option value="1.5">1.5×</option>
+                        <option value="2">2×</option>
+                      </select>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Visual Stage Panel -->
+                <div id="stageVisualPanel" class="stage-panel">
+                  <div id="liveStageCanvas" class="live-stage-canvas"></div>
+                </div>
+
+                <!-- Detailed Steps & Tables Panel -->
+                <div id="stageStepsPanel" class="stage-panel stage-steps-scroll hidden">
+                  <div id="visualizerEmpty" class="visualizer-empty">
+                    <div class="empty-icon" aria-hidden="true">
+                      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                      </svg>
+                    </div>
+                    <p>نفّذ عملية التشفير أو اضغط <strong>«جرّب مثالاً جاهزاً»</strong> لاستعراض جميع الخطوات الحسابية والجداول بالتفصيل.</p>
+                  </div>
+                  <div id="visualizerContent" class="visualizer-content hidden"></div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== Mode 2: Message Vault ==================== -->
+    <main id="vaultView" class="view-container vault-layout hidden">
+      <div class="vault-container">
+        <!-- Vault Hero with Animated Padlock -->
+        <section class="vault-hero">
+          <div id="vaultAnimLock" class="vault-hero-icon vault-lock-visual" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path class="vault-lock-shackle" d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+              <circle cx="12" cy="16" r="1.5" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div class="vault-hero-text">
+            <h1>خزنة تشفير الرسائل <span dir="ltr" class="en-inline">Message Vault</span></h1>
+            <p>تشفير عملي حقيقي للرسائل العربية والإنجليزية والإيموجي باستخدام معيار <strong>AES-256-GCM</strong> واشتقاق المفاتيح <strong>PBKDF2-SHA256</strong> عبر واجهة المتصفح الأصلية <code dir="ltr">Web Crypto API</code>.</p>
+          </div>
+        </section>
+
+        <!-- Vault Tabs Card -->
+        <section class="card vault-card">
+          <div class="vault-tabs" role="tablist" aria-label="عمليات خزنة الرسائل">
+            <button
+              type="button"
+              id="vaultTabEncrypt"
+              class="vault-tab active"
+              data-vault-tab="encrypt"
+              role="tab"
+              aria-selected="true"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>تشفير رسالة</span>
+            </button>
+            <button
+              type="button"
+              id="vaultTabDecrypt"
+              class="vault-tab"
+              data-vault-tab="decrypt"
+              role="tab"
+              aria-selected="false"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+              </svg>
+              <span>فك تشفير رسالة</span>
+            </button>
+          </div>
+
+          <!-- Encrypt Panel -->
+          <div id="vaultEncryptPanel" class="vault-panel">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="vaultPlainInput">الرسالة الأصلية</label>
+                <span id="vaultPlainStats" class="field-counter">0 حرف</span>
+              </div>
+              <textarea
+                id="vaultPlainInput"
+                class="textarea-control"
+                rows="5"
+                placeholder="اكتب رسالتك هنا باللغة العربية أو الإنجليزية مع الإيموجي 🔐✨..."
+              ></textarea>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="vaultEncPassInput">كلمة السر السرية</label>
+                <span class="field-hint">تُستخدم لاشتقاق مفتاح AES-256 عشوائياً عبر Salt فريد</span>
+              </div>
+              <div class="password-wrap">
+                <input
+                  type="password"
+                  id="vaultEncPassInput"
+                  class="input-control"
+                  placeholder="أدخل كلمة سر قوية..."
+                  autocomplete="new-password"
+                />
+                <button
+                  type="button"
+                  class="password-toggle"
+                  data-toggle-password="vaultEncPassInput"
+                  aria-label="إظهار أو إخفاء كلمة السر"
+                >
+                  إظهار
+                </button>
+              </div>
+              <div id="vaultStrengthWrap" class="strength-wrap hidden">
+                <div class="strength-bar">
+                  <div id="vaultStrengthFill" class="strength-fill"></div>
+                </div>
+                <span id="vaultStrengthLabel" class="strength-label"></span>
+              </div>
+            </div>
+
+            <div id="vaultEncError" class="alert alert-error hidden" role="alert"></div>
+
+            <div class="vault-actions">
+              <button type="button" id="vaultEncryptBtn" class="btn btn-primary btn-lg">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span>تشفير الرسالة الآن</span>
+              </button>
+              <button type="button" id="vaultEncClearBtn" class="btn btn-ghost">مسح الحقول</button>
+            </div>
+
+            <div id="vaultEncResultBox" class="result-box hidden">
+              <div class="result-header">
+                <div class="result-title-group">
+                  <span class="badge badge-success">تم التشفير بنجاح</span>
+                  <span id="vaultEncMeta" class="result-subtitle" dir="ltr">AES-256-GCM • Base64</span>
+                </div>
+                <div class="result-header-actions">
+                  <button type="button" id="vaultSendToDecryptBtn" class="btn btn-ghost btn-sm">
+                    تجربة فك التشفير ↗
+                  </button>
+                  <button type="button" id="vaultCopyCipherBtn" class="btn btn-copy">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span>نسخ Base64</span>
+                  </button>
+                </div>
+              </div>
+              <div id="vaultEncOutput" class="result-value mono-output break-all" dir="ltr"></div>
+            </div>
+          </div>
+
+          <!-- Decrypt Panel -->
+          <div id="vaultDecryptPanel" class="vault-panel hidden">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="vaultCipherInput">النص المشفر (بصيغة Base64)</label>
+                <span class="field-hint">الصق النص المشفر الناتج من CryptoLab</span>
+              </div>
+              <textarea
+                id="vaultCipherInput"
+                class="textarea-control mono-input"
+                dir="ltr"
+                rows="4"
+                placeholder="Paste Base64 ciphertext here..."
+                spellcheck="false"
+              ></textarea>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="vaultDecPassInput">كلمة السر</label>
+                <span class="field-hint">يجب أن تطابق كلمة السر المستخدمة أثناء التشفير</span>
+              </div>
+              <div class="password-wrap">
+                <input
+                  type="password"
+                  id="vaultDecPassInput"
+                  class="input-control"
+                  placeholder="أدخل كلمة السر لفك التشفير..."
+                  autocomplete="current-password"
+                />
+                <button
+                  type="button"
+                  class="password-toggle"
+                  data-toggle-password="vaultDecPassInput"
+                  aria-label="إظهار أو إخفاء كلمة السر"
+                >
+                  إظهار
+                </button>
+              </div>
+            </div>
+
+            <div id="vaultDecError" class="alert alert-error hidden" role="alert"></div>
+
+            <div class="vault-actions">
+              <button type="button" id="vaultDecryptBtn" class="btn btn-primary btn-lg">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                </svg>
+                <span>فك تشفير الرسالة</span>
+              </button>
+              <button type="button" id="vaultDecClearBtn" class="btn btn-ghost">مسح الحقول</button>
+            </div>
+
+            <div id="vaultDecResultBox" class="result-box hidden">
+              <div class="result-header">
+                <div class="result-title-group">
+                  <span class="badge badge-success">تم التحقق وفك التشفير</span>
+                  <span class="result-subtitle">الرسالة الأصلية</span>
+                </div>
+                <button type="button" id="vaultCopyPlainBtn" class="btn btn-copy">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>نسخ الرسالة</span>
+                </button>
+              </div>
+              <div id="vaultDecOutput" class="result-value decrypted-text"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Privacy Assurance Bar -->
+        <footer class="vault-privacy">
+          <div class="privacy-chip">
+            <span class="status-dot"></span>
+            <span>تشفير محلي 100% داخل المتصفح — لا تُرسل رسائلك أو كلمات السر إلى أي خادم.</span>
+          </div>
+          <div class="privacy-specs" dir="ltr">
+            <span>AES-256-GCM</span>
+            <span>•</span>
+            <span>PBKDF2-SHA256</span>
+            <span>•</span>
+            <span>128-bit Auth Tag</span>
+            <span>•</span>
+            <span>Random 16B Salt &amp; 12B IV</span>
+          </div>
+        </footer>
+      </div>
+    </main>
+
+    <!-- ==================== Mode 3: Codebreaker Game ==================== -->
+    <main id="gameView" class="view-container vault-layout hidden">
+      <div class="vault-container game-container">
+        <section class="vault-hero game-hero">
+          <div class="vault-hero-icon game-hero-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+          <div class="vault-hero-text">
+            <h1>تحدي فك الشيفرة <span dir="ltr" class="en-inline">Codebreaker</span></h1>
+            <p>اختبر ذكاءك التشفيري عبر تحديات عملية متجددة في 3 مستويات: مبتدئ، متوسط، ومحترف. اكسر الشيفرات، احصد النقاط، واستعن بالتلميحات عند الحاجة!</p>
+          </div>
+        </section>
+
+        <section id="gameRoot" class="card game-shell-card">
+          <!-- Dynamically rendered by CryptoLab.Game -->
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Portal Shockwave Transition Overlay -->
+  <div id="portalTransitionLayer" class="portal-transition-layer hidden" aria-hidden="true"></div>
+
+  <!-- Custom Magnetic Interactive Cursor -->
+  <div id="customCursorDot" class="cx-cursor-dot is-hidden" aria-hidden="true"></div>
+  <div id="customCursorRing" class="cx-cursor-ring is-hidden" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Scripts loaded in order (zero external libraries, works directly on file://) -->
+  <script src="sound.js"></script>
+  <script src="ciphers.js"></script>
+  <script src="vault.js"></script>
+  <script src="stage.js"></script>
+  <script src="game.js"></script>
+  <script src="home_fx.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
