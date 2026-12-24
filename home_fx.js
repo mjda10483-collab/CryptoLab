@@ -267,13 +267,13 @@
   function initCustomCursor() {
     const isFinePointer =
       global.matchMedia && global.matchMedia('(pointer: fine) and (hover: hover)').matches;
-    if (!isFinePointer) return;
+    const isCoarseOnly =
+      global.matchMedia && global.matchMedia('(pointer: coarse)').matches && !isFinePointer;
+    if (!isFinePointer || isCoarseOnly) return;
 
     const dot = document.getElementById('customCursorDot');
     const ring = document.getElementById('customCursorRing');
     if (!dot || !ring) return;
-
-    document.body.classList.add('has-custom-cursor');
 
     let mx = -100;
     let my = -100;
@@ -282,8 +282,53 @@
     let visible = false;
     let magneticTarget = null;
     let overText = false;
+    let touchDetected = false;
+    let cursorEnabled = false;
+    let rafId = null;
+
+    function syncCursorAvailability() {
+      const shouldEnable = !touchDetected && global.innerWidth >= 768;
+      if (shouldEnable === cursorEnabled) return;
+      cursorEnabled = shouldEnable;
+
+      if (cursorEnabled) {
+        document.body.classList.add('has-custom-cursor');
+        if (!rafId) rafId = requestAnimationFrame(animateCursor);
+      } else {
+        document.body.classList.remove('has-custom-cursor');
+        visible = false;
+        magneticTarget = null;
+        dot.classList.add('is-hidden');
+        ring.classList.add('is-hidden');
+        ring.classList.remove('is-magnetic', 'is-pressed');
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+    }
+
+    function disableOnTouch() {
+      if (touchDetected) return;
+      touchDetected = true;
+      syncCursorAvailability();
+    }
+
+    // Immediately disable custom cursor on any touch interaction
+    document.addEventListener('touchstart', disableOnTouch, { passive: true });
+    document.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.pointerType === 'touch') disableOnTouch();
+      },
+      { passive: true }
+    );
+    global.addEventListener('resize', syncCursorAvailability, { passive: true });
+
+    syncCursorAvailability();
 
     function spawnRipple(x, y) {
+      if (!cursorEnabled) return;
       const ripple = document.createElement('span');
       ripple.className = 'cx-click-ripple';
       ripple.style.left = `${x}px`;
@@ -295,6 +340,7 @@
     document.addEventListener(
       'mousemove',
       (e) => {
+        if (!cursorEnabled) return;
         mx = e.clientX;
         my = e.clientY;
         if (!visible) {
@@ -333,7 +379,7 @@
     });
 
     document.addEventListener('mousedown', (e) => {
-      if (overText) return;
+      if (!cursorEnabled || overText) return;
       ring.classList.add('is-pressed');
       spawnRipple(e.clientX, e.clientY);
     });
@@ -343,6 +389,10 @@
     });
 
     function animateCursor() {
+      if (!cursorEnabled) {
+        rafId = null;
+        return;
+      }
       if (visible && !overText) {
         let targetX = mx;
         let targetY = my;
@@ -362,10 +412,8 @@
         dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
         ring.style.transform = `translate3d(${rx.toFixed(2)}px, ${ry.toFixed(2)}px, 0)`;
       }
-      requestAnimationFrame(animateCursor);
+      rafId = requestAnimationFrame(animateCursor);
     }
-
-    requestAnimationFrame(animateCursor);
   }
 
   /* =========================================================================
@@ -373,8 +421,12 @@
    * ========================================================================= */
 
   function initPortalCardTilt() {
+    const canHover = global.matchMedia && global.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!canHover) return;
+
     document.querySelectorAll('.portal-card-min').forEach((card) => {
       card.addEventListener('mousemove', (e) => {
+        if (global.innerWidth < 768) return;
         const rect = card.getBoundingClientRect();
         const px = (e.clientX - rect.left) / rect.width;
         const py = (e.clientY - rect.top) / rect.height;

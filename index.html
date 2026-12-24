@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CryptoLab — مختبر التشفير التعليمي والعملي</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23090e1a'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='17' y='29' width='30' height='21' rx='5' fill='url(%23g)'/%3E%3Cpath d='M23 29v-6a9 9 0 0 1 18 0v6' fill='none' stroke='%2322d3ee' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='39.5' r='3' fill='%23090e1a'/%3E%3C/svg%3E"
+  />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -153,8 +158,63 @@
           </span>
           <span id="themeLabel" class="theme-label">نهاري</span>
         </button>
+
+        <!-- Mobile Hamburger Menu (< 768px) -->
+        <button
+          type="button"
+          id="mobileMenuBtn"
+          class="icon-btn mobile-nav-trigger"
+          aria-label="فتح قائمة التنقل"
+          aria-expanded="false"
+          aria-controls="mobileNavDropdown"
+          title="القائمة"
+        >
+          <svg class="mob-icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+          <svg class="mob-icon-close hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
     </header>
+
+    <!-- Mobile Navigation Dropdown (< 768px) -->
+    <div id="mobileNavBackdrop" class="mobile-nav-backdrop hidden" aria-hidden="true"></div>
+    <nav id="mobileNavDropdown" class="mobile-nav-dropdown hidden" aria-label="قائمة تنقل الموبايل">
+      <button type="button" class="mobile-nav-item" id="mobTabAcademic" data-mobile-mode="academic">
+        <span class="mobile-nav-icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+        </span>
+        <span class="mobile-nav-text">المختبر التعليمي</span>
+        <span class="mobile-nav-arrow">←</span>
+      </button>
+      <button type="button" class="mobile-nav-item" id="mobTabVault" data-mobile-mode="vault">
+        <span class="mobile-nav-icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </span>
+        <span class="mobile-nav-text">تشفير الرسائل</span>
+        <span class="mobile-nav-arrow">←</span>
+      </button>
+      <button type="button" class="mobile-nav-item" id="mobTabGame" data-mobile-mode="game">
+        <span class="mobile-nav-icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </span>
+        <span class="mobile-nav-text">تحدي فك الشيفرة</span>
+        <span class="mobile-nav-arrow">←</span>
+      </button>
+    </nav>
 
     <!-- ==================== Mode 0: Minimalist Luxury Home ==================== -->
     <main id="homeView" class="view-container home-layout home-minimal">
@@ -261,6 +321,18 @@
       <!-- Main Academic Workspace (Split-Screen Ready) -->
       <section class="workspace" aria-live="polite">
         <div class="workspace-inner split-workspace">
+          <!-- Mobile Algorithm Switcher Bar (< 768px) -->
+          <div id="mobileAlgoBar" class="mobile-algo-bar">
+            <button type="button" id="mobileAlgoPickerBtn" class="btn btn-secondary btn-sm mobile-algo-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+              <span>تبديل الخوارزمية (11 خوارزمية)</span>
+            </button>
+          </div>
+
           <!-- Historical Story Banner + Header Controls -->
           <article id="storyBannerCard" class="story-banner">
             <div class="story-main">
@@ -551,7 +623,22 @@
                     </button>
                   </div>
 
-                  <span id="visualizerModePill" class="badge badge-neutral hidden"></span>
+                  <div class="stage-header-actions">
+                    <span id="visualizerModePill" class="badge badge-neutral hidden"></span>
+                    <button
+                      type="button"
+                      id="printStepsBtn"
+                      class="btn btn-ghost btn-sm print-steps-btn"
+                      title="طباعة أو حفظ خطوات الحل كملف PDF منسق"
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                        <rect x="6" y="14" width="12" height="8"></rect>
+                      </svg>
+                      <span>طباعة / PDF</span>
+                    </button>
+                  </div>
                 </div>
 
                 <!-- Playback Toolbar (Visible on Visual Stage Tab) -->
@@ -723,6 +810,9 @@
                   <span id="vaultEncMeta" class="result-subtitle" dir="ltr">AES-256-GCM • Base64</span>
                 </div>
                 <div class="result-header-actions">
+                  <button type="button" id="vaultCopyLinkBtn" class="btn btn-accent btn-sm">
+                    <span>نسخ رابط سري 🔗</span>
+                  </button>
                   <button type="button" id="vaultSendToDecryptBtn" class="btn btn-ghost btn-sm">
                     تجربة فك التشفير ↗
                   </button>
@@ -851,6 +941,73 @@
         </section>
       </div>
     </main>
+
+    <!-- ==================== Global Minimal Footer ==================== -->
+    <footer id="appFooter" class="app-footer">
+      <div class="footer-credit">
+        <span>صُمم وطُوّر بواسطة <strong>مجد العمري</strong></span>
+        <span class="dot">•</span>
+        <span dir="ltr">CryptoLab © 2026</span>
+      </div>
+      <button type="button" id="aboutDevBtn" class="footer-about-btn">
+        <span>عن المطوّر</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- About Developer Glassmorphism Modal -->
+  <div id="aboutDevModal" class="dev-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="devModalTitle">
+    <div id="aboutDevBackdrop" class="dev-modal-backdrop" aria-hidden="true"></div>
+    <div class="dev-modal-card">
+      <button type="button" id="aboutDevCloseBtn" class="icon-btn dev-modal-close" aria-label="إغلاق النافذة">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="dev-avatar" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <rect x="9" y="11" width="6" height="5" rx="1.2"></rect>
+          <path d="M10 11V9a2 2 0 1 1 4 0v2"></path>
+        </svg>
+      </div>
+
+      <h2 id="devModalTitle" class="dev-name">مجد العمري</h2>
+      <span class="badge badge-info">Cybersecurity &amp; Cryptography</span>
+      <p class="dev-bio">
+        طالبة أمن سيبراني وشغوفة بالتشفير وتطوير الويب؛ طوّرت منصة <strong>CryptoLab</strong> لتكون مختبراً تعليمياً وعملياً يقرّب مفاهيم التشفير الحديثة والكلاسيكية بطريقة بصرية ممتعة.
+      </p>
+
+      <div class="dev-social-links">
+        <a
+          href="https://github.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="dev-social-btn"
+          aria-label="حساب GitHub"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.16-.02-2.1-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.98 10.98 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.7 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+          </svg>
+          <span dir="ltr">GitHub</span>
+        </a>
+
+        <a
+          href="https://linkedin.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="dev-social-btn"
+          aria-label="حساب LinkedIn"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+          </svg>
+          <span dir="ltr">LinkedIn</span>
+        </a>
+      </div>
+    </div>
   </div>
 
   <!-- Portal Shockwave Transition Overlay -->

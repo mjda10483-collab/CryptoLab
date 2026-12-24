@@ -4629,3 +4629,777 @@ body.has-custom-cursor textarea {
     height: 64px;
   }
 }
+
+/* ==========================================================================
+   Phase 7: Mobile Experience (< 768px), Hamburger Menu & Overflow Protection
+   ========================================================================== */
+
+/* Global overflow safety & Grid min-width guard */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.app-shell,
+.view-container,
+.workspace,
+.workspace-inner,
+.lab-controls-col,
+.lab-stage-col,
+.stage-shell-card,
+.stage-panel,
+.live-stage-canvas,
+.stage-vertical-wrap,
+.card,
+.vault-container,
+.game-container,
+.game-question-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Desktop defaults: hide mobile-only nav elements */
+.mobile-nav-trigger,
+.mobile-nav-dropdown,
+.mobile-nav-backdrop,
+.mobile-algo-bar {
+  display: none;
+}
+
+/* Touch & Mobile Safety Net: Never show custom cursor on touch/small screens */
+@media (hover: none), (pointer: coarse), (max-width: 767px) {
+  .cx-cursor-dot,
+  .cx-cursor-ring,
+  .cx-click-ripple {
+    display: none !important;
+  }
+
+  body.has-custom-cursor,
+  body.has-custom-cursor button,
+  body.has-custom-cursor a,
+  body.has-custom-cursor select {
+    cursor: auto !important;
+  }
+}
+
+/* ==================== Mobile Layout (< 768px) ==================== */
+@media (max-width: 767px) {
+  :root {
+    --topbar-height: 58px;
+  }
+
+  /* Clean Mobile Topbar: Logo on Right, 3 Compact Icon Buttons on Left */
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .topbar-right,
+  .topbar-left {
+    gap: 6px;
+  }
+
+  /* Hide desktop mode tabs, sidebar button in topbar, and presenter button */
+  .mode-switcher,
+  #sidebarToggleBtn,
+  #presenterToggleBtn {
+    display: none !important;
+  }
+
+  /* Compact Brand on Right */
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .brand-name {
+    font-size: 1.02rem;
+  }
+
+  .brand-tagline {
+    display: none !important;
+  }
+
+  /* Compact Icon-Only Sound, Theme & Hamburger Buttons on Left */
+  #soundToggleBtn,
+  #themeToggleBtn,
+  .mobile-nav-trigger {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .util-label,
+  .theme-label {
+    display: none !important;
+  }
+
+  .mobile-nav-trigger.is-open {
+    background: var(--accent-primary-soft);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+  }
+
+  /* Sleek Mobile Dropdown Menu */
+  .mobile-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: var(--topbar-height) 0 0 0;
+    background: rgba(2, 6, 23, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 44;
+  }
+
+  .mobile-nav-dropdown {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: fixed;
+    top: var(--topbar-height);
+    left: 0;
+    right: 0;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-strong);
+    padding: 12px 14px 14px;
+    box-shadow: var(--shadow-md);
+    z-index: 45;
+    animation: mobileDropIn 190ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes mobileDropIn {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .mobile-nav-item {
+    width: 100%;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-alt);
+    color: var(--text-primary);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-align: right;
+    transition: all var(--transition-fast);
+  }
+
+  .mobile-nav-item.active {
+    background: var(--accent-primary-soft);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+  }
+
+  .mobile-nav-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--bg-surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mobile-nav-item.active .mobile-nav-icon {
+    background: var(--accent-primary);
+    color: #ffffff;
+  }
+
+  .mobile-nav-text {
+    flex: 1;
+  }
+
+  .mobile-nav-arrow {
+    opacity: 0.55;
+    font-size: 0.9rem;
+  }
+
+  /* Mobile Algorithm Switcher Bar inside Academic Lab */
+  .mobile-algo-bar {
+    display: flex;
+    width: 100%;
+  }
+
+  .mobile-algo-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 14px;
+  }
+
+  /* Mobile Workspace, Vault & Game Spacing */
+  .workspace {
+    padding: 12px 12px 36px;
+    overflow-x: hidden;
+  }
+
+  .vault-layout {
+    padding: 14px 12px 38px;
+    overflow-x: hidden;
+  }
+
+  .card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .story-banner {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .story-main {
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .story-art {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+  }
+
+  .story-body h1 {
+    font-size: 1.18rem;
+  }
+
+  .story-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .story-actions .btn {
+    width: 100%;
+  }
+
+  /* Split-Screen & Stage Adjustments */
+  .stage-shell-card {
+    min-height: auto;
+  }
+
+  .stage-shell-header,
+  .playback-bar {
+    padding: 10px 12px;
+  }
+
+  .stage-panel {
+    padding: 12px;
+  }
+
+  .stage-steps-scroll {
+    max-height: none;
+  }
+
+  .live-stage-canvas {
+    min-height: 240px;
+  }
+
+  .stage-view-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stage-view-tab {
+    padding: 7px 8px;
+    font-size: 0.8rem;
+  }
+
+  .playback-bar {
+    justify-content: center;
+  }
+
+  /* Visualizers Mobile Fit (Zero Page Overflow) */
+  .caesar-wheel-svg {
+    max-width: 270px;
+  }
+
+  .stage-playfair-wrap {
+    overflow-x: auto;
+  }
+
+  .pf-board-stage {
+    max-width: 100%;
+  }
+
+  .aes-cell {
+    width: 35px;
+    height: 35px;
+    font-size: 0.76rem;
+    border-radius: 6px;
+  }
+
+  .aes-matrix-4x4 {
+    padding: 6px;
+    gap: 4px;
+  }
+
+  .aes-matrix-row {
+    gap: 4px;
+  }
+
+  .aes-stage-board {
+    padding: 12px 8px;
+  }
+
+  .bit-grid-256 {
+    gap: 2px;
+  }
+
+  .bit-dot {
+    font-size: 0.5rem;
+    border-radius: 3px;
+  }
+
+  .rsa-inputs-row {
+    gap: 6px;
+  }
+
+  .matrix-grid-2x2 {
+    grid-template-columns: repeat(2, 58px);
+  }
+
+  .result-value {
+    font-size: 0.96rem;
+    padding: 11px 12px;
+  }
+
+  .formula-pill {
+    font-size: 0.84rem;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  /* Message Vault Mobile Fit */
+  .vault-hero {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .vault-hero-text h1 {
+    font-size: 1.18rem;
+  }
+
+  .vault-panel {
+    padding: 14px;
+  }
+
+  .vault-actions .btn-lg {
+    width: 100%;
+  }
+
+  /* Codebreaker Mobile Fit */
+  .game-top-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .game-levels {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .game-level-btn {
+    justify-content: center;
+    padding: 7px 6px;
+    font-size: 0.8rem;
+  }
+
+  .game-stats {
+    justify-content: space-between;
+  }
+
+  .game-stat-pill {
+    flex: 1;
+    justify-content: center;
+    font-size: 0.76rem;
+    padding: 5px 8px;
+  }
+
+  .game-question-card {
+    padding: 14px;
+  }
+
+  .game-artifact {
+    font-size: 0.94rem;
+    padding: 12px 10px;
+  }
+
+  .game-text-answer-row {
+    flex-direction: column;
+  }
+
+  .game-text-answer-row .input-control,
+  .game-text-answer-row .btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .game-feedback {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Toast positioned neatly above bottom edge */
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 380px) {
+  .compact-actions .actions-primary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Phase 8: Developer Footer, Glassmorphism About Modal & Print / PDF Styles
+   ========================================================================== */
+
+.stage-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Global Minimal Footer */
+.app-footer {
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  padding: 7px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  z-index: 35;
+}
+
+.footer-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.footer-credit strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.footer-credit .dot {
+  opacity: 0.45;
+}
+
+.footer-about-btn {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+  padding: 3px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: all var(--transition-fast);
+}
+
+.footer-about-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+}
+
+/* About Developer Glassmorphism Modal */
+.dev-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 6000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.dev-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.dev-modal-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 24px;
+  padding: 32px 26px 26px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: rgba(17, 24, 39, 0.72);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1.5px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(99, 102, 241, 0.18);
+  animation: modalPopIn 240ms cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+
+[data-theme="light"] .dev-modal-card {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(148, 163, 184, 0.42);
+  box-shadow: 0 24px 54px -16px rgba(15, 23, 42, 0.22);
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dev-modal-close {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  border-radius: 50%;
+}
+
+.dev-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(99, 102, 241, 0.38);
+  margin-bottom: 4px;
+}
+
+.dev-name {
+  margin: 0;
+  font-size: 1.38rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.dev-bio {
+  margin: 6px 0 8px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+.dev-social-links {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.dev-social-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  border: 1.5px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition: all var(--transition-fast);
+}
+
+.dev-social-btn:hover {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 767px) {
+  .app-footer {
+    padding: 8px 12px;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.74rem;
+  }
+
+  .stage-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* ==========================================================================
+   Clean Print / Save as PDF Layout (@media print)
+   ========================================================================== */
+@media print {
+  @page {
+    margin: 14mm;
+    size: A4;
+  }
+
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    --bg-app: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-surface-alt: #f8fafc;
+    --bg-code: #f1f5f9;
+    --bg-hover: #f1f5f9;
+    --border-subtle: #cbd5e1;
+    --border-strong: #94a3b8;
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+    --accent-primary: #3730a3;
+    --accent-primary-soft: #eef2ff;
+    --accent-secondary: #0e7490;
+    --accent-secondary-soft: #ecfeff;
+    --accent-amber: #b45309;
+    --accent-amber-soft: #fffbeb;
+    --success: #047857;
+    --success-soft: #ecfdf5;
+    --danger: #b91c1c;
+    --danger-soft: #fef2f2;
+  }
+
+  html,
+  body,
+  .app-shell,
+  .view-container,
+  .workspace,
+  .stage-steps-scroll {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  /* Hide non-printable chrome & interactive controls */
+  .topbar,
+  .sidebar,
+  .sidebar-backdrop,
+  .app-footer,
+  .mobile-nav-dropdown,
+  .mobile-nav-backdrop,
+  .mobile-algo-bar,
+  .story-actions,
+  .actions-bar,
+  .btn-copy,
+  .btn-gen,
+  .caesar-slider-wrap,
+  .stage-shell-header,
+  .playback-bar,
+  #stageVisualPanel,
+  #homeView,
+  #vaultView,
+  #gameView,
+  .dev-modal-overlay,
+  .portal-transition-layer,
+  .cx-cursor-dot,
+  .cx-cursor-ring,
+  .toast,
+  .avalanche-presets {
+    display: none !important;
+  }
+
+  #academicView {
+    display: block !important;
+  }
+
+  .workspace {
+    padding: 0 !important;
+  }
+
+  .lab-split-grid {
+    display: block !important;
+  }
+
+  .lab-controls-col {
+    margin-bottom: 14px;
+  }
+
+  /* Always reveal Detailed Steps & Academic Info on print */
+  #stageStepsPanel {
+    display: block !important;
+    padding: 0 !important;
+  }
+
+  #infoCardCollapsible {
+    display: block !important;
+    margin-bottom: 12px;
+  }
+
+  .story-banner,
+  .card,
+  .sdes-stage,
+  .info-block,
+  .result-box {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .story-banner {
+    margin-bottom: 12px;
+  }
+
+  .step-table,
+  .sbox-matrix,
+  .pf-table {
+    font-size: 0.78rem !important;
+  }
+
+  .step-table tr,
+  .sdes-row,
+  .hill-block-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

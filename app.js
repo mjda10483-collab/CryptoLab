@@ -18,6 +18,7 @@
     mode: 'home', // 'home' | 'academic' | 'vault' | 'game'
     activeAlgoId: 'caesar',
     lastOutput: '',
+    lastVaultCipher: '',
     vaultTab: 'encrypt', // 'encrypt' | 'decrypt'
     stageTab: 'visual', // 'visual' | 'steps'
     presenterMode: false,
@@ -230,6 +231,29 @@
   function setSidebarOpen(isOpen) {
     $('labSidebar').classList.toggle('open', isOpen);
     $('sidebarBackdrop').classList.toggle('open', isOpen);
+    if (isOpen) setMobileMenuOpen(false);
+  }
+
+  function setMobileMenuOpen(isOpen) {
+    const dropdown = $('mobileNavDropdown');
+    const backdrop = $('mobileNavBackdrop');
+    const btn = $('mobileMenuBtn');
+    if (!dropdown || !backdrop || !btn) return;
+
+    dropdown.classList.toggle('hidden', !isOpen);
+    backdrop.classList.toggle('hidden', !isOpen);
+    btn.classList.toggle('is-open', isOpen);
+    btn.setAttribute('aria-expanded', String(isOpen));
+
+    const openIcon = btn.querySelector('.mob-icon-open');
+    const closeIcon = btn.querySelector('.mob-icon-close');
+    if (openIcon) openIcon.classList.toggle('hidden', isOpen);
+    if (closeIcon) closeIcon.classList.toggle('hidden', !isOpen);
+
+    if (isOpen) {
+      $('labSidebar').classList.remove('open');
+      $('sidebarBackdrop').classList.remove('open');
+    }
   }
 
   function switchMode(mode) {
@@ -252,6 +276,15 @@
 
     $('tabGame').classList.toggle('active', isGame);
     $('tabGame').setAttribute('aria-selected', String(isGame));
+
+    // Sync mobile dropdown active state & close menu
+    const mobAc = $('mobTabAcademic');
+    const mobVa = $('mobTabVault');
+    const mobGa = $('mobTabGame');
+    if (mobAc) mobAc.classList.toggle('active', isAcademic);
+    if (mobVa) mobVa.classList.toggle('active', isVault);
+    if (mobGa) mobGa.classList.toggle('active', isGame);
+    setMobileMenuOpen(false);
 
     // Only show mobile sidebar hamburger & Presenter Mode button in Academic Lab
     $('sidebarToggleBtn').style.visibility = isAcademic ? 'visible' : 'hidden';
@@ -2288,6 +2321,7 @@
 
     try {
       const { base64, metadata } = await Vault.encryptMessage(plain, pass);
+      state.lastVaultCipher = base64;
       $('vaultEncMeta').textContent = `${metadata.algorithm} • ${metadata.totalBytes} bytes (Base64)`;
       resBox.classList.remove('hidden');
 
@@ -2396,14 +2430,50 @@
       if (Sound) Sound.tick();
     });
 
-    // Presenter Mode Toggle (+ Escape key to exit)
+    // Mobile Hamburger Dropdown Menu (< 768px)
+    $('mobileMenuBtn').addEventListener('click', () => {
+      const willOpen = $('mobileNavDropdown').classList.contains('hidden');
+      setMobileMenuOpen(willOpen);
+      if (Sound) Sound.tick();
+    });
+    $('mobileNavBackdrop').addEventListener('click', () => setMobileMenuOpen(false));
+    document.querySelectorAll('[data-mobile-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-mobile-mode');
+        if (target) {
+          switchMode(target);
+          if (Sound) Sound.tick();
+        }
+      });
+    });
+
+    // Mobile Academic Lab Algorithm Picker Button
+    const mobAlgoBtn = $('mobileAlgoPickerBtn');
+    if (mobAlgoBtn) {
+      mobAlgoBtn.addEventListener('click', () => {
+        setSidebarOpen(true);
+        if (Sound) Sound.tick();
+      });
+    }
+
+    // Close mobile dropdown cleanly if viewport expands to desktop
+    global.addEventListener(
+      'resize',
+      () => {
+        if (global.innerWidth >= 768) setMobileMenuOpen(false);
+      },
+      { passive: true }
+    );
+
+    // Presenter Mode Toggle (+ Escape key to exit Presenter or Mobile Menu)
     $('presenterToggleBtn').addEventListener('click', () => {
       setPresenterMode(!state.presenterMode);
       if (Sound) Sound.tick();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && state.presenterMode) {
-        setPresenterMode(false);
+      if (e.key === 'Escape') {
+        if (state.presenterMode) setPresenterMode(false);
+        setMobileMenuOpen(false);
       }
     });
 
@@ -2624,6 +2694,7 @@
     $('vaultDecryptBtn').addEventListener('click', handleVaultDecrypt);
 
     $('vaultEncClearBtn').addEventListener('click', () => {
+      state.lastVaultCipher = '';
       $('vaultPlainInput').value = '';
       $('vaultEncPassInput').value = '';
       $('vaultEncError').classList.add('hidden');
@@ -2642,7 +2713,16 @@
     });
 
     $('vaultCopyCipherBtn').addEventListener('click', () => {
-      copyText($('vaultEncOutput').textContent, $('vaultCopyCipherBtn'));
+      copyText(state.lastVaultCipher || $('vaultEncOutput').textContent, $('vaultCopyCipherBtn'));
+    });
+
+    $('vaultCopyLinkBtn').addEventListener('click', () => {
+      const cipher = state.lastVaultCipher || $('vaultEncOutput').textContent;
+      if (!cipher) return;
+      const baseUrl = global.location.href.split('#')[0];
+      const secretUrl = `${baseUrl}#vault=${encodeURIComponent(cipher)}`;
+      copyText(secretUrl, $('vaultCopyLinkBtn'));
+      showToast('تم نسخ الرابط السري 🔗 — أرسله للمستلم وأخبره بكلمة السر بشكل منفصل!');
     });
 
     $('vaultCopyPlainBtn').addEventListener('click', () => {
@@ -2650,7 +2730,7 @@
     });
 
     $('vaultSendToDecryptBtn').addEventListener('click', () => {
-      const cipher = $('vaultEncOutput').textContent;
+      const cipher = state.lastVaultCipher || $('vaultEncOutput').textContent;
       if (!cipher) return;
       $('vaultCipherInput').value = cipher;
       $('vaultDecPassInput').value = '';
@@ -2660,6 +2740,63 @@
       $('vaultDecPassInput').focus();
       showToast('تم نقل النص المشفر — أدخل كلمة السر لتجربة فك التشفير.');
     });
+
+    // Print / Save as PDF for Academic Lab Steps
+    $('printStepsBtn').addEventListener('click', () => {
+      const hasSteps = !$('visualizerContent').classList.contains('hidden');
+      if (!hasSteps) {
+        if (Sound) Sound.error();
+        showToast('نفّذ عملية التشفير أو اضغط «جرّب مثالاً جاهزاً» أولاً لطباعة خطوات الحل.');
+        return;
+      }
+      if (Sound) Sound.tick();
+      global.print();
+    });
+
+    // About Developer Glassmorphism Modal
+    function setAboutModalOpen(isOpen) {
+      $('aboutDevModal').classList.toggle('hidden', !isOpen);
+    }
+
+    $('aboutDevBtn').addEventListener('click', () => {
+      setAboutModalOpen(true);
+      if (Sound) Sound.tick();
+    });
+    $('aboutDevCloseBtn').addEventListener('click', () => setAboutModalOpen(false));
+    $('aboutDevBackdrop').addEventListener('click', () => setAboutModalOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setAboutModalOpen(false);
+    });
+
+    // Listen for live #vault= secret links
+    global.addEventListener('hashchange', handleVaultHashLink);
+  }
+
+  function handleVaultHashLink() {
+    const hash = global.location.hash || '';
+    if (!hash.startsWith('#vault=')) return false;
+
+    const rawPayload = hash.slice(7).trim();
+    if (!rawPayload) return false;
+
+    let decoded = '';
+    try {
+      decoded = decodeURIComponent(rawPayload).trim();
+    } catch (_) {
+      decoded = rawPayload;
+    }
+
+    if (!decoded) return false;
+
+    switchMode('vault');
+    switchVaultTab('decrypt');
+    $('vaultCipherInput').value = decoded;
+    $('vaultDecPassInput').value = '';
+    $('vaultDecError').classList.add('hidden');
+    $('vaultDecResultBox').classList.add('hidden');
+    $('vaultDecPassInput').focus();
+    showToast('تم فتح رسالة مشفرة من الرابط السري — أدخل كلمة السر لفك التشفير 🔐');
+    return true;
   }
 
   function init() {
@@ -2673,9 +2810,13 @@
     }
     renderSidebar();
     selectAlgorithm('caesar');
-    switchMode('home');
     updatePlainStats();
     bindEvents();
+
+    // If opened via a #vault=... secret link, jump directly to Message Vault Decrypt!
+    if (!handleVaultHashLink()) {
+      switchMode('home');
+    }
   }
 
   if (document.readyState === 'loading') {
