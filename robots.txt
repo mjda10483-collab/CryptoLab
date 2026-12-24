@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mjda10483-collab.github.io/CryptoLab/sitemap.xml

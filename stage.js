@@ -386,6 +386,14 @@
     `;
   }
 
+  function tr(key, fallback) {
+    if (CryptoLab.I18n && typeof CryptoLab.I18n.t === 'function') {
+      const val = CryptoLab.I18n.t(key);
+      if (val && val !== key) return val;
+    }
+    return fallback;
+  }
+
   function renderIdleStage(algoId, container) {
     if (algoId === 'caesar') {
       const shift = stageState.caesarPreviewShift || 0;
@@ -396,8 +404,8 @@
           </div>
           <div class="stage-side-caption">
             <div class="stage-pill-info">
-              <span class="badge badge-info">معاينة حية للعجلة</span>
-              <p>حرّك <strong>شريط الإزاحة</strong> أو اكتب نصاً واضغط <strong>تشفير</strong> لمشاهدة الشعاع الضوئي يربط كل حرف بنظيره المشفر خطوة بخطوة.</p>
+              <span class="badge badge-info">${escapeHtml(tr('stageCaesarPreviewBadge', 'معاينة حية للعجلة'))}</span>
+              <p>${escapeHtml(tr('stageCaesarPreviewDesc', 'حرّك شريط الإزاحة أو اكتب نصاً واضغط تشفير لمشاهدة الشعاع الضوئي يربط كل حرف بنظيره المشفر.'))}</p>
             </div>
             <div class="stage-mini-equation" dir="ltr">A (0) + ${shift} mod 26 = ${ALPHABET[shift % 26]} (${shift % 26})</div>
           </div>
@@ -410,8 +418,8 @@
       container.innerHTML = `
         <div class="stage-idle-card">
           <div class="stage-idle-icon">#256</div>
-          <h3>بصمة SHA-256 ومقياس تأثير الانهيار الحي</h3>
-          <p>ابدأ بكتابة أي نص عربي أو إنجليزي في خانة الإدخال، أو اضغط <strong>«جرّب مثالاً جاهزاً»</strong> لمشاهدة شبكة البتات الـ 256 تشتعل فورياً وتقارن تأثير الانهيار.</p>
+          <h3>${escapeHtml(tr('stageShaIdleTitle', 'بصمة SHA-256 ومقياس تأثير الانهيار الحي'))}</h3>
+          <p>${escapeHtml(tr('stageShaIdleDesc', 'ابدأ بكتابة أي نص في خانة الإدخال، أو اضغط «جرّب مثالاً جاهزاً» لمشاهدة شبكة البتات الـ 256.'))}</p>
         </div>
       `;
       return;
@@ -420,8 +428,8 @@
     container.innerHTML = `
       <div class="stage-idle-card">
         <div class="stage-idle-icon">▶</div>
-        <h3>المسرح البصري التفاعلي جاهز</h3>
-        <p>أدخل القيم واضغط <strong>تشفير</strong> أو <strong>فك التشفير</strong>، أو اضغط <strong>«جرّب مثالاً جاهزاً»</strong> في الأعلى لتشغيل الحركة التفاعلية خطوة بخطوة.</p>
+        <h3>${escapeHtml(tr('stageIdleTitle', 'المسرح البصري التفاعلي جاهز'))}</h3>
+        <p>${escapeHtml(tr('stageIdleDesc', 'أدخل القيم واضغط تشفير أو فك التشفير، أو اضغط «جرّب مثالاً جاهزاً» لتشغيل الحركة التفاعلية خطوة بخطوة.'))}</p>
       </div>
     `;
   }
@@ -1430,6 +1438,10 @@
     setSpeed(mult) {
       stageState.speed = Number(mult) || 1;
       notifyControls();
+    },
+
+    refresh() {
+      renderCurrentFrame();
     },
 
     animateVaultScramble,

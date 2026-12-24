@@ -8,7 +8,15 @@
   'use strict';
 
   const CryptoLab = (global.CryptoLab = global.CryptoLab || {});
-  const { Ciphers, Vault, Stage, Sound, Game, HomeFX } = CryptoLab;
+  const { I18n, Ciphers, Vault, Stage, Sound, Game, HomeFX } = CryptoLab;
+
+  function tr(key, params, fallback) {
+    if (I18n && typeof I18n.t === 'function') {
+      const val = I18n.t(key, params);
+      if (val && val !== key) return val;
+    }
+    return fallback || key;
+  }
 
   /* =========================================================================
    * State
@@ -86,19 +94,19 @@
     }
 
     if (copied) {
-      showToast('تم النسخ إلى الحافظة بنجاح ✓');
+      showToast(tr('toastCopied', null, 'تم النسخ إلى الحافظة بنجاح ✓'));
       if (buttonEl) {
         const labelSpan = buttonEl.querySelector('span');
         const originalText = labelSpan ? labelSpan.textContent : '';
         buttonEl.classList.add('copied');
-        if (labelSpan) labelSpan.textContent = 'تم النسخ ✓';
+        if (labelSpan) labelSpan.textContent = tr('btnCopied', null, 'تم النسخ ✓');
         setTimeout(() => {
           buttonEl.classList.remove('copied');
           if (labelSpan) labelSpan.textContent = originalText;
         }, 1600);
       }
     } else {
-      showToast('تعذر النسخ التلقائي — يمكنك تحديد النص ونسخه يدوياً.');
+      showToast(tr('toastCopyFail', null, 'تعذر النسخ التلقائي — يمكنك تحديد النص ونسخه يدوياً.'));
     }
   }
 
@@ -114,7 +122,8 @@
     document.documentElement.setAttribute('data-theme', theme);
     const label = $('themeLabel');
     if (label) {
-      label.textContent = theme === 'dark' ? 'نهاري' : 'ليلي';
+      label.textContent =
+        theme === 'dark' ? tr('themeLight', null, 'نهاري') : tr('themeDark', null, 'ليلي');
     }
     try {
       localStorage.setItem('cryptolab-theme', theme);
@@ -134,7 +143,7 @@
     if (iconOn) iconOn.classList.toggle('hidden', !isOn);
     if (iconOff) iconOff.classList.toggle('hidden', isOn);
     const label = $('soundLabel');
-    if (label) label.textContent = isOn ? 'الصوت' : 'صامت';
+    if (label) label.textContent = isOn ? tr('soundOn', null, 'الصوت') : tr('soundOff', null, 'صامت');
   }
 
   function setPresenterMode(enabled) {
@@ -147,7 +156,9 @@
     }
     const label = $('presenterLabel');
     if (label) {
-      label.textContent = state.presenterMode ? 'إنهاء العرض' : 'وضع المحاضرة';
+      label.textContent = state.presenterMode
+        ? tr('presenterOn', null, 'إنهاء العرض')
+        : tr('presenterOff', null, 'وضع المحاضرة');
     }
     if (state.presenterMode) {
       setSidebarOpen(false);
@@ -185,12 +196,12 @@
     resetBtn.disabled = !canStep;
 
     playIcon.textContent = info.playing ? '⏸' : '▶';
-    playLabel.textContent = info.playing ? 'إيقاف' : 'تشغيل';
+    playLabel.textContent = info.playing ? tr('btnPause', null, 'إيقاف') : tr('btnPlay', null, 'تشغيل');
 
     if (!info.hasResult) {
-      counter.textContent = 'جاهز';
+      counter.textContent = tr('stageReady', null, 'جاهز');
     } else if (info.isOneWay) {
-      counter.textContent = 'مباشر 256-bit';
+      counter.textContent = tr('stageLive256', null, 'مباشر 256-bit');
     } else {
       const current = Math.max(1, info.stepIndex + 1);
       counter.textContent = `${current} / ${info.totalSteps}`;
@@ -314,11 +325,13 @@
 
     const html = Ciphers.categories
       .map((cat) => {
+        const catTitle = I18n ? I18n.getCategoryTitle(cat.id, cat.title) : cat.title;
         const itemsHtml = cat.items
           .map((algoId) => {
             const algo = Ciphers.get(algoId);
             if (!algo) return '';
             if (algo.available) activeCount++;
+            const loc = I18n ? I18n.getAlgoLocalized(algo) : algo;
             const isActive = algo.id === state.activeAlgoId;
             const disabledAttr = algo.available ? '' : 'disabled';
             const badgeHtml = algo.available
@@ -332,10 +345,10 @@
                   class="algo-nav-btn ${isActive ? 'active' : ''}"
                   data-algo-id="${escapeHtml(algo.id)}"
                   ${disabledAttr}
-                  title="${escapeHtml(algo.meta.summary)}"
+                  title="${escapeHtml(loc.meta.summary)}"
                 >
                   <div class="algo-nav-info">
-                    <span class="algo-nav-name">${escapeHtml(algo.name)}</span>
+                    <span class="algo-nav-name">${escapeHtml(loc.name)}</span>
                     <span class="algo-nav-en" dir="ltr">${escapeHtml(algo.englishName)}</span>
                   </div>
                   ${badgeHtml}
@@ -348,7 +361,7 @@
         return `
           <div class="sidebar-category">
             <div class="sidebar-category-header">
-              <span class="sidebar-category-title">${escapeHtml(cat.title)}</span>
+              <span class="sidebar-category-title">${escapeHtml(catTitle)}</span>
               <span class="sidebar-category-sub" dir="ltr">${escapeHtml(cat.subtitle)}</span>
             </div>
             <ul class="sidebar-list">${itemsHtml}</ul>
@@ -361,7 +374,7 @@
 
     const countBadge = $('sidebarActiveCount');
     if (countBadge) {
-      countBadge.textContent = `${activeCount} نشطة`;
+      countBadge.textContent = tr('activeCount', { n: activeCount }, `${activeCount} نشطة`);
     }
 
     container.querySelectorAll('.algo-nav-btn:not(:disabled)').forEach((btn) => {
@@ -421,6 +434,53 @@
     }
   }
 
+  function applyAlgoLocalizedTexts(algo) {
+    const loc = I18n ? I18n.getAlgoLocalized(algo) : algo;
+    const cat = Ciphers.categories.find((c) => c.id === algo.category);
+
+    $('algoCategoryLabel').textContent = cat
+      ? I18n
+        ? I18n.getCategoryTitle(cat.id, cat.title)
+        : cat.title
+      : '';
+    $('algoEnglishName').textContent = algo.englishName;
+    $('algoTitle').textContent = loc.name;
+
+    // Info Card
+    $('algoSummary').textContent = loc.meta.summary;
+    $('algoInputReq').textContent = loc.meta.inputRequirements;
+    $('algoVulnerability').textContent = loc.meta.vulnerability;
+
+    const secBadge = $('algoSecurityBadge');
+    secBadge.textContent = loc.meta.securityLevel;
+    secBadge.className = `badge badge-${algo.meta.securityBadge || 'danger'}`;
+
+    // Historical Story Banner
+    const rawStory = Stage ? Stage.getStory(algo.id) : null;
+    const story = I18n ? I18n.getStoryLocalized(algo.id, rawStory) : rawStory;
+    if (story) {
+      $('storyArt').innerHTML = story.svg;
+      $('storyEra').textContent = story.era;
+      $('storyText').textContent = story.story;
+    }
+
+    // Labels & Generator Button
+    $('labTextLabel').textContent = loc.fields.textLabel;
+    $('labKeyLabel').textContent = loc.fields.keyLabel;
+    if (loc.fields.keyGenerator) {
+      $('labKeyGenLabel').textContent = loc.fields.keyGenerator.label;
+    }
+    const isOneWay = Boolean(algo.isOneWay);
+    $('labEncryptBtnLabel').textContent = isOneWay
+      ? tr('btnHash', null, algo.fields.primaryActionLabel || 'حساب بصمة SHA-256')
+      : tr('btnEncrypt', null, 'تشفير (Encrypt)');
+
+    const detailsOpen = !$('infoCardCollapsible').classList.contains('hidden');
+    $('toggleDetailsLabel').textContent = detailsOpen
+      ? tr('hideDetails', null, 'إخفاء التفاصيل الأكاديمية')
+      : tr('showDetails', null, 'التفاصيل الأكاديمية والأمان');
+  }
+
   function selectAlgorithm(algoId) {
     const algo = Ciphers.get(algoId);
     if (!algo || !algo.available) return;
@@ -435,31 +495,11 @@
       btn.classList.toggle('active', btn.getAttribute('data-algo-id') === algoId);
     });
 
-    // Category label
-    const cat = Ciphers.categories.find((c) => c.id === algo.category);
-    $('algoCategoryLabel').textContent = cat ? cat.title : '';
-    $('algoEnglishName').textContent = algo.englishName;
-    $('algoTitle').textContent = algo.name;
-
-    // Info Card
-    $('algoSummary').textContent = algo.meta.summary;
-    $('algoInputReq').textContent = algo.meta.inputRequirements;
-    $('algoVulnerability').textContent = algo.meta.vulnerability;
-
-    const secBadge = $('algoSecurityBadge');
-    secBadge.textContent = algo.meta.securityLevel;
-    secBadge.className = `badge badge-${algo.meta.securityBadge || 'danger'}`;
-
-    // Historical Story Banner + Collapse Academic Details by default
-    const story = Stage ? Stage.getStory(algoId) : null;
-    if (story) {
-      $('storyArt').innerHTML = story.svg;
-      $('storyEra').textContent = story.era;
-      $('storyText').textContent = story.story;
-    }
     $('infoCardCollapsible').classList.add('hidden');
     $('toggleDetailsBtn').setAttribute('aria-expanded', 'false');
-    $('toggleDetailsLabel').textContent = 'التفاصيل الأكاديمية والأمان';
+
+    // Populate localized algorithm metadata, story, and labels
+    applyAlgoLocalizedTexts(algo);
 
     // Input fields
     const textInput = $('labTextInput');
@@ -469,13 +509,11 @@
     const caesarSliderWrap = $('caesarSliderWrap');
     const keyGenBtn = $('labKeyGenBtn');
 
-    $('labTextLabel').textContent = algo.fields.textLabel;
     $('labTextHint').textContent = algo.fields.textHint;
     textInput.placeholder = algo.fields.textPlaceholder;
     textInput.dir = algo.fields.textDir || 'ltr';
     textInput.value = '';
 
-    $('labKeyLabel').textContent = algo.fields.keyLabel;
     $('labKeyHint').textContent = algo.fields.keyHint;
     keyInput.placeholder = algo.fields.keyPlaceholder;
     keyInput.dir = algo.fields.keyDir || 'ltr';
@@ -512,17 +550,11 @@
     $('rsaKeyStatus').classList.add('hidden');
     $('rsaKeyStatus').textContent = '';
 
-    // Toggle optional key generator button (Monoalphabetic, OTP, RSA, SHA-256 Salt)
-    if (algo.fields.keyGenerator) {
-      $('labKeyGenLabel').textContent = algo.fields.keyGenerator.label;
-      keyGenBtn.classList.remove('hidden');
-    } else {
-      keyGenBtn.classList.add('hidden');
-    }
+    // Toggle optional key generator button (Monoalphabetic, OTP, RSA, SHA-256 Salt, AES)
+    keyGenBtn.classList.toggle('hidden', !algo.fields.keyGenerator);
 
     // Adapt action buttons for one-way hashing vs reversible encryption
     const isOneWay = Boolean(algo.isOneWay);
-    $('labEncryptBtnLabel').textContent = algo.fields.primaryActionLabel || 'تشفير (Encrypt)';
     $('labDecryptBtn').classList.toggle('hidden', isOneWay);
     $('labUseOutputBtn').classList.toggle('hidden', isOneWay);
 
@@ -2284,7 +2316,11 @@
     const val = $('vaultPlainInput').value;
     const chars = Array.from(val).length; // counts emoji as 1 codepoint
     const bytes = new TextEncoder().encode(val).length;
-    $('vaultPlainStats').textContent = `${chars} حرف • ${bytes} بايت`;
+    $('vaultPlainStats').textContent = tr(
+      'vaultStatsUnit',
+      { c: chars, b: bytes },
+      `${chars} حرف • ${bytes} بايت`
+    );
   }
 
   function updatePasswordStrength() {
@@ -2492,10 +2528,43 @@
       card.classList.toggle('hidden', !willShow);
       $('toggleDetailsBtn').setAttribute('aria-expanded', String(willShow));
       $('toggleDetailsLabel').textContent = willShow
-        ? 'إخفاء التفاصيل الأكاديمية'
-        : 'التفاصيل الأكاديمية والأمان';
+        ? tr('hideDetails', null, 'إخفاء التفاصيل الأكاديمية')
+        : tr('showDetails', null, 'التفاصيل الأكاديمية والأمان');
       if (Sound) Sound.tick();
     });
+
+    // Language Switcher (Desktop Select & Mobile Pills)
+    const langSelect = $('langSelect');
+    if (langSelect && I18n) {
+      langSelect.addEventListener('change', (e) => {
+        I18n.setLang(e.target.value);
+        if (Sound) Sound.tick();
+      });
+    }
+    document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lang = btn.getAttribute('data-lang-btn');
+        if (lang && I18n) {
+          I18n.setLang(lang);
+          setMobileMenuOpen(false);
+          if (Sound) Sound.tick();
+        }
+      });
+    });
+
+    if (I18n) {
+      I18n.onChange(() => {
+        applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+        syncSoundUI();
+        setPresenterMode(state.presenterMode);
+        renderSidebar();
+        const curAlgo = Ciphers.get(state.activeAlgoId);
+        if (curAlgo) applyAlgoLocalizedTexts(curAlgo);
+        if (Stage && typeof Stage.refresh === 'function') Stage.refresh();
+        if (Game && typeof Game.refreshLanguage === 'function') Game.refreshLanguage();
+        updatePlainStats();
+      });
+    }
 
     // Live Stage View Switcher (Visual Stage vs Detailed Steps)
     $('stageTabVisual').addEventListener('click', () => switchStageTab('visual'));
@@ -2681,7 +2750,7 @@
         if (!input) return;
         const isPassword = input.type === 'password';
         input.type = isPassword ? 'text' : 'password';
-        btn.textContent = isPassword ? 'إخفاء' : 'إظهار';
+        btn.textContent = isPassword ? tr('vaultHide', null, 'إخفاء') : tr('vaultShow', null, 'إظهار');
       });
     });
 
@@ -2799,9 +2868,78 @@
     return true;
   }
 
+  /* =========================================================================
+   * PWA Service Worker Registration & Smart Install Prompt
+   * ========================================================================= */
+
+  let deferredInstallPrompt = null;
+
+  function setInstallButtonsVisible(visible) {
+    const deskBtn = $('installAppBtn');
+    const mobBtn = $('mobileInstallBtn');
+    if (deskBtn) deskBtn.classList.toggle('hidden', !visible);
+    if (mobBtn) mobBtn.classList.toggle('hidden', !visible);
+  }
+
+  async function triggerPwaInstall() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    try {
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        setInstallButtonsVisible(false);
+        if (Sound) Sound.celebrate();
+        showToast(tr('toastInstalled', null, 'تم تثبيت تطبيق CryptoLab بنجاح 🎉'));
+      }
+    } catch (_) {}
+    deferredInstallPrompt = null;
+  }
+
+  function initPWA() {
+    // Register Service Worker only on secure origins (HTTPS or localhost; skips cleanly on file://)
+    const isSecureOrigin =
+      global.location &&
+      (global.location.protocol === 'https:' ||
+        global.location.hostname === 'localhost' ||
+        global.location.hostname === '127.0.0.1');
+
+    if (isSecureOrigin && 'serviceWorker' in navigator) {
+      global.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {
+          // Non-fatal if browser restricts SW
+        });
+      });
+    }
+
+    global.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      setInstallButtonsVisible(true);
+    });
+
+    global.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      setInstallButtonsVisible(false);
+    });
+
+    const deskBtn = $('installAppBtn');
+    const mobBtn = $('mobileInstallBtn');
+    if (deskBtn) deskBtn.addEventListener('click', triggerPwaInstall);
+    if (mobBtn) {
+      mobBtn.addEventListener('click', () => {
+        setMobileMenuOpen(false);
+        triggerPwaInstall();
+      });
+    }
+  }
+
   function init() {
+    if (I18n) {
+      I18n.applyDomTranslations();
+    }
     initTheme();
     syncSoundUI();
+    initPWA();
     if (Stage) {
       Stage.mount($('liveStageCanvas'), updatePlaybackControlsUI);
     }

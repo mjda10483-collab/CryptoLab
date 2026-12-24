@@ -4,6 +4,49 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CryptoLab — مختبر التشفير التعليمي والعملي</title>
+
+  <!-- SEO Meta Tags (Arabic & English) -->
+  <meta
+    name="description"
+    content="CryptoLab: منصة تفاعلية شاملة لتعلّم وتجربة 11 خوارزمية تشفير (Caesar, Playfair, Hill, S-DES, AES-128, RSA, SHA-256) مع تشفير محلي للرسائل AES-256-GCM وتحديات كسر الشيفرات. Interactive Cryptography Lab, AES-256-GCM Message Vault & Codebreaker Game."
+  />
+  <meta
+    name="keywords"
+    content="CryptoLab, التشفير, أمن سيبراني, مختبر التشفير, AES-128, AES-256-GCM, S-DES, RSA, SHA-256, Caesar Cipher, Playfair, Hill Cipher, Vigenere, One-Time Pad, Rail Fence, Cryptography Lab, Web Crypto API, Cybersecurity Education"
+  />
+  <meta name="author" content="Majd Al-Omari — مجد العمري" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="canonical" href="https://mjda10483-collab.github.io/CryptoLab/" />
+
+  <!-- Open Graph (LinkedIn, WhatsApp, Facebook) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CryptoLab" />
+  <meta property="og:url" content="https://mjda10483-collab.github.io/CryptoLab/" />
+  <meta property="og:title" content="CryptoLab — Interactive Cryptography Lab & AES-256-GCM Vault" />
+  <meta
+    property="og:description"
+    content="منصة CryptoLab التفاعلية لتعلّم 11 خوارزمية تشفير بصرياً (Caesar, Playfair, Hill, S-DES, AES-128, RSA, SHA-256) مع خزنة تشفير محلية AES-256-GCM وتحدي فك الشيفرة."
+  />
+  <meta property="og:image" content="https://mjda10483-collab.github.io/CryptoLab/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ar_AR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale:alternate" content="fr_FR" />
+
+  <!-- Twitter / X Cards -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CryptoLab — Interactive Cryptography Lab & Message Vault" />
+  <meta
+    name="twitter:description"
+    content="Explore 11 live animated ciphers (AES-128, S-DES, RSA, SHA-256, Playfair, Hill), encrypt messages locally with AES-256-GCM, and play Codebreaker."
+  />
+  <meta name="twitter:image" content="https://mjda10483-collab.github.io/CryptoLab/og-preview.png" />
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link
     rel="icon"
     type="image/svg+xml"
@@ -30,7 +73,7 @@
           </svg>
         </button>
 
-        <button type="button" id="brandHomeBtn" class="brand brand-btn" title="العودة إلى الصفحة الرئيسية">
+        <button type="button" id="brandHomeBtn" class="brand brand-btn" data-i18n-title="brandHomeTitle" title="العودة إلى الصفحة الرئيسية">
           <div class="brand-logo" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
@@ -40,7 +83,7 @@
           </div>
           <div class="brand-text">
             <span class="brand-name" dir="ltr">CryptoLab</span>
-            <span class="brand-tagline">مختبر التشفير التعليمي التفاعلي</span>
+            <span class="brand-tagline" data-i18n="brandTagline">مختبر التشفير التعليمي التفاعلي</span>
           </div>
         </button>
       </div>
@@ -59,7 +102,7 @@
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
           </svg>
-          <span>المختبر التعليمي</span>
+          <span data-i18n="navAcademic">المختبر التعليمي</span>
         </button>
         <button
           type="button"
@@ -73,7 +116,7 @@
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
             <path d="M9 12l2 2 4-4"></path>
           </svg>
-          <span>تشفير الرسائل</span>
+          <span data-i18n="navVault">تشفير الرسائل</span>
         </button>
         <button
           type="button"
@@ -86,33 +129,57 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
           </svg>
-          <span>تحدي فك الشيفرة</span>
+          <span data-i18n="navGame">تحدي فك الشيفرة</span>
         </button>
       </nav>
 
-      <!-- Topbar Utilities: Presenter Mode, Sound FX, Theme -->
+      <!-- Topbar Utilities: Install PWA, Presenter, Language, Sound, Theme, Mobile Menu -->
       <div class="topbar-left">
+        <!-- Smart PWA Install Button (auto-shown when browser supports install) -->
+        <button
+          type="button"
+          id="installAppBtn"
+          class="util-btn install-pwa-btn hidden"
+          title="تثبيت CryptoLab كتطبيق"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="util-label" data-i18n="installApp">تثبيت التطبيق</span>
+        </button>
+
         <button
           type="button"
           id="presenterToggleBtn"
           class="util-btn"
           aria-pressed="false"
-          title="تفعيل أو إيقاف وضع عرض المحاضرة (تكبير المسرح البصري وإخفاء القائمة الجانبية)"
+          title="وضع عرض المحاضرة"
         >
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="3" width="20" height="14" rx="2"></rect>
             <line x1="8" y1="21" x2="16" y2="21"></line>
             <line x1="12" y1="17" x2="12" y2="21"></line>
           </svg>
-          <span id="presenterLabel" class="util-label">وضع المحاضرة</span>
+          <span id="presenterLabel" class="util-label" data-i18n="presenterOff">وضع المحاضرة</span>
         </button>
+
+        <!-- Desktop Language Switcher (AR / EN / FR) -->
+        <div class="lang-select-wrap">
+          <select id="langSelect" class="lang-select" data-lang-select aria-label="Language" dir="ltr">
+            <option value="ar">AR</option>
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+          </select>
+        </div>
 
         <button
           type="button"
           id="soundToggleBtn"
           class="util-btn"
           aria-pressed="true"
-          title="تشغيل أو كتم المؤثرات الصوتية"
+          title="Sound FX"
         >
           <span class="sound-icon sound-icon-on" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -128,15 +195,15 @@
               <line x1="17" y1="9" x2="23" y2="15"></line>
             </svg>
           </span>
-          <span id="soundLabel" class="util-label">الصوت</span>
+          <span id="soundLabel" class="util-label" data-i18n="soundOn">الصوت</span>
         </button>
 
         <button
           type="button"
           id="themeToggleBtn"
           class="theme-btn"
-          aria-label="تبديل الوضع الليلي والنهاري"
-          title="تبديل المظهر"
+          aria-label="Toggle Dark/Light Theme"
+          title="Theme"
         >
           <span class="theme-icon theme-icon-sun" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -164,10 +231,10 @@
           type="button"
           id="mobileMenuBtn"
           class="icon-btn mobile-nav-trigger"
-          aria-label="فتح قائمة التنقل"
+          aria-label="Open Navigation Menu"
           aria-expanded="false"
           aria-controls="mobileNavDropdown"
-          title="القائمة"
+          title="Menu"
         >
           <svg class="mob-icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -184,7 +251,7 @@
 
     <!-- Mobile Navigation Dropdown (< 768px) -->
     <div id="mobileNavBackdrop" class="mobile-nav-backdrop hidden" aria-hidden="true"></div>
-    <nav id="mobileNavDropdown" class="mobile-nav-dropdown hidden" aria-label="قائمة تنقل الموبايل">
+    <nav id="mobileNavDropdown" class="mobile-nav-dropdown hidden" aria-label="Mobile Navigation">
       <button type="button" class="mobile-nav-item" id="mobTabAcademic" data-mobile-mode="academic">
         <span class="mobile-nav-icon">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -192,8 +259,8 @@
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
           </svg>
         </span>
-        <span class="mobile-nav-text">المختبر التعليمي</span>
-        <span class="mobile-nav-arrow">←</span>
+        <span class="mobile-nav-text" data-i18n="navAcademic">المختبر التعليمي</span>
+        <span class="mobile-nav-arrow">→</span>
       </button>
       <button type="button" class="mobile-nav-item" id="mobTabVault" data-mobile-mode="vault">
         <span class="mobile-nav-icon">
@@ -202,8 +269,8 @@
             <path d="M9 12l2 2 4-4"></path>
           </svg>
         </span>
-        <span class="mobile-nav-text">تشفير الرسائل</span>
-        <span class="mobile-nav-arrow">←</span>
+        <span class="mobile-nav-text" data-i18n="navVault">تشفير الرسائل</span>
+        <span class="mobile-nav-arrow">→</span>
       </button>
       <button type="button" class="mobile-nav-item" id="mobTabGame" data-mobile-mode="game">
         <span class="mobile-nav-icon">
@@ -211,8 +278,20 @@
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
           </svg>
         </span>
-        <span class="mobile-nav-text">تحدي فك الشيفرة</span>
-        <span class="mobile-nav-arrow">←</span>
+        <span class="mobile-nav-text" data-i18n="navGame">تحدي فك الشيفرة</span>
+        <span class="mobile-nav-arrow">→</span>
+      </button>
+
+      <!-- Mobile Language Switcher (AR / EN / FR) -->
+      <div class="mobile-lang-row" dir="ltr" aria-label="Choose Language">
+        <button type="button" class="mobile-lang-btn active" data-lang-btn="ar">العربية (AR)</button>
+        <button type="button" class="mobile-lang-btn" data-lang-btn="en">English (EN)</button>
+        <button type="button" class="mobile-lang-btn" data-lang-btn="fr">Français (FR)</button>
+      </div>
+
+      <!-- Mobile Smart Install App Button -->
+      <button type="button" id="mobileInstallBtn" class="btn btn-accent mobile-install-btn hidden">
+        <span data-i18n="installApp">تثبيت التطبيق</span>
       </button>
     </nav>
 
@@ -224,10 +303,10 @@
       <div class="home-min-container">
         <header class="home-min-hero">
           <h1 class="home-giant-logo" dir="ltr" data-text="CryptoLab">CryptoLab</h1>
-          <p class="home-min-tagline">عالم التشفير الحي</p>
+          <p class="home-min-tagline" data-i18n="homeTagline">عالم التشفير الحي</p>
         </header>
 
-        <nav class="home-min-cards" aria-label="أقسام المنصة الرئيسية">
+        <nav class="home-min-cards" aria-label="Main Sections">
           <!-- 1. Academic Lab -->
           <button
             type="button"
@@ -242,7 +321,7 @@
                 <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
               </svg>
             </div>
-            <span class="portal-min-title">المختبر التعليمي</span>
+            <span class="portal-min-title" data-i18n="navAcademic">المختبر التعليمي</span>
           </button>
 
           <!-- 2. Message Vault -->
@@ -260,7 +339,7 @@
                 <path d="M10 11V9a2 2 0 1 1 4 0v2"></path>
               </svg>
             </div>
-            <span class="portal-min-title">تشفير الرسائل</span>
+            <span class="portal-min-title" data-i18n="navVault">تشفير الرسائل</span>
           </button>
 
           <!-- 3. Codebreaker Game -->
@@ -276,7 +355,7 @@
                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
               </svg>
             </div>
-            <span class="portal-min-title">تحدي فك الشيفرة</span>
+            <span class="portal-min-title" data-i18n="navGame">تحدي فك الشيفرة</span>
           </button>
         </nav>
       </div>
@@ -290,8 +369,8 @@
       <aside id="labSidebar" class="sidebar" aria-label="قائمة خوارزميات التشفير">
         <div class="sidebar-header">
           <div class="sidebar-title-group">
-            <h2>خوارزميات المختبر</h2>
-            <span id="sidebarActiveCount" class="badge badge-info">10 نشطة</span>
+            <h2 data-i18n="sidebarTitle">خوارزميات المختبر</h2>
+            <span id="sidebarActiveCount" class="badge badge-info">11 نشطة</span>
           </div>
           <button
             type="button"
@@ -312,8 +391,8 @@
 
         <div class="sidebar-footer">
           <div class="sidebar-tip">
-            <strong>وضع عرض المحاضرة</strong>
-            <p>اضغط <strong>وضع المحاضرة</strong> بالأعلى لإخفاء القائمة وتكبير المسرح التفاعلي للطلاب.</p>
+            <strong data-i18n="sidebarTipTitle">وضع عرض المحاضرة</strong>
+            <p data-i18n="sidebarTipBody">اضغط «وضع المحاضرة» بالأعلى لإخفاء القائمة وتكبير المسرح التفاعلي للطلاب.</p>
           </div>
         </div>
       </aside>
@@ -329,7 +408,7 @@
                 <line x1="3" y1="12" x2="21" y2="12"></line>
                 <line x1="3" y1="18" x2="21" y2="18"></line>
               </svg>
-              <span>تبديل الخوارزمية (11 خوارزمية)</span>
+              <span data-i18n="mobileAlgoPicker">تبديل الخوارزمية (11 خوارزمية)</span>
             </button>
           </div>
 
@@ -354,7 +433,7 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                 </svg>
-                <span>جرّب مثالاً جاهزاً</span>
+                <span data-i18n="loadExample">جرّب مثالاً جاهزاً</span>
               </button>
 
               <button
@@ -369,7 +448,7 @@
                   <line x1="12" y1="16" x2="12" y2="12"></line>
                   <line x1="12" y1="8" x2="12.01" y2="8"></line>
                 </svg>
-                <span id="toggleDetailsLabel">التفاصيل الأكاديمية والأمان</span>
+                <span id="toggleDetailsLabel" data-i18n="showDetails">التفاصيل الأكاديمية والأمان</span>
               </button>
             </div>
           </article>
@@ -384,7 +463,7 @@
                     <line x1="12" y1="16" x2="12" y2="12"></line>
                     <line x1="12" y1="8" x2="12.01" y2="8"></line>
                   </svg>
-                  <span>فكرة وطريقة العمل</span>
+                  <span data-i18n="infoHowItWorks">فكرة وطريقة العمل</span>
                 </div>
                 <p id="algoSummary"></p>
               </div>
@@ -396,7 +475,7 @@
                     <line x1="9" y1="20" x2="15" y2="20"></line>
                     <line x1="12" y1="4" x2="12" y2="20"></line>
                   </svg>
-                  <span>نوع الإدخال المطلوب</span>
+                  <span data-i18n="infoInputReq">نوع الإدخال المطلوب</span>
                 </div>
                 <p id="algoInputReq"></p>
               </div>
@@ -408,7 +487,7 @@
                     <line x1="12" y1="9" x2="12" y2="13"></line>
                     <line x1="12" y1="17" x2="12.01" y2="17"></line>
                   </svg>
-                  <span>مستوى الأمان ونقطة الضعف</span>
+                  <span data-i18n="infoSecurity">مستوى الأمان ونقطة الضعف</span>
                 </div>
                 <div class="security-level-row">
                   <span id="algoSecurityBadge" class="badge badge-danger"></span>
@@ -424,7 +503,7 @@
             <div class="lab-controls-col">
               <article class="card lab-panel">
                 <div class="card-header compact-header">
-                  <h2>الإدخال والتحكم</h2>
+                  <h2 data-i18n="labControlsTitle">الإدخال والتحكم</h2>
                   <span id="exampleNotePill" class="example-note hidden"></span>
                 </div>
 
@@ -483,7 +562,7 @@
                     <!-- Caesar Interactive Shift Slider -->
                     <div id="caesarSliderWrap" class="caesar-slider-wrap hidden">
                       <div class="caesar-slider-head">
-                        <span>تحريك عجلة قيصر تفاعلياً</span>
+                        <span data-i18n="caesarSliderTitle">تحريك عجلة قيصر تفاعلياً</span>
                         <span id="caesarSliderValue" class="badge badge-info" dir="ltr">K = 3</span>
                       </div>
                       <input
@@ -551,7 +630,7 @@
                         <rect x="3" y="11" width="18" height="11" rx="2"></rect>
                         <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
                       </svg>
-                      <span>فك التشفير</span>
+                      <span data-i18n="btnDecrypt">فك التشفير</span>
                     </button>
                   </div>
 
@@ -561,7 +640,7 @@
                       id="labUseOutputBtn"
                       class="btn btn-ghost btn-sm"
                       disabled
-                      title="نقل النتيجة إلى خانة النص لاختبار العملية العكسية"
+                      title="Use Output as Input"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="17 1 21 5 17 9"></polyline>
@@ -569,10 +648,10 @@
                         <polyline points="7 23 3 19 7 15"></polyline>
                         <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
                       </svg>
-                      <span>عكس الإدخال</span>
+                      <span data-i18n="btnUseOutput">عكس الإدخال</span>
                     </button>
                     <button type="button" id="labClearBtn" class="btn btn-ghost btn-sm">
-                      <span>مسح</span>
+                      <span data-i18n="btnClear">مسح</span>
                     </button>
                   </div>
                 </div>
@@ -588,7 +667,7 @@
                         <rect x="9" y="9" width="13" height="13" rx="2"></rect>
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                       </svg>
-                      <span>نسخ</span>
+                      <span data-i18n="btnCopy">نسخ</span>
                     </button>
                   </div>
                   <div id="labResultOutput" class="result-value mono-output" dir="ltr"></div>
@@ -600,7 +679,7 @@
             <div class="lab-stage-col">
               <article class="card stage-shell-card">
                 <div class="stage-shell-header">
-                  <div class="stage-view-tabs" role="tablist" aria-label="عرض المسرح أو الخطوات">
+                  <div class="stage-view-tabs" role="tablist" aria-label="Stage View">
                     <button
                       type="button"
                       id="stageTabVisual"
@@ -609,7 +688,7 @@
                       role="tab"
                       aria-selected="true"
                     >
-                      <span>المسرح البصري الحي</span>
+                      <span data-i18n="stageTabVisual">المسرح البصري الحي</span>
                     </button>
                     <button
                       type="button"
@@ -619,7 +698,7 @@
                       role="tab"
                       aria-selected="false"
                     >
-                      <span>خطوات الحل والجداول</span>
+                      <span data-i18n="stageTabSteps">خطوات الحل والجداول</span>
                     </button>
                   </div>
 
@@ -629,14 +708,14 @@
                       type="button"
                       id="printStepsBtn"
                       class="btn btn-ghost btn-sm print-steps-btn"
-                      title="طباعة أو حفظ خطوات الحل كملف PDF منسق"
+                      title="Print / Save as PDF"
                     >
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="6 9 6 2 18 2 18 9"></polyline>
                         <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
                         <rect x="6" y="14" width="12" height="8"></rect>
                       </svg>
-                      <span>طباعة / PDF</span>
+                      <span data-i18n="btnPrintPdf">طباعة / PDF</span>
                     </button>
                   </div>
                 </div>
@@ -646,17 +725,17 @@
                   <div class="playback-buttons">
                     <button type="button" id="stagePlayPauseBtn" class="btn btn-primary btn-sm" disabled>
                       <span id="stagePlayIcon">▶</span>
-                      <span id="stagePlayLabel">تشغيل</span>
+                      <span id="stagePlayLabel" data-i18n="btnPlay">تشغيل</span>
                     </button>
-                    <button type="button" id="stagePrevBtn" class="btn btn-ghost btn-sm" disabled title="الخطوة السابقة">⏮</button>
-                    <button type="button" id="stageNextBtn" class="btn btn-ghost btn-sm" disabled title="الخطوة التالية">⏭</button>
-                    <button type="button" id="stageResetBtn" class="btn btn-ghost btn-sm" disabled title="إعادة من البداية">↺</button>
+                    <button type="button" id="stagePrevBtn" class="btn btn-ghost btn-sm" disabled title="Previous Step">⏮</button>
+                    <button type="button" id="stageNextBtn" class="btn btn-ghost btn-sm" disabled title="Next Step">⏭</button>
+                    <button type="button" id="stageResetBtn" class="btn btn-ghost btn-sm" disabled title="Reset">↺</button>
                   </div>
 
                   <div class="playback-meta">
                     <span id="stageStepCounter" class="badge badge-neutral" dir="ltr">جاهز</span>
                     <label class="speed-control" for="stageSpeedSelect">
-                      <span>السرعة:</span>
+                      <span data-i18n="speedLabel">السرعة:</span>
                       <select id="stageSpeedSelect" class="speed-select" dir="ltr">
                         <option value="0.5">0.5×</option>
                         <option value="1" selected>1×</option>
@@ -683,7 +762,7 @@
                         <line x1="16" y1="17" x2="8" y2="17"></line>
                       </svg>
                     </div>
-                    <p>نفّذ عملية التشفير أو اضغط <strong>«جرّب مثالاً جاهزاً»</strong> لاستعراض جميع الخطوات الحسابية والجداول بالتفصيل.</p>
+                    <p data-i18n="visualizerEmpty">نفّذ عملية التشفير أو اضغط «جرّب مثالاً جاهزاً» لاستعراض جميع الخطوات الحسابية والجداول بالتفصيل.</p>
                   </div>
                   <div id="visualizerContent" class="visualizer-content hidden"></div>
                 </div>
@@ -707,14 +786,14 @@
             </svg>
           </div>
           <div class="vault-hero-text">
-            <h1>خزنة تشفير الرسائل <span dir="ltr" class="en-inline">Message Vault</span></h1>
-            <p>تشفير عملي حقيقي للرسائل العربية والإنجليزية والإيموجي باستخدام معيار <strong>AES-256-GCM</strong> واشتقاق المفاتيح <strong>PBKDF2-SHA256</strong> عبر واجهة المتصفح الأصلية <code dir="ltr">Web Crypto API</code>.</p>
+            <h1><span data-i18n="vaultTitle">خزنة تشفير الرسائل</span></h1>
+            <p data-i18n="vaultSubtitle">تشفير عملي حقيقي للرسائل العربية والإنجليزية والإيموجي باستخدام معيار AES-256-GCM واشتقاق المفاتيح PBKDF2-SHA256 عبر Web Crypto API.</p>
           </div>
         </section>
 
         <!-- Vault Tabs Card -->
         <section class="card vault-card">
-          <div class="vault-tabs" role="tablist" aria-label="عمليات خزنة الرسائل">
+          <div class="vault-tabs" role="tablist" aria-label="Message Vault Actions">
             <button
               type="button"
               id="vaultTabEncrypt"
@@ -727,7 +806,7 @@
                 <rect x="3" y="11" width="18" height="11" rx="2"></rect>
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
               </svg>
-              <span>تشفير رسالة</span>
+              <span data-i18n="vaultTabEncrypt">تشفير رسالة</span>
             </button>
             <button
               type="button"
@@ -741,7 +820,7 @@
                 <rect x="3" y="11" width="18" height="11" rx="2"></rect>
                 <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
               </svg>
-              <span>فك تشفير رسالة</span>
+              <span data-i18n="vaultTabDecrypt">فك تشفير رسالة</span>
             </button>
           </div>
 
@@ -749,27 +828,29 @@
           <div id="vaultEncryptPanel" class="vault-panel">
             <div class="field-group">
               <div class="field-label-row">
-                <label for="vaultPlainInput">الرسالة الأصلية</label>
+                <label for="vaultPlainInput" data-i18n="vaultPlainLabel">الرسالة الأصلية</label>
                 <span id="vaultPlainStats" class="field-counter">0 حرف</span>
               </div>
               <textarea
                 id="vaultPlainInput"
                 class="textarea-control"
                 rows="5"
+                data-i18n-placeholder="vaultPlainPlaceholder"
                 placeholder="اكتب رسالتك هنا باللغة العربية أو الإنجليزية مع الإيموجي 🔐✨..."
               ></textarea>
             </div>
 
             <div class="field-group">
               <div class="field-label-row">
-                <label for="vaultEncPassInput">كلمة السر السرية</label>
-                <span class="field-hint">تُستخدم لاشتقاق مفتاح AES-256 عشوائياً عبر Salt فريد</span>
+                <label for="vaultEncPassInput" data-i18n="vaultPassLabel">كلمة السر السرية</label>
+                <span class="field-hint" data-i18n="vaultPassHint">تُستخدم لاشتقاق مفتاح AES-256 عشوائياً عبر Salt فريد</span>
               </div>
               <div class="password-wrap">
                 <input
                   type="password"
                   id="vaultEncPassInput"
                   class="input-control"
+                  data-i18n-placeholder="vaultPassPlaceholder"
                   placeholder="أدخل كلمة سر قوية..."
                   autocomplete="new-password"
                 />
@@ -777,7 +858,8 @@
                   type="button"
                   class="password-toggle"
                   data-toggle-password="vaultEncPassInput"
-                  aria-label="إظهار أو إخفاء كلمة السر"
+                  data-i18n="vaultShow"
+                  aria-label="Toggle Password"
                 >
                   إظهار
                 </button>
@@ -798,22 +880,22 @@
                   <rect x="3" y="11" width="18" height="11" rx="2"></rect>
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                 </svg>
-                <span>تشفير الرسالة الآن</span>
+                <span data-i18n="vaultEncryptBtn">تشفير الرسالة الآن</span>
               </button>
-              <button type="button" id="vaultEncClearBtn" class="btn btn-ghost">مسح الحقول</button>
+              <button type="button" id="vaultEncClearBtn" class="btn btn-ghost" data-i18n="vaultClearFields">مسح الحقول</button>
             </div>
 
             <div id="vaultEncResultBox" class="result-box hidden">
               <div class="result-header">
                 <div class="result-title-group">
-                  <span class="badge badge-success">تم التشفير بنجاح</span>
+                  <span class="badge badge-success" data-i18n="vaultEncSuccess">تم التشفير بنجاح</span>
                   <span id="vaultEncMeta" class="result-subtitle" dir="ltr">AES-256-GCM • Base64</span>
                 </div>
                 <div class="result-header-actions">
                   <button type="button" id="vaultCopyLinkBtn" class="btn btn-accent btn-sm">
-                    <span>نسخ رابط سري 🔗</span>
+                    <span data-i18n="vaultCopySecretLink">نسخ رابط سري 🔗</span>
                   </button>
-                  <button type="button" id="vaultSendToDecryptBtn" class="btn btn-ghost btn-sm">
+                  <button type="button" id="vaultSendToDecryptBtn" class="btn btn-ghost btn-sm" data-i18n="vaultTestDecrypt">
                     تجربة فك التشفير ↗
                   </button>
                   <button type="button" id="vaultCopyCipherBtn" class="btn btn-copy">
@@ -821,7 +903,7 @@
                       <rect x="9" y="9" width="13" height="13" rx="2"></rect>
                       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                     </svg>
-                    <span>نسخ Base64</span>
+                    <span data-i18n="vaultCopyBase64">نسخ Base64</span>
                   </button>
                 </div>
               </div>
@@ -833,8 +915,8 @@
           <div id="vaultDecryptPanel" class="vault-panel hidden">
             <div class="field-group">
               <div class="field-label-row">
-                <label for="vaultCipherInput">النص المشفر (بصيغة Base64)</label>
-                <span class="field-hint">الصق النص المشفر الناتج من CryptoLab</span>
+                <label for="vaultCipherInput" data-i18n="vaultCipherLabel">النص المشفر (بصيغة Base64)</label>
+                <span class="field-hint" data-i18n="vaultCipherHint">الصق النص المشفر الناتج من CryptoLab</span>
               </div>
               <textarea
                 id="vaultCipherInput"
@@ -848,14 +930,15 @@
 
             <div class="field-group">
               <div class="field-label-row">
-                <label for="vaultDecPassInput">كلمة السر</label>
-                <span class="field-hint">يجب أن تطابق كلمة السر المستخدمة أثناء التشفير</span>
+                <label for="vaultDecPassInput" data-i18n="vaultDecPassLabel">كلمة السر</label>
+                <span class="field-hint" data-i18n="vaultDecPassHint">يجب أن تطابق كلمة السر المستخدمة أثناء التشفير</span>
               </div>
               <div class="password-wrap">
                 <input
                   type="password"
                   id="vaultDecPassInput"
                   class="input-control"
+                  data-i18n-placeholder="vaultDecPassPlaceholder"
                   placeholder="أدخل كلمة السر لفك التشفير..."
                   autocomplete="current-password"
                 />
@@ -863,7 +946,8 @@
                   type="button"
                   class="password-toggle"
                   data-toggle-password="vaultDecPassInput"
-                  aria-label="إظهار أو إخفاء كلمة السر"
+                  data-i18n="vaultShow"
+                  aria-label="Toggle Password"
                 >
                   إظهار
                 </button>
@@ -878,23 +962,23 @@
                   <rect x="3" y="11" width="18" height="11" rx="2"></rect>
                   <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
                 </svg>
-                <span>فك تشفير الرسالة</span>
+                <span data-i18n="vaultDecryptBtn">فك تشفير الرسالة</span>
               </button>
-              <button type="button" id="vaultDecClearBtn" class="btn btn-ghost">مسح الحقول</button>
+              <button type="button" id="vaultDecClearBtn" class="btn btn-ghost" data-i18n="vaultClearFields">مسح الحقول</button>
             </div>
 
             <div id="vaultDecResultBox" class="result-box hidden">
               <div class="result-header">
                 <div class="result-title-group">
-                  <span class="badge badge-success">تم التحقق وفك التشفير</span>
-                  <span class="result-subtitle">الرسالة الأصلية</span>
+                  <span class="badge badge-success" data-i18n="vaultDecSuccess">تم التحقق وفك التشفير</span>
+                  <span class="result-subtitle" data-i18n="vaultOriginalMsg">الرسالة الأصلية</span>
                 </div>
                 <button type="button" id="vaultCopyPlainBtn" class="btn btn-copy">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <rect x="9" y="9" width="13" height="13" rx="2"></rect>
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                   </svg>
-                  <span>نسخ الرسالة</span>
+                  <span data-i18n="vaultCopyPlain">نسخ الرسالة</span>
                 </button>
               </div>
               <div id="vaultDecOutput" class="result-value decrypted-text"></div>
@@ -906,7 +990,7 @@
         <footer class="vault-privacy">
           <div class="privacy-chip">
             <span class="status-dot"></span>
-            <span>تشفير محلي 100% داخل المتصفح — لا تُرسل رسائلك أو كلمات السر إلى أي خادم.</span>
+            <span data-i18n="vaultPrivacyText">تشفير محلي 100% داخل المتصفح — لا تُرسل رسائلك أو كلمات السر إلى أي خادم.</span>
           </div>
           <div class="privacy-specs" dir="ltr">
             <span>AES-256-GCM</span>
@@ -931,8 +1015,8 @@
             </svg>
           </div>
           <div class="vault-hero-text">
-            <h1>تحدي فك الشيفرة <span dir="ltr" class="en-inline">Codebreaker</span></h1>
-            <p>اختبر ذكاءك التشفيري عبر تحديات عملية متجددة في 3 مستويات: مبتدئ، متوسط، ومحترف. اكسر الشيفرات، احصد النقاط، واستعن بالتلميحات عند الحاجة!</p>
+            <h1><span data-i18n="gameTitle">تحدي فك الشيفرة</span></h1>
+            <p data-i18n="gameSubtitle">اختبر ذكاءك التشفيري عبر تحديات عملية متجددة في 3 مستويات: مبتدئ، متوسط، ومحترف. اكسر الشيفرات، احصد النقاط، واستعن بالتلميحات!</p>
           </div>
         </section>
 
@@ -945,12 +1029,13 @@
     <!-- ==================== Global Minimal Footer ==================== -->
     <footer id="appFooter" class="app-footer">
       <div class="footer-credit">
-        <span>صُمم وطُوّر بواسطة <strong>مجد العمري</strong></span>
+        <span data-i18n="footerCreditPrefix">صُمم وطُوّر بواسطة</span>
+        <strong data-i18n="footerDevName">مجد العمري</strong>
         <span class="dot">•</span>
         <span dir="ltr">CryptoLab © 2026</span>
       </div>
       <button type="button" id="aboutDevBtn" class="footer-about-btn">
-        <span>عن المطوّر</span>
+        <span data-i18n="footerAboutBtn">عن المطوّر</span>
       </button>
     </footer>
   </div>
@@ -959,7 +1044,7 @@
   <div id="aboutDevModal" class="dev-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="devModalTitle">
     <div id="aboutDevBackdrop" class="dev-modal-backdrop" aria-hidden="true"></div>
     <div class="dev-modal-card">
-      <button type="button" id="aboutDevCloseBtn" class="icon-btn dev-modal-close" aria-label="إغلاق النافذة">
+      <button type="button" id="aboutDevCloseBtn" class="icon-btn dev-modal-close" aria-label="Close">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -974,19 +1059,19 @@
         </svg>
       </div>
 
-      <h2 id="devModalTitle" class="dev-name">مجد العمري</h2>
+      <h2 id="devModalTitle" class="dev-name" data-i18n="footerDevName">مجد العمري</h2>
       <span class="badge badge-info">Cybersecurity &amp; Cryptography</span>
-      <p class="dev-bio">
-        طالبة أمن سيبراني وشغوفة بالتشفير وتطوير الويب؛ طوّرت منصة <strong>CryptoLab</strong> لتكون مختبراً تعليمياً وعملياً يقرّب مفاهيم التشفير الحديثة والكلاسيكية بطريقة بصرية ممتعة.
+      <p class="dev-bio" data-i18n="devBio">
+        طالبة أمن سيبراني وشغوفة بالتشفير وتطوير الويب؛ طوّرت منصة CryptoLab لتكون مختبراً تعليمياً وعملياً يقرّب مفاهيم التشفير الحديثة والكلاسيكية بطريقة بصرية ممتعة.
       </p>
 
       <div class="dev-social-links">
         <a
-          href="https://github.com"
+          href="https://github.com/mjda10483-collab"
           target="_blank"
           rel="noopener noreferrer"
           class="dev-social-btn"
-          aria-label="حساب GitHub"
+          aria-label="GitHub"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.16-.02-2.1-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.98 10.98 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.7 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
@@ -999,7 +1084,7 @@
           target="_blank"
           rel="noopener noreferrer"
           class="dev-social-btn"
-          aria-label="حساب LinkedIn"
+          aria-label="LinkedIn"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
@@ -1020,7 +1105,8 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <!-- Scripts loaded in order (zero external libraries, works directly on file://) -->
+  <!-- Scripts loaded in order (zero external libraries, works offline & on file://) -->
+  <script src="i18n.js"></script>
   <script src="sound.js"></script>
   <script src="ciphers.js"></script>
   <script src="vault.js"></script>

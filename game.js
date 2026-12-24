@@ -375,6 +375,20 @@
     setTimeout(() => burst.remove(), 1100);
   }
 
+  function tr(key, params, fallback) {
+    if (CryptoLab.I18n && typeof CryptoLab.I18n.t === 'function') {
+      const val = CryptoLab.I18n.t(key, params);
+      if (val && val !== key) return val;
+    }
+    return fallback || key;
+  }
+
+  function getLevelLabel(id) {
+    if (id === 'intermediate') return tr('gameLevelIntermediate', null, LEVEL_META.intermediate.label);
+    if (id === 'pro') return tr('gameLevelPro', null, LEVEL_META.pro.label);
+    return tr('gameLevelBeginner', null, LEVEL_META.beginner.label);
+  }
+
   function renderGameUI() {
     const root = gameState.containerEl;
     if (!root) return;
@@ -391,7 +405,7 @@
           class="game-level-btn ${lv.id === gameState.level ? 'active' : ''}"
           data-game-level="${lv.id}"
         >
-          <span>${lv.label}</span>
+          <span>${escapeHtml(getLevelLabel(lv.id))}</span>
           <small dir="ltr">+${lv.points}</small>
         </button>
       `
@@ -404,33 +418,33 @@
       const accuracy = total ? Math.round((gameState.correctCount / total) * 100) : 0;
       const rank =
         accuracy >= 80
-          ? 'خبير أمن سيبراني 🏆'
+          ? tr('rankExpert', null, 'خبير أمن سيبراني 🏆')
           : accuracy >= 60
-          ? 'محلل شيفرات بارع 🛡️'
-          : 'مغامر تشفير واعد 🔐';
+          ? tr('rankAnalyst', null, 'محلل شيفرات بارع 🛡️')
+          : tr('rankExplorer', null, 'مغامر تشفير واعد 🔐');
 
       bodyHtml = `
         <div class="game-summary-card">
           <div class="game-trophy" aria-hidden="true">🏆</div>
-          <h2>انتهت الجولة — ${rank}</h2>
-          <p>أكملت جميع تحديات مستوى <strong>${meta.label}</strong> بنجاح!</p>
+          <h2>${escapeHtml(tr('gameRoundEnded', { r: rank }, `انتهت الجولة — ${rank}`))}</h2>
+          <p>${escapeHtml(tr('gameRoundSummaryDesc', { l: getLevelLabel(meta.id) }, `أكملت جميع تحديات مستوى ${meta.label} بنجاح!`))}</p>
           <div class="avalanche-metrics">
             <div class="metric-box">
               <div class="metric-value" dir="ltr">${gameState.score}</div>
-              <div class="metric-label">نقاط الجولة</div>
+              <div class="metric-label">${escapeHtml(tr('gameRoundScore', null, 'نقاط الجولة'))}</div>
             </div>
             <div class="metric-box">
               <div class="metric-value" dir="ltr">${gameState.correctCount} / ${total}</div>
-              <div class="metric-label">الإجابات الصحيحة (${accuracy}%)</div>
+              <div class="metric-label">${escapeHtml(tr('gameCorrectAnswers', { p: accuracy }, `الإجابات الصحيحة (${accuracy}%)`))}</div>
             </div>
             <div class="metric-box">
               <div class="metric-value" dir="ltr">${gameState.bestScore}</div>
-              <div class="metric-label">أعلى رصيد مسجل</div>
+              <div class="metric-label">${escapeHtml(tr('gameBestScoreLabel', null, 'أعلى رصيد مسجل'))}</div>
             </div>
           </div>
           <div class="game-summary-actions">
             <button type="button" id="gameReplayBtn" class="btn btn-accent btn-lg">
-              <span>جولة جديدة بتحديات متجددة ↻</span>
+              <span>${escapeHtml(tr('gameReplayBtn', null, 'جولة جديدة بتحديات متجددة ↻'))}</span>
             </button>
           </div>
         </div>
@@ -460,11 +474,11 @@
                  dir="ltr"
                  autocomplete="off"
                  spellcheck="false"
-                 placeholder="${escapeHtml(q.placeholder || 'أدخل الإجابة...')}"
+                 placeholder="${escapeHtml(q.placeholder || '...')}"
                  ${gameState.answered ? 'disabled' : ''}
                />
                <button type="button" id="gameSubmitBtn" class="btn btn-primary" ${gameState.answered ? 'disabled' : ''}>
-                 تحقق من الإجابة ✓
+                 ${escapeHtml(tr('gameCheckAnswer', null, 'تحقق من الإجابة ✓'))}
                </button>
              </div>`;
 
@@ -472,7 +486,7 @@
         <div class="game-progress-wrap">
           <div class="game-progress-head">
             <span class="badge badge-${meta.badge}">${escapeHtml(q.tag)}</span>
-            <span class="field-hint">التحدي <strong>${gameState.currentIndex + 1}</strong> من <strong>${total}</strong></span>
+            <span class="field-hint">${escapeHtml(tr('gameChallengeOf', { i: gameState.currentIndex + 1, t: total }, `التحدي ${gameState.currentIndex + 1} من ${total}`))}</span>
           </div>
           <div class="avalanche-bar">
             <div class="avalanche-bar-fill" style="width:${progressPct}%"></div>
@@ -487,15 +501,15 @@
 
           <div class="game-toolbar">
             <button type="button" id="gameHintBtn" class="btn btn-ghost btn-sm" ${gameState.hintUsed || gameState.answered ? 'disabled' : ''}>
-              💡 تلميح (-25 نقطة)
+              ${escapeHtml(tr('gameHintBtn', null, '💡 تلميح (-25 نقطة)'))}
             </button>
             <button type="button" id="gameSkipBtn" class="btn btn-ghost btn-sm" ${gameState.answered ? 'disabled' : ''}>
-              إظهار الحل وتخطي
+              ${escapeHtml(tr('gameSkipBtn', null, 'إظهار الحل وتخطي'))}
             </button>
           </div>
 
           <div id="gameHintBox" class="game-hint-box ${gameState.hintUsed ? '' : 'hidden'}">
-            <strong>💡 تلميح:</strong> ${escapeHtml(q.hint)}
+            <strong>${escapeHtml(tr('gameHintPrefix', null, '💡 تلميح:'))}</strong> ${escapeHtml(q.hint)}
           </div>
 
           <div id="gameFeedbackBox" class="game-feedback hidden"></div>
@@ -507,9 +521,9 @@
       <div class="game-top-bar">
         <div class="game-levels">${levelTabsHtml}</div>
         <div class="game-stats">
-          <div class="game-stat-pill"><span>النقاط:</span> <strong dir="ltr">${gameState.score}</strong></div>
-          <div class="game-stat-pill"><span>السلسلة 🔥:</span> <strong dir="ltr">${gameState.streak}</strong></div>
-          <div class="game-stat-pill"><span>الأعلى 🏆:</span> <strong dir="ltr">${gameState.bestScore}</strong></div>
+          <div class="game-stat-pill"><span>${escapeHtml(tr('gameScore', null, 'النقاط:'))}</span> <strong dir="ltr">${gameState.score}</strong></div>
+          <div class="game-stat-pill"><span>${escapeHtml(tr('gameStreak', null, 'السلسلة 🔥:'))}</span> <strong dir="ltr">${gameState.streak}</strong></div>
+          <div class="game-stat-pill"><span>${escapeHtml(tr('gameBest', null, 'الأعلى 🏆:'))}</span> <strong dir="ltr">${gameState.bestScore}</strong></div>
         </div>
       </div>
       <div class="game-level-desc">${escapeHtml(meta.desc)}</div>
@@ -631,15 +645,15 @@
         <div class="game-feedback-body">
           <strong>${
             isCorrect
-              ? `إجابة صحيحة! +${earned} نقطة 🎉`
+              ? escapeHtml(tr('gameCorrectMsg', { p: earned }, `إجابة صحيحة! +${earned} نقطة 🎉`))
               : skipped
-              ? `تم إظهار الحل: ${escapeHtml(q.answer)}`
-              : `إجابة غير صحيحة — الحل الصحيح هو: ${escapeHtml(q.answer)}`
+              ? escapeHtml(tr('gameSkippedMsg', { a: q.answer }, `تم إظهار الحل: ${q.answer}`))
+              : escapeHtml(tr('gameWrongMsg', { a: q.answer }, `إجابة غير صحيحة — الحل الصحيح هو: ${q.answer}`))
           }</strong>
           <p>${escapeHtml(q.explanation)}</p>
         </div>
         <button type="button" id="gameNextBtn" class="btn btn-primary btn-sm">
-          ${isLast ? 'عرض النتيجة النهائية 🏆' : 'التحدي التالي ←'}
+          ${escapeHtml(isLast ? tr('gameFinishBtn', null, 'عرض النتيجة النهائية 🏆') : tr('gameNextBtn', null, 'التحدي التالي ←'))}
         </button>
       `;
 
@@ -675,6 +689,11 @@
       startLevel('beginner');
     },
     startLevel,
+    refreshLanguage() {
+      if (gameState.containerEl && gameState.questions.length > 0) {
+        renderGameUI();
+      }
+    },
     getLevels() {
       return LEVEL_META;
     },

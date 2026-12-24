@@ -5403,3 +5403,131 @@ body {
     page-break-inside: avoid;
   }
 }
+
+/* ==========================================================================
+   Phase 9: Global i18n (AR/EN/FR + Native LTR Symmetry) & PWA Install UI
+   ========================================================================== */
+
+.lang-select {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.lang-select:hover,
+.lang-select:focus {
+  border-color: var(--accent-primary);
+  background: var(--bg-hover);
+  outline: none;
+}
+
+.install-pwa-btn {
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 3px 12px rgba(99, 102, 241, 0.32);
+}
+
+.install-pwa-btn:hover {
+  filter: brightness(1.08);
+  color: #ffffff !important;
+}
+
+.mobile-lang-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.mobile-lang-btn {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+  border-radius: 9px;
+  padding: 8px 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: all var(--transition-fast);
+}
+
+.mobile-lang-btn.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.mobile-install-btn {
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* Keep Mobile Topbar Pure (< 768px): Hide Desktop Language Select & Desktop Install */
+@media (max-width: 767px) {
+  .lang-select-wrap,
+  #installAppBtn {
+    display: none !important;
+  }
+}
+
+/* Native LTR Layout Symmetry (English & French) */
+[dir="ltr"] .sidebar {
+  border-left: none;
+  border-right: 1px solid var(--border-subtle);
+}
+
+[dir="ltr"] .brand-btn,
+[dir="ltr"] .algo-nav-btn,
+[dir="ltr"] .mobile-nav-item,
+[dir="ltr"] .game-choice-btn {
+  text-align: left;
+}
+
+[dir="ltr"] .field-error,
+[dir="ltr"] .alert-error,
+[dir="ltr"] .toast {
+  border-right: none;
+  border-left: 3px solid var(--danger);
+}
+
+[dir="ltr"] .toast {
+  border-left: 4px solid var(--accent-primary);
+  left: auto;
+  right: 22px;
+}
+
+[dir="ltr"] .password-wrap .input-control {
+  padding-left: 14px;
+  padding-right: 78px;
+}
+
+[dir="ltr"] .password-toggle {
+  left: auto;
+  right: 8px;
+}
+
+[dir="ltr"] .dev-modal-close {
+  left: auto;
+  right: 14px;
+}
+
+@media (max-width: 920px) {
+  [dir="ltr"] .sidebar {
+    right: auto;
+    left: 0;
+    transform: translateX(-105%);
+  }
+
+  [dir="ltr"] .sidebar.open {
+    transform: translateX(0);
+  }
+}
