@@ -52,7 +52,7 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23090e1a'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='17' y='29' width='30' height='21' rx='5' fill='url(%23g)'/%3E%3Cpath d='M23 29v-6a9 9 0 0 1 18 0v6' fill='none' stroke='%2322d3ee' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='39.5' r='3' fill='%23090e1a'/%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="style.css?v=2.4.0" />
+  <link rel="stylesheet" href="style.css?v=2.4.1" />
 </head>
 <body>
   <!-- Ambient Animated Liquid Mesh Gradients (Provides real light refraction behind Apple Liquid Glass) -->
@@ -83,32 +83,6 @@
     style="position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;"
     aria-hidden="true"
   ></canvas>
-
-  <!-- Organic Bottom Screen Snow Drifts (Corners & bottom edges only, pointer-events:none, z-index:50) -->
-  <div id="winterBottomDrifts" class="winter-bottom-drifts" aria-hidden="true">
-    <svg class="snow-drifts-svg" viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="snowDriftBackGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#EAF7F8" stop-opacity="0.72" />
-          <stop offset="100%" stop-color="#D2ECEF" stop-opacity="0.88" />
-        </linearGradient>
-        <linearGradient id="snowDriftFrontGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96" />
-          <stop offset="100%" stop-color="#E6F5F7" stop-opacity="0.98" />
-        </linearGradient>
-      </defs>
-      <!-- Back soft snow ridge -->
-      <path
-        fill="url(#snowDriftBackGrad)"
-        d="M0,48 C95,46 165,86 275,98 C395,111 530,114 720,114 C910,114 1045,110 1165,94 C1280,78 1355,40 1440,38 L1440,120 L0,120 Z"
-      />
-      <!-- Front crisp powder-snow corner drifts (kept super low in center so footer stays 100% clear) -->
-      <path
-        fill="url(#snowDriftFrontGrad)"
-        d="M0,62 C78,66 135,96 235,108 C355,118 525,118 720,118 C915,118 1090,116 1210,104 C1310,92 1372,56 1440,54 L1440,120 L0,120 Z"
-      />
-    </svg>
-  </div>
 
   <div id="appShell" class="app-shell">
     <!-- ==================== Top Navigation Bar ==================== -->

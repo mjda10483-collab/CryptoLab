@@ -10870,32 +10870,30 @@ html.winter-active[data-theme="light"] .profile-fullscreen-stage .profile-identi
   filter: drop-shadow(0 3px 6px rgba(27, 107, 120, 0.22));
 }
 
-/* 5. Bottom Screen Snow Drifts (Fixed along bottom corners & edges, pointer-events: none) */
-.winter-bottom-drifts {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 82px;
+/* 5. Delicate Scattered Powder-Snow Caps resting strictly ABOVE the Footer's Top Border (Zero text/button overlap) */
+html.winter-active .app-footer {
+  position: relative;
+  overflow: visible !important;
+}
+
+html.winter-active .app-footer::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 26px;
+  right: 26px;
+  height: 11px;
   pointer-events: none !important;
-  z-index: 50;
-  overflow: hidden;
-  transition: opacity 280ms ease;
+  z-index: 6;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 18' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='fs' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='82%25' stop-color='%23EFF9FA' stop-opacity='0.96'/%3E%3Cstop offset='100%25' stop-color='%23D6EFF2' stop-opacity='0.7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23fs)' d='M18,16 C36,5 68,2 104,7 C134,11 158,6 186,12 C196,14 202,16 206,16 Z'/%3E%3Cpath fill='url(%23fs)' d='M330,16 C352,7 384,3 422,9 C448,13 466,8 488,16 Z'/%3E%3Cpath fill='url(%23fs)' d='M670,16 C698,4 736,1 778,8 C808,13 832,6 862,12 C874,14 880,16 884,16 Z'/%3E%3Cpath fill='url(%23fs)' d='M1010,16 C1034,6 1072,2 1112,7 C1142,11 1164,9 1184,16 Z'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 2px 4px rgba(255, 255, 255, 0.28));
 }
 
-.snow-drifts-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 -3px 10px rgba(255, 255, 255, 0.25));
-}
-
-[data-theme="light"] .snow-drifts-svg {
-  filter: drop-shadow(0 -3px 10px rgba(27, 107, 120, 0.2));
-}
-
-html:not(.winter-active) .winter-bottom-drifts {
-  display: none !important;
+html.winter-active[data-theme="light"] .app-footer::before {
+  filter: drop-shadow(0 2px 4px rgba(27, 107, 120, 0.24));
 }
 
 /* 6. Fix Light Mode Button Contrast (Load Example, Encrypt, Primary & Accent Buttons — 100% AAA legible!) */
