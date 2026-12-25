@@ -10942,3 +10942,260 @@ html.winter-active[data-theme="light"] .app-footer::before {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   CryptoLab v2.5 — Complete Mobile Responsive Fix & 60fps Safari Performance
+   (@media (max-width: 768px) + @media (pointer: coarse))
+   ========================================================================== */
+
+/* Disable Custom Cursor & Hover Effects on Touch Devices */
+@media (pointer: coarse), (hover: none), (max-width: 768px) {
+  .cx-cursor-dot,
+  .cx-cursor-ring {
+    display: none !important;
+  }
+  body.has-custom-cursor,
+  body.has-custom-cursor * {
+    cursor: auto !important;
+  }
+}
+
+/* Mobile Layout, Drawer, Settings Popover, Static Footer & 14px Safari Blur */
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    height: auto !important;
+    min-height: 100%;
+  }
+
+  .app-shell {
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow: visible !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
+
+  /* 1. Critical Single-Column Full-Width Main Views (Zero horizontal squish!) */
+  .view-container,
+  .welcome-portal {
+    width: 100% !important;
+    max-width: 100vw !important;
+    padding: 90px 16px 24px !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  .academic-layout {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow: visible !important;
+  }
+
+  /* Sidebar MUST be a pure slide-out Drawer taking ZERO layout space when closed! */
+  .academic-layout .sidebar,
+  html.winter-active .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    inset-inline-start: 0 !important;
+    width: min(300px, 84vw) !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    z-index: 10030 !important;
+    transform: translateX(110%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), visibility 240ms ease;
+    background: rgba(10, 18, 22, 0.96) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    backdrop-filter: blur(14px) !important;
+  }
+
+  [data-theme="light"] .academic-layout .sidebar,
+  [data-theme="light"] html.winter-active .sidebar {
+    background: rgba(255, 255, 255, 0.96) !important;
+  }
+
+  [dir="ltr"] .academic-layout .sidebar,
+  [dir="ltr"] html.winter-active .sidebar {
+    transform: translateX(-110%);
+  }
+
+  .academic-layout .sidebar.open,
+  html.winter-active .sidebar.open {
+    transform: translateX(0) !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  html.winter-active .sidebar::before {
+    display: none !important;
+  }
+
+  .sidebar-backdrop.open {
+    z-index: 10025 !important;
+  }
+
+  /* Full-width Single-Column Workspaces, Cards & Algorithm Grid */
+  .workspace,
+  .workspace-inner,
+  .split-workspace,
+  .academic-picker-view,
+  .vault-container,
+  .hub-wide-container,
+  .welcome-portal-inner,
+  .home-quick-algos {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  .lab-split-grid,
+  .vault-grid,
+  .stego-grid,
+  .manual-cards-grid,
+  .ca-grid,
+  .welcome-cards-grid,
+  .info-grid,
+  .profile-fullscreen-stage {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+    gap: 14px !important;
+  }
+
+  .quick-algo-cards {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+
+  .quick-algo-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .quick-algo-name,
+  .quick-algo-en {
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+
+  /* 2. Settings Dropdown on Mobile: Fixed full-width safe bounds + 100% legible background */
+  .settings-popover {
+    position: fixed !important;
+    left: 16px !important;
+    right: 16px !important;
+    top: 80px !important;
+    width: auto !important;
+    max-width: calc(100vw - 32px) !important;
+    box-sizing: border-box !important;
+    padding: 14px !important;
+    z-index: 10040 !important;
+    background: rgba(10, 14, 18, 0.94) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    backdrop-filter: blur(20px) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65) !important;
+  }
+
+  [data-theme="light"] .settings-popover {
+    background: rgba(255, 255, 255, 0.96) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    backdrop-filter: blur(20px) !important;
+    box-shadow: 0 20px 46px rgba(7, 26, 30, 0.24) !important;
+  }
+
+  .settings-pop-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .settings-row-left {
+    min-width: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .settings-row-pill {
+    flex-shrink: 0 !important;
+  }
+
+  /* 3. Simplified Static Footer on Mobile + iOS Safe Area Bottom Inset */
+  .app-footer {
+    position: static !important;
+    width: calc(100% - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    margin: 16px auto 0 !important;
+    padding: 14px 16px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 20px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Hide non-essential desktop widgets in Mobile Footer (keeps Footer clean <= 2 lines) */
+  #liveEntropyTicker,
+  #companionToggleBtn {
+    display: none !important;
+  }
+
+  .footer-right-tools {
+    justify-content: center !important;
+  }
+
+  /* 4. 60fps Safari Mobile Performance: Lighter blur(14px) + Static Ambient Orbs */
+  .topbar.topbar-minimal,
+  .card,
+  .story-banner,
+  .stage-panel-card,
+  .vault-card,
+  .hub-panel-card,
+  .welcome-card,
+  .quick-algo-card,
+  .manual-card,
+  .professor-guide-card,
+  .result-box,
+  .btn,
+  .icon-btn,
+  .input-control,
+  .textarea-control,
+  .app-footer,
+  .profile-fullscreen-stage .profile-identity-panel.liquid-glass-panel {
+    -webkit-backdrop-filter: blur(14px) !important;
+    backdrop-filter: blur(14px) !important;
+  }
+
+  .ambient-mesh-bg .mesh-orb {
+    filter: blur(50px) !important;
+    animation: none !important;
+  }
+
+  .profile-fullscreen-stage .profile-robot-rig {
+    width: min(260px, 68vw) !important;
+  }
+
+  .holo-rings-layer {
+    width: min(290px, 76vw) !important;
+  }
+}

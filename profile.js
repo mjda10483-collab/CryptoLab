@@ -549,7 +549,8 @@
         holoCloud.canvas.height = 520 * dpr;
         holoCloud.ctx = holoCloud.canvas.getContext('2d');
         holoCloud.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        holoCloud.points = buildHoloPoints(74);
+        const isMob = (global.innerWidth && global.innerWidth <= 768) || (global.matchMedia && global.matchMedia('(pointer: coarse)').matches);
+        holoCloud.points = buildHoloPoints(isMob ? 22 : 74);
       }
     }
     if (!holoCloud.ctx || holoCloud.active) return;

@@ -90,18 +90,29 @@
     ctx.stroke();
   }
 
+  function isMobileViewport() {
+    return Boolean(
+      (global.innerWidth && global.innerWidth <= 768) ||
+        (global.matchMedia && global.matchMedia('(pointer: coarse)').matches)
+    );
+  }
+
   function resizeCanvas() {
     if (!canvasState.canvas) return;
     const rect = canvasState.canvas.parentElement.getBoundingClientRect();
-    canvasState.dpr = Math.min(global.devicePixelRatio || 1, 2);
+    canvasState.dpr = Math.min(global.devicePixelRatio || 1, isMobileViewport() ? 1.25 : 2);
     canvasState.width = Math.max(320, rect.width);
     canvasState.height = Math.max(320, rect.height);
     canvasState.canvas.width = Math.round(canvasState.width * canvasState.dpr);
     canvasState.canvas.height = Math.round(canvasState.height * canvasState.dpr);
     canvasState.ctx.setTransform(canvasState.dpr, 0, 0, canvasState.dpr, 0, 0);
 
-    const targetCount = Math.min(76, Math.max(36, Math.floor((canvasState.width * canvasState.height) / 18000)));
-    if (Math.abs(canvasState.particles.length - targetCount) > 10 || canvasState.particles.length === 0) {
+    // Reduce particles by ~70% on mobile viewports for smooth 60fps Safari performance
+    const mobile = isMobileViewport();
+    const targetCount = mobile
+      ? Math.min(18, Math.max(10, Math.floor((canvasState.width * canvasState.height) / 48000)))
+      : Math.min(76, Math.max(36, Math.floor((canvasState.width * canvasState.height) / 18000)));
+    if (Math.abs(canvasState.particles.length - targetCount) > 6 || canvasState.particles.length === 0) {
       canvasState.particles = createParticles(targetCount, canvasState.width, canvasState.height);
     }
   }
@@ -704,9 +715,10 @@
     wavesState.phase += 0.0085;
     ctx.clearRect(0, 0, w, h);
 
-    // 4 serene horizontal Data Tide ribbons of luminous dots (#3AA3AE & #94D6DA)
-    const rows = 4;
-    const stepX = w < 640 ? 28 : 24;
+    // Reduce waves density by ~70% on mobile for buttery 60fps Safari rendering
+    const mobile = isMobileViewport();
+    const rows = mobile ? 2 : 4;
+    const stepX = mobile ? 56 : 24;
     for (let r = 0; r < rows; r++) {
       const baseY = h * (0.26 + r * 0.18);
       const amp = 22 + r * 8;
@@ -873,7 +885,7 @@
           pcState.canvas.height = 220 * dpr;
           pcState.ctx = pcState.canvas.getContext('2d');
           pcState.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          pcState.points = buildSpherePoints(130);
+          pcState.points = buildSpherePoints(isMobileViewport() ? 40 : 130);
         }
       }
       if (!pcState.overlay || !pcState.ctx) {
@@ -966,14 +978,16 @@
 
   function resizeSnowCanvas() {
     if (!snowState.canvas) return;
-    snowState.dpr = Math.min(global.devicePixelRatio || 1, 2);
+    const mobile = isMobileViewport();
+    snowState.dpr = Math.min(global.devicePixelRatio || 1, mobile ? 1.25 : 2);
     snowState.width = Math.max(320, global.innerWidth || 1280);
     snowState.height = Math.max(320, global.innerHeight || 720);
     snowState.canvas.width = Math.round(snowState.width * snowState.dpr);
     snowState.canvas.height = Math.round(snowState.height * snowState.dpr);
     snowState.ctx.setTransform(snowState.dpr, 0, 0, snowState.dpr, 0, 0);
 
-    const target = snowState.width < 640 ? 34 : 58;
+    // 70% fewer snowflakes on mobile (17 vs 58) for silky 60fps scrolling
+    const target = mobile ? 17 : 58;
     if (snowState.flakes.length !== target) {
       snowState.flakes = createFlakes(target, snowState.width, snowState.height);
     }
@@ -1069,10 +1083,12 @@
       initQuietWaves();
       initWinterSnow();
       initCanvas();
-      initCustomCursor();
-      initPortalCardTilt();
-      initScrambleHover();
-      initEntropyTicker();
+      if (!isMobileViewport()) {
+        initCustomCursor();
+        initPortalCardTilt();
+        initScrambleHover();
+        initEntropyTicker();
+      }
     },
     setCanvasActive,
     triggerPortalTransition,
