@@ -32,16 +32,16 @@
     const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
     return isDark
       ? {
-          primary: '99, 102, 241',
-          secondary: '34, 211, 238',
-          amber: '251, 191, 36',
-          textAlpha: 0.42,
+          primary: '58, 163, 174',    // #3AA3AE Data Tide Accent
+          secondary: '148, 214, 218', // #94D6DA Data Tide Glow
+          amber: '237, 248, 248',     // #EDF8F8 Ice Highlight
+          textAlpha: 0.44,
           lineAlpha: 0.22,
         }
       : {
-          primary: '55, 48, 163',
-          secondary: '14, 116, 144',
-          amber: '180, 83, 9',
+          primary: '27, 107, 120',    // #1B6B78 Deep Teal Glass
+          secondary: '58, 163, 174',  // #3AA3AE Accent
+          amber: '15, 59, 68',        // #0F3B44 Abyss Contrast
           textAlpha: 0.34,
           lineAlpha: 0.16,
         };
@@ -673,11 +673,241 @@
   }
 
   /* =========================================================================
+   * 6. Quiet Waves of Data (Ambient Data Tide Dot-Wave Canvas Behind Glass)
+   * ========================================================================= */
+
+  const wavesState = {
+    canvas: null,
+    ctx: null,
+    width: 0,
+    height: 0,
+    dpr: 1,
+    rafId: null,
+    phase: 0,
+  };
+
+  function resizeWavesCanvas() {
+    if (!wavesState.canvas) return;
+    wavesState.dpr = Math.min(global.devicePixelRatio || 1, 2);
+    wavesState.width = Math.max(320, global.innerWidth || 1280);
+    wavesState.height = Math.max(320, global.innerHeight || 720);
+    wavesState.canvas.width = Math.round(wavesState.width * wavesState.dpr);
+    wavesState.canvas.height = Math.round(wavesState.height * wavesState.dpr);
+    wavesState.ctx.setTransform(wavesState.dpr, 0, 0, wavesState.dpr, 0, 0);
+  }
+
+  function tickQuietWaves() {
+    if (!wavesState.canvas || !wavesState.ctx) return;
+    const { ctx, width: w, height: h } = wavesState;
+    const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+
+    wavesState.phase += 0.0085;
+    ctx.clearRect(0, 0, w, h);
+
+    // 4 serene horizontal Data Tide ribbons of luminous dots (#3AA3AE & #94D6DA)
+    const rows = 4;
+    const stepX = w < 640 ? 28 : 24;
+    for (let r = 0; r < rows; r++) {
+      const baseY = h * (0.26 + r * 0.18);
+      const amp = 22 + r * 8;
+      const freq = 0.0042 + r * 0.0011;
+      const speed = wavesState.phase * (1 + r * 0.22);
+      const colorRgb = r % 2 === 0 ? (isDark ? '58, 163, 174' : '27, 107, 120') : (isDark ? '148, 214, 218' : '58, 163, 174');
+
+      // Subtle connecting wave strand
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += stepX) {
+        const y =
+          baseY +
+          Math.sin(x * freq + speed) * amp +
+          Math.cos(x * freq * 0.55 - speed * 0.7) * (amp * 0.35);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = `rgba(${colorRgb}, ${isDark ? 0.12 : 0.09})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Luminous wave dots
+      for (let x = 0; x <= w; x += stepX) {
+        const y =
+          baseY +
+          Math.sin(x * freq + speed) * amp +
+          Math.cos(x * freq * 0.55 - speed * 0.7) * (amp * 0.35);
+        const pulse = 0.55 + 0.45 * Math.sin(x * 0.015 + speed * 1.6 + r);
+        const radius = 1.2 + pulse * 1.4;
+        const alpha = (isDark ? 0.38 : 0.24) * pulse;
+        ctx.fillStyle = `rgba(${colorRgb}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    wavesState.rafId = requestAnimationFrame(tickQuietWaves);
+  }
+
+  function initQuietWaves() {
+    if (prefersReducedMotion()) return;
+    const canvas = document.getElementById('dataWavesCanvas');
+    if (!canvas || !canvas.getContext) return;
+    wavesState.canvas = canvas;
+    wavesState.ctx = canvas.getContext('2d');
+    resizeWavesCanvas();
+    global.addEventListener('resize', resizeWavesCanvas, { passive: true });
+    wavesState.rafId = requestAnimationFrame(tickQuietWaves);
+  }
+
+  /* =========================================================================
+   * 7. 3D Particle Point Cloud Loader (Rotating 3D Sphere in #3AA3AE / #94D6DA)
+   * ========================================================================= */
+
+  const pcState = {
+    overlay: null,
+    canvas: null,
+    ctx: null,
+    labelEl: null,
+    points: [],
+    rafId: null,
+    hideTimer: null,
+    rotY: 0,
+    rotX: 0.28,
+    active: false,
+  };
+
+  function buildSpherePoints(count) {
+    // Fibonacci golden-angle distribution on a unit 3D sphere
+    const pts = [];
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < count; i++) {
+      const y = 1 - (i / Math.max(1, count - 1)) * 2;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = golden * i;
+      pts.push({
+        x: Math.cos(theta) * r,
+        y,
+        z: Math.sin(theta) * r,
+        glow: i % 3 === 0,
+      });
+    }
+    return pts;
+  }
+
+  function tickPointCloud() {
+    if (!pcState.active || !pcState.ctx || !pcState.canvas) return;
+    const ctx = pcState.ctx;
+    const size = 220;
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = 72;
+    const fov = 260;
+
+    pcState.rotY += 0.032;
+    pcState.rotX += 0.011;
+
+    ctx.clearRect(0, 0, size, size);
+
+    const cosY = Math.cos(pcState.rotY);
+    const sinY = Math.sin(pcState.rotY);
+    const cosX = Math.cos(pcState.rotX);
+    const sinX = Math.sin(pcState.rotX);
+
+    const projected = [];
+    for (let i = 0; i < pcState.points.length; i++) {
+      const p = pcState.points[i];
+      // Rotate around Y then X
+      const x1 = p.x * cosY - p.z * sinY;
+      const z1 = p.x * sinY + p.z * cosY;
+      const y2 = p.y * cosX - z1 * sinX;
+      const z2 = p.y * sinX + z1 * cosX;
+
+      const scale = fov / (fov + z2 * radius + 120);
+      projected.push({
+        sx: cx + x1 * radius * scale,
+        sy: cy + y2 * radius * scale,
+        z: z2,
+        scale,
+        glow: p.glow,
+      });
+    }
+
+    // Painter's depth sort (back to front)
+    projected.sort((a, b) => a.z - b.z);
+
+    for (let i = 0; i < projected.length; i++) {
+      const pt = projected[i];
+      const depth = (pt.z + 1) / 2; // 0 (back) -> 1 (front)
+      const alpha = 0.2 + depth * 0.8;
+      const r = 1.1 + depth * 2.1;
+      ctx.fillStyle = pt.glow
+        ? `rgba(148, 214, 218, ${alpha.toFixed(3)})`
+        : `rgba(58, 163, 174, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    pcState.rafId = requestAnimationFrame(tickPointCloud);
+  }
+
+  function showPointCloudLoader(labelText, durationMs) {
+    if (prefersReducedMotion()) return;
+    if (!pcState.overlay) {
+      pcState.overlay = document.getElementById('pointCloudLoader');
+      pcState.canvas = document.getElementById('pointCloudCanvas');
+      pcState.labelEl = document.getElementById('pointCloudLabel');
+      if (pcState.canvas && pcState.canvas.getContext) {
+        const dpr = Math.min(global.devicePixelRatio || 1, 2);
+        pcState.canvas.width = 220 * dpr;
+        pcState.canvas.height = 220 * dpr;
+        pcState.ctx = pcState.canvas.getContext('2d');
+        pcState.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        pcState.points = buildSpherePoints(130);
+      }
+    }
+    if (!pcState.overlay || !pcState.ctx) return;
+
+    if (pcState.labelEl && labelText) {
+      pcState.labelEl.textContent = labelText;
+    }
+
+    clearTimeout(pcState.hideTimer);
+    pcState.overlay.classList.remove('hidden', 'is-fading');
+    if (!pcState.active) {
+      pcState.active = true;
+      pcState.rafId = requestAnimationFrame(tickPointCloud);
+    }
+
+    const ms = typeof durationMs === 'number' ? durationMs : 580;
+    pcState.hideTimer = setTimeout(() => {
+      hidePointCloudLoader();
+    }, ms);
+  }
+
+  function hidePointCloudLoader() {
+    if (!pcState.overlay) return;
+    clearTimeout(pcState.hideTimer);
+    pcState.overlay.classList.add('is-fading');
+    setTimeout(() => {
+      pcState.active = false;
+      if (pcState.rafId) {
+        cancelAnimationFrame(pcState.rafId);
+        pcState.rafId = null;
+      }
+      if (pcState.overlay) {
+        pcState.overlay.classList.add('hidden');
+        pcState.overlay.classList.remove('is-fading');
+      }
+    }, 240);
+  }
+
+  /* =========================================================================
    * Public API
    * ========================================================================= */
 
   CryptoLab.HomeFX = {
     init() {
+      initQuietWaves();
       initCanvas();
       initCustomCursor();
       initPortalCardTilt();
@@ -690,5 +920,7 @@
     scrambleElementText,
     animateWelcomeTitle,
     prefersReducedMotion,
+    showPointCloudLoader,
+    hidePointCloudLoader,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

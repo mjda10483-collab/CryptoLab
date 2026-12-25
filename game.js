@@ -616,6 +616,9 @@
       gameState.streak += 1;
       gameState.correctCount += 1;
       saveBestScore();
+      if (CryptoLab.Profile && typeof CryptoLab.Profile.recordChallengeSolved === 'function') {
+        CryptoLab.Profile.recordChallengeSolved();
+      }
       playFx('celebrate');
       spawnConfetti(root.querySelector('#gameQuestionCard'));
     } else {

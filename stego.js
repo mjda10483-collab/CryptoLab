@@ -766,6 +766,12 @@
             };
             ui.errorMsg = '';
             ui.successMsg = copy.successHide;
+            if (CryptoLab.Profile && typeof CryptoLab.Profile.recordVaultOp === 'function') {
+              CryptoLab.Profile.recordVaultOp();
+            }
+            if (CryptoLab.HomeFX && typeof CryptoLab.HomeFX.showPointCloudLoader === 'function') {
+              CryptoLab.HomeFX.showPointCloudLoader('LSB STEGO // EMBED', 460);
+            }
             playFx('lock', false);
             renderStegoUI(container);
           } catch (err) {
@@ -892,6 +898,12 @@
             }
             ui.errorMsg = '';
             ui.successMsg = copy.successExtract;
+            if (CryptoLab.Profile && typeof CryptoLab.Profile.recordVaultOp === 'function') {
+              CryptoLab.Profile.recordVaultOp();
+            }
+            if (CryptoLab.HomeFX && typeof CryptoLab.HomeFX.showPointCloudLoader === 'function') {
+              CryptoLab.HomeFX.showPointCloudLoader('LSB STEGO // EXTRACT', 440);
+            }
             playFx('lock', true);
             renderStegoUI(container);
           } catch (err) {

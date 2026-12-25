@@ -16,7 +16,7 @@
   />
   <meta name="author" content="Majd Al-Omari — مجد العمري" />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#4f46e5" />
+  <meta name="theme-color" content="#071A1E" />
   <link rel="canonical" href="https://mjda10483-collab.github.io/CryptoLab/" />
 
   <!-- Open Graph (LinkedIn, WhatsApp, Facebook) -->
@@ -56,6 +56,9 @@
 </head>
 <body>
   <div id="appShell" class="app-shell">
+    <!-- Global Quiet Waves of Data Ambient Canvas (Behind 3D Liquid Glass) -->
+    <canvas id="dataWavesCanvas" class="data-waves-canvas" aria-hidden="true"></canvas>
+
     <!-- ==================== Top Navigation Bar ==================== -->
     <header class="topbar topbar-minimal">
       <div class="topbar-right">
@@ -134,8 +137,24 @@
         </button>
       </nav>
 
-      <!-- Minimalist Topbar Action: Single Sleek Settings Gear + Mobile Menu -->
+      <!-- Minimalist Topbar Actions: Circular Local Profile + Settings Gear + Mobile Menu -->
       <div class="topbar-left">
+        <button
+          type="button"
+          id="profileTriggerBtn"
+          class="icon-btn profile-trigger-btn"
+          aria-label="Local Profile"
+          data-i18n-title="profileBtnTitle"
+          title="الملف الشخصي المحلي"
+        >
+          <span id="profileTriggerIcon" class="profile-trigger-svg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+          </span>
+        </button>
+
         <div class="settings-popover-anchor">
           <button
             type="button"
@@ -327,6 +346,7 @@
               <circle cx="12" cy="16" r="1.4" fill="currentColor"></circle>
             </svg>
           </div>
+          <div id="welcomeUserGreeting" class="welcome-user-greeting hidden" aria-live="polite"></div>
           <h1 id="welcomeLogoTitle" class="home-giant-logo" dir="ltr" data-text="CryptoLab" data-scramble-hover>CryptoLab</h1>
           <p class="home-min-tagline welcome-subtitle" data-i18n="homeWelcomeSub">مختبرك التفاعلي الهادئ لتعلّم التشفير وكسر الشيفرات وحماية الخصوصية.</p>
         </header>
@@ -1259,6 +1279,154 @@
     </svg>
   </div>
 
+  <!-- Local Profile Split-Screen Liquid Glass Modal (2.5D Robot Visor + Pull-Cord Lamp) -->
+  <div id="profileModal" class="glass-modal profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div id="profileBackdrop" class="glass-modal-backdrop"></div>
+    <div class="glass-modal-card profile-modal-card">
+      <button type="button" id="profileCloseBtn" class="icon-btn modal-close-btn" aria-label="Close">✕</button>
+
+      <div class="profile-split-grid">
+        <!-- Left / First Panel: Interactive 2.5D Data Tide Robot & Holographic Visor Reveal -->
+        <section id="profileRobotStage" class="profile-robot-stage" aria-label="Interactive Data Tide Assistant">
+          <div class="robot-aura-glow" aria-hidden="true"></div>
+          <div id="profileRobotRig" class="profile-robot-rig">
+            <div class="robot-frame-wrap">
+              <img
+                src="assets/robot-datatide.png"
+                alt="CryptoLab Data Tide 3D Robot"
+                class="profile-robot-img"
+                draggable="false"
+              />
+              <!-- Precision Holographic Visor Reveal Overlay aligned to glossy glass visor -->
+              <div id="robotVisorOverlay" class="robot-visor-overlay" dir="ltr" aria-hidden="true">
+                <div class="visor-scanline"></div>
+                <div class="visor-grid-bg"></div>
+                <div class="visor-hud-content">
+                  <span id="robotVisorStream" class="visor-cipher-stream">01A7F9C3E5⊕#X</span>
+                  <span id="robotVisorId" class="visor-user-id">ID: ANONYMOUS</span>
+                </div>
+                <div id="robotVisorGranted" class="visor-granted-flash">ACCESS GRANTED</div>
+              </div>
+            </div>
+          </div>
+          <div class="robot-stage-caption">
+            <span class="robot-status-dot" aria-hidden="true"></span>
+            <span data-i18n="profileRobotHint">حرّك الماوس أو اكتب اسمك لتفعيل الهولوغرام</span>
+          </div>
+        </section>
+
+        <!-- Right / Second Panel: Identity Card + Interactive Pendant Lamp Pull-Cord -->
+        <section id="profileIdentityPanel" class="profile-identity-panel">
+          <!-- Volumetric Lamp Cone of Light (illuminates card in Light Mode / Lamp ON) -->
+          <div class="lamp-light-cone" aria-hidden="true"></div>
+
+          <!-- Pendant Lamp & Spring-Physics Pull-Cord SVG -->
+          <div class="pendant-lamp-zone">
+            <div class="pendant-fixture" aria-hidden="true">
+              <span class="pendant-wire"></span>
+              <span class="pendant-shade"></span>
+              <span class="pendant-bulb"></span>
+            </div>
+            <div class="pendant-cord-wrap">
+              <svg id="lampCordSvg" class="lamp-cord-svg" width="48" height="104" viewBox="0 0 48 104" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path id="lampCordPath" class="lamp-cord-path" d="M24 0 Q24 25 24 48" />
+                <circle id="lampCordKnob" class="lamp-cord-knob" cx="24" cy="48" r="5.5" />
+              </svg>
+              <button
+                type="button"
+                id="lampPullTrigger"
+                class="lamp-pull-hit"
+                aria-label="Pull Lamp Cord to Toggle Dark/Light Mode"
+                data-i18n-title="profileLampHint"
+                title="اسحب الحبل للتبديل بين الوضع الليلي والنهاري"
+              ></button>
+            </div>
+            <span id="lampStatusText" class="lamp-status-text">الوضع الليلي — اسحب الحبل للإضاءة</span>
+          </div>
+
+          <div class="profile-head-row">
+            <div>
+              <h2 id="profileModalTitle" class="profile-title" data-i18n="profileTitle">هويتك المحلية وتقدّمك</h2>
+              <p class="profile-sub" data-i18n="profileSubtitle">ملف محلي بالكامل لحفظ اسمك وتتبّع إنجازاتك داخل المختبر.</p>
+            </div>
+          </div>
+
+          <!-- Nickname Input + Save -->
+          <div class="profile-field-block">
+            <label for="profileNameInput" class="profile-label" data-i18n="profileNameLabel">الاسم المستعار (اختياري)</label>
+            <div class="profile-name-row">
+              <input
+                type="text"
+                id="profileNameInput"
+                class="input-control"
+                maxlength="28"
+                autocomplete="off"
+                data-i18n-placeholder="profileNamePlaceholder"
+                placeholder="مثال: CyberExplorer"
+              />
+              <button type="button" id="profileSaveBtn" class="btn btn-primary profile-save-btn">
+                <span data-i18n="profileSaveBtn">حفظ الهوية</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 6 Tech Avatar Icons -->
+          <div class="profile-field-block">
+            <span class="profile-label" data-i18n="profileAvatarLabel">اختر أيقونتك التقنية</span>
+            <div id="profileAvatarGrid" class="profile-avatar-grid" role="group" aria-label="Tech Avatars"></div>
+          </div>
+
+          <!-- Automatic Rank & Progress Stats -->
+          <div class="profile-rank-box">
+            <div class="profile-rank-head">
+              <span id="profRankTitle" class="profile-rank-title">مستكشف التشفير</span>
+              <span id="profRankPct" class="badge badge-info" dir="ltr">0 XP</span>
+            </div>
+            <div class="profile-rank-bar">
+              <div id="profRankBarFill" class="profile-rank-bar-fill" style="width: 0%"></div>
+            </div>
+            <div class="profile-stats-grid">
+              <div class="profile-stat-card">
+                <span id="profStatAlgos" class="profile-stat-val" dir="ltr">0 / 13</span>
+                <span class="profile-stat-lbl" data-i18n="profileStatAlgos">خوارزميات مُجرّبة</span>
+              </div>
+              <div class="profile-stat-card">
+                <span id="profStatChallenges" class="profile-stat-val" dir="ltr">0</span>
+                <span class="profile-stat-lbl" data-i18n="profileStatChallenges">تحديات محلولة</span>
+              </div>
+              <div class="profile-stat-card">
+                <span id="profStatVault" class="profile-stat-val" dir="ltr">0</span>
+                <span class="profile-stat-lbl" data-i18n="profileStatVault">عمليات الخزنة</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 Unlockable Badges -->
+          <div class="profile-field-block">
+            <span class="profile-label" data-i18n="profileBadgesLabel">الأوسمة والإنجازات</span>
+            <div id="profileBadgesGrid" class="profile-badges-grid"></div>
+          </div>
+
+          <!-- Local Privacy Footer + Reset Progress -->
+          <div class="profile-footer-bar">
+            <span class="profile-privacy-note" data-i18n="profilePrivacyNote">🔒 يُحفظ كل شيء محلياً في متصفحك (localStorage) فقط.</span>
+            <button type="button" id="profileResetBtn" class="btn btn-ghost btn-sm profile-reset-btn">
+              <span data-i18n="profileResetBtn">إعادة ضبط التقدم</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Particle Point Cloud Loader Overlay (Initial Boot & Vault AES-256 Operations) -->
+  <div id="pointCloudLoader" class="point-cloud-loader hidden" aria-hidden="true">
+    <div class="point-cloud-card">
+      <canvas id="pointCloudCanvas" width="220" height="220"></canvas>
+      <span id="pointCloudLabel" class="point-cloud-label" dir="ltr">DATA TIDE // AES-256</span>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
@@ -1274,6 +1442,7 @@
   <script src="stego.js"></script>
   <script src="home_fx.js"></script>
   <script src="companion.js"></script>
+  <script src="profile.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
  * --------------------------------------------
  * Caches all local platform assets so CryptoLab works seamlessly offline.
  */
-const CACHE_NAME = 'cryptolab-cache-v4.0';
+const CACHE_NAME = 'cryptolab-cache-v5.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -19,12 +19,14 @@ const ASSETS_TO_CACHE = [
   './stego.js',
   './home_fx.js',
   './companion.js',
+  './profile.js',
   './app.js',
   './manifest.json',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
   './og-preview.png',
+  './assets/robot-datatide.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -55,19 +57,17 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Network-First with Cache Fallback so UI updates appear immediately when online,
+  // while keeping full offline functionality when disconnected.
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const networkFetch = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return networkResponse;
-        })
-        .catch(() => cachedResponse);
-
-      return cachedResponse || networkFetch;
-    })
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

@@ -8,7 +8,7 @@
   'use strict';
 
   const CryptoLab = (global.CryptoLab = global.CryptoLab || {});
-  const { I18n, Ciphers, ManualGuide, Vault, Stage, Sound, Game, Cryptanalysis, Stego, HomeFX, Companion } = CryptoLab;
+  const { I18n, Ciphers, ManualGuide, Vault, Stage, Sound, Game, Cryptanalysis, Stego, HomeFX, Companion, Profile } = CryptoLab;
 
   function tr(key, params, fallback) {
     if (I18n && typeof I18n.t === 'function') {
@@ -137,6 +137,9 @@
       localStorage.setItem('cryptolab-theme', theme);
     } catch (_) {
       // Ignore storage restrictions on file:// if any
+    }
+    if (Profile && typeof Profile.syncTheme === 'function') {
+      Profile.syncTheme();
     }
   }
 
@@ -395,6 +398,15 @@
     const isAcademic = mode === 'academic';
     const isCryptoHub = mode === 'cryptanalysis';
     const isVault = mode === 'vault';
+
+    const homeEl = $('homeView');
+    if (isHome && homeEl) {
+      homeEl.classList.remove('is-exiting');
+      homeEl.scrollTop = 0;
+      document.querySelectorAll('.welcome-card.is-selecting').forEach((c) => {
+        c.classList.remove('is-selecting');
+      });
+    }
 
     $('homeView').classList.toggle('hidden', !isHome);
     $('academicView').classList.toggle('hidden', !isAcademic);
@@ -1101,6 +1113,9 @@
       }
       if (!silent && HomeFX && typeof HomeFX.triggerLockPulse === 'function') {
         HomeFX.triggerLockPulse(mode === 'decrypt', $('labResultBox'));
+      }
+      if (!silent && Profile && typeof Profile.recordAlgoTried === 'function') {
+        Profile.recordAlgoTried(algo.id);
       }
     } catch (err) {
       if (!silent) {
@@ -2824,8 +2839,14 @@
     btnSpan.textContent = 'جارٍ التشفير...';
 
     try {
+      if (HomeFX && typeof HomeFX.showPointCloudLoader === 'function') {
+        HomeFX.showPointCloudLoader('AES-256-GCM // ENCRYPT', 480);
+      }
       const { base64, metadata } = await Vault.encryptMessage(plain, pass);
       state.lastVaultCipher = base64;
+      if (Profile && typeof Profile.recordVaultOp === 'function') {
+        Profile.recordVaultOp();
+      }
       $('vaultEncMeta').textContent = `${metadata.algorithm} • ${metadata.totalBytes} bytes (Base64)`;
       resBox.classList.remove('hidden');
 
@@ -2872,8 +2893,14 @@
     btnSpan.textContent = 'جارٍ التحقق وفك التشفير...';
 
     try {
+      if (HomeFX && typeof HomeFX.showPointCloudLoader === 'function') {
+        HomeFX.showPointCloudLoader('AES-256-GCM // DECRYPT', 480);
+      }
       const { plaintext } = await Vault.decryptMessage(cipher, pass);
       state.lastVaultPlain = plaintext;
+      if (Profile && typeof Profile.recordVaultOp === 'function') {
+        Profile.recordVaultOp();
+      }
       resBox.classList.remove('hidden');
 
       const lockEl = $('vaultAnimLock');
@@ -2907,8 +2934,13 @@
    * ========================================================================= */
 
   function bindEvents() {
-    // Brand Logo -> Home Landing Page
+    // Brand Logo -> Always return to Interactive Welcome Portal
     $('brandHomeBtn').addEventListener('click', () => {
+      if (global.location && global.location.hash && global.location.hash.startsWith('#vault=')) {
+        try {
+          global.history.replaceState(null, '', global.location.pathname + global.location.search);
+        } catch (_) {}
+      }
       switchMode('home');
       if (Sound) Sound.tick();
     });
@@ -3090,6 +3122,9 @@
         }
         if (Stego && typeof Stego.refreshLanguage === 'function') {
           Stego.refreshLanguage();
+        }
+        if (Profile && typeof Profile.refreshLanguage === 'function') {
+          Profile.refreshLanguage();
         }
         syncCompanionUI();
         updatePasswordStrength();
@@ -3513,6 +3548,9 @@
     if (HomeFX) {
       HomeFX.init();
     }
+    if (Profile) {
+      Profile.init();
+    }
     if (Companion) {
       Companion.init();
       syncCompanionUI();
@@ -3526,9 +3564,13 @@
     updatePlainStats();
     bindEvents();
 
-    // If opened via a #vault=... secret link, jump directly to Message Vault Decrypt!
+    // Always open on the Interactive Welcome Portal by default (never skipped via localStorage).
+    // Only jump straight to Privacy Vault Decrypt if explicitly opened via a #vault=... secret link.
     if (!handleVaultHashLink()) {
       switchMode('home');
+      if (HomeFX && typeof HomeFX.showPointCloudLoader === 'function') {
+        HomeFX.showPointCloudLoader('CRYPTOLAB // DATA TIDE', 620);
+      }
     }
   }
 

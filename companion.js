@@ -38,30 +38,30 @@
 
   function buildPasswordPeekerSvg() {
     return `
-      <svg class="tb-svg" width="54" height="34" viewBox="0 0 54 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- Shoulders peeking over the top border of the input -->
-        <path class="sm-stroke tb-shoulders" d="M11 33 C13 24, 41 24, 43 33"/>
-        <!-- Faceless minimalist circle head -->
+      <svg class="tb-svg" width="68" height="40" viewBox="0 0 68 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Soft solid shoulders resting flush on the top edge of the input -->
+        <path class="tb-body-fill" d="M18 39 C19 30, 49 30, 50 39 Z"/>
+        <!-- Opaque rounded head + minimalist dot eyes (blocks input border behind it) -->
         <g class="tb-head-group">
-          <circle cx="27" cy="15" r="9.2" class="sm-stroke sm-head"/>
+          <circle cx="34" cy="19" r="11.5" class="tb-head-fill"/>
+          <circle cx="29.5" cy="18.5" r="1.65" class="tb-eye tb-eye-left"/>
+          <circle cx="38.5" cy="18.5" r="1.65" class="tb-eye tb-eye-right"/>
         </g>
-        <!-- Left Hand (slides smoothly up to cover eyes) -->
-        <g class="tb-hand tb-hand-left">
-          <path class="sm-stroke" d="M15 32 L18 23"/>
-          <circle cx="18.5" cy="22" r="2.6" class="sm-stroke sm-head"/>
+        <!-- Left rounded paw resting on top edge; lifts smoothly to cover left eye -->
+        <g class="tb-paw tb-paw-left">
+          <ellipse cx="20.5" cy="36.8" rx="5.3" ry="3.8" class="tb-paw-fill"/>
         </g>
-        <!-- Right Hand (covers eyes on typing, lowers slightly on peek!) -->
-        <g class="tb-hand tb-hand-right">
-          <path class="sm-stroke" d="M39 32 L36 23"/>
-          <circle cx="35.5" cy="22" r="2.6" class="sm-stroke sm-head"/>
+        <!-- Right rounded paw resting on top edge; covers eye on typing, lowers slightly on Show -->
+        <g class="tb-paw tb-paw-right">
+          <ellipse cx="47.5" cy="36.8" rx="5.3" ry="3.8" class="tb-paw-fill"/>
         </g>
       </svg>
     `;
   }
 
   /**
-   * Attaches a calm TunnelBear-style stickman peeking from the top edge
-   * of a password input wrapper (`.password-wrap`).
+   * Attaches a calm TunnelBear-style companion peeking cleanly above
+   * a password input wrapper (`.password-wrap`).
    */
   function attachPasswordPeeker(inputEl, toggleBtnEl) {
     if (!inputEl) return null;
@@ -81,11 +81,10 @@
 
     function updatePose() {
       const isFocused = document.activeElement === inputEl;
-      const hasValue = inputEl.value.length > 0;
       const isRevealed = inputEl.type === 'text';
 
       peeker.classList.remove('state-idle', 'state-cover', 'state-peek');
-      if (isRevealed && (isFocused || hasValue)) {
+      if (isRevealed) {
         peeker.classList.add('state-peek');
       } else if (isFocused) {
         peeker.classList.add('state-cover');
