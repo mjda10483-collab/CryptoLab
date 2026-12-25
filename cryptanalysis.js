@@ -46,12 +46,14 @@
     'EHFDXVH PRQRDOSKDEHWLF FLSKHUV NHHS WKH VDPH OHWWHU IUHTXHQFLHV, ' +
     'DQ DQDOBVW FDQ EUHDN WKH FRGH HDVLOB ZLWK IUHTXHQFB DQDOBVLV.';
 
-  // More authentic monoalphabetic permutation example (non-Caesar!)
+  // Rich monoalphabetic permutation example (long natural English text for accurate Bar Chart & letter decoding)
   const SAMPLE_MONO_KEY = 'QWERTYUIOPASDFGHJKLZXCVBNM';
   const SAMPLE_MONO_PLAIN =
     'THE SECRET OF FREQUENCY ANALYSIS IS SIMPLE AND POWERFUL. ' +
     'IN THE ENGLISH LANGUAGE THE LETTER E APPEARS MORE THAN ANY OTHER LETTER, ' +
     'AND THE SHORT WORD THE APPEARS AGAIN AND AGAIN IN ALMOST EVERY SENTENCE. ' +
+    'WHEN A MONOALPHABETIC CIPHER REPLACES EACH LETTER WITH ONE FIXED SUBSTITUTE, ' +
+    'THE STATISTICAL FINGERPRINT OF THE LANGUAGE REMAINS COMPLETELY INTACT. ' +
     'BY COUNTING EACH LETTER IN THE CIPHERTEXT AND COMPARING IT WITH THE STANDARD CHART, ' +
     'A CRYPTANALYST CAN BREAK THE CODE STEP BY STEP.';
 
@@ -383,9 +385,12 @@
       ar: {
         title: 'كسر شفرة قيصر تلقائياً (Brute Force)',
         sub: 'اختبر جميع الإزاحات الـ 25 دفعة واحدة مع الكشف التلقائي عن النص الأصلي ومرشد الدكتور التفاعلي.',
+        step1: 'الإدخال',
+        step2: 'التحليل والمرشد التفاعلي',
+        step3: 'النتيجة وجميع الاحتمالات (25 مفتاحاً)',
         inputLabel: 'النص المشفر (Ciphertext)',
         lectureBtn: 'مثال المحاضرة (GCUA VQ DTGCM)',
-        crackBtn: 'كسر الشيفرة (تجربة 25 مفتاحاً)',
+        crackBtn: 'كسر الشيفرة الآن',
         profTitle: 'مرشد الدكتور التفاعلي',
         prev: 'السابق',
         next: 'التالي',
@@ -401,9 +406,12 @@
       en: {
         title: 'Automatic Caesar Brute Force Cracker',
         sub: 'Exhaustively test all 25 shifts with automatic English plaintext detection and a Professor Guided Walkthrough.',
+        step1: 'Input Ciphertext',
+        step2: 'Analysis & Interactive Guide',
+        step3: 'Result & All 25 Shifts',
         inputLabel: 'Ciphertext to Crack',
         lectureBtn: 'Lecture Example (GCUA VQ DTGCM)',
-        crackBtn: 'Crack Cipher (Try All 25 Keys)',
+        crackBtn: 'Crack Cipher Now',
         profTitle: 'Professor Guided Walkthrough',
         prev: 'Previous',
         next: 'Next',
@@ -419,9 +427,12 @@
       fr: {
         title: 'Cassage Automatique de César (Force Brute)',
         sub: 'Testez les 25 décalages en un clic avec détection automatique du texte clair et guide du professeur.',
+        step1: 'Entrée du texte chiffré',
+        step2: 'Analyse & Guide Interactif',
+        step3: 'Résultat & 25 décalages',
         inputLabel: 'Texte chiffré à casser',
         lectureBtn: 'Exemple du cours (GCUA VQ DTGCM)',
-        crackBtn: 'Casser (Tester 25 clés)',
+        crackBtn: 'Casser maintenant',
         profTitle: 'Guide Interactif du Professeur',
         prev: 'Précédent',
         next: 'Suivant',
@@ -464,20 +475,29 @@
       .join('');
 
     container.innerHTML = `
-      <div class="ca-panel-grid">
-        <!-- Input + Professor Walkthrough -->
-        <div class="card ca-controls-card">
+      <div class="lab-flow-stack">
+        <!-- Unified Tab Header -->
+        <article class="card hub-tool-header">
           <div class="ca-card-head">
             <div>
-              <h2>${escapeHtml(labels.title)}</h2>
+              <h2>🔓 ${escapeHtml(labels.title)}</h2>
               <p class="field-hint">${escapeHtml(labels.sub)}</p>
             </div>
             <button type="button" id="caCaesarLectureBtn" class="btn btn-accent btn-sm">
               ⚡ ${escapeHtml(labels.lectureBtn)}
             </button>
           </div>
+        </article>
 
-          <div class="field-group" style="margin-top:12px;">
+        <!-- (1) Input -->
+        <article class="card lab-step-card">
+          <div class="card-header compact-header">
+            <div class="lab-section-title">
+              <span class="lab-seq-badge">1</span>
+              <h3>${escapeHtml(labels.step1)}</h3>
+            </div>
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
             <label for="caCaesarInput">${escapeHtml(labels.inputLabel)}</label>
             <div class="ca-inline-input">
               <input
@@ -493,14 +513,22 @@
               </button>
             </div>
           </div>
+        </article>
 
-          <!-- Professor Interactive Walkthrough Box -->
-          <div class="professor-guide-box">
+        <!-- (2) Analysis & Compact Professor Walkthrough -->
+        <article class="card lab-step-card">
+          <div class="card-header compact-header">
+            <div class="lab-section-title">
+              <span class="lab-seq-badge">2</span>
+              <h3>${escapeHtml(labels.step2)}</h3>
+            </div>
+            <span class="badge badge-info">${escapeHtml(g.badge)}</span>
+          </div>
+          <div class="professor-guide-box is-compact-guide">
             <div class="professor-guide-head">
               <div class="professor-avatar" aria-hidden="true">🎓</div>
               <div class="professor-meta">
                 <strong>${escapeHtml(labels.profTitle)}</strong>
-                <span class="badge badge-info">${escapeHtml(g.badge)}</span>
               </div>
               <div class="guide-dots">${stepDots}</div>
             </div>
@@ -513,11 +541,22 @@
               <button type="button" id="caGuideNext" class="btn btn-secondary btn-sm" ${activeGuide === guideSteps.length - 1 ? 'disabled' : ''}>${escapeHtml(labels.next)}</button>
             </div>
           </div>
+        </article>
+
+        <!-- (3) Result & All 25 Shifts -->
+        <article class="card lab-step-card">
+          <div class="card-header compact-header">
+            <div class="lab-section-title">
+              <span class="lab-seq-badge">3</span>
+              <h3>${escapeHtml(labels.step3)}</h3>
+            </div>
+            ${best ? `<span class="badge badge-success" dir="ltr">K = ${best.shift}</span>` : ''}
+          </div>
 
           ${
             best
               ? `
-                <div class="ca-winner-spotlight">
+                <div class="ca-winner-spotlight" style="margin-top:0;margin-bottom:14px;">
                   <div class="ca-winner-head">
                     <span class="badge badge-success">${escapeHtml(labels.winnerBadge)}</span>
                     <span class="badge badge-warning" dir="ltr">${escapeHtml(labels.keyLabel)}: K = ${best.shift}</span>
@@ -530,10 +569,7 @@
               `
               : ''
           }
-        </div>
 
-        <!-- All 25 Shifts Table -->
-        <div class="card ca-results-card">
           <div class="table-wrap ca-25-scroll">
             <table class="step-table ca-brute-table">
               <thead>
@@ -546,7 +582,7 @@
               <tbody>${rowsHtml}</tbody>
             </table>
           </div>
-        </div>
+        </article>
       </div>
     `;
 
@@ -563,6 +599,9 @@
       uiState.caesarGuideStep = 2; // Jump to winning explanation
       playFx('success');
       renderCaesarTab(container);
+      if (CryptoLab.Companion && typeof CryptoLab.Companion.react === 'function') {
+        CryptoLab.Companion.react('magnify', container.querySelector('.ca-winner-spotlight') || container);
+      }
     };
 
     if (crackBtn) crackBtn.addEventListener('click', runCrack);
@@ -647,12 +686,14 @@
       ar: {
         title: 'تحليل التكرار التفاعلي (Frequency Analysis)',
         sub: 'قارن نسب حروف النص المشفر بنسب اللغة الإنجليزية القياسية واكشف النص عبر التبديل اليدوي المباشر.',
+        step1: 'الإدخال',
+        step2: 'التحليل والمرشد التفاعلي (الرسم البياني)',
+        step3: 'النتيجة (التبديل اليدوي وكشف النص)',
         inputLabel: 'النص المشفر للتحليل',
-        sampleBtn: 'تحميل نص تجريبي مشفّر',
+        sampleBtn: 'مثال جاهز للتحليل',
         autoSuggestBtn: 'تخمين ذكي (أعلى 6 حروف)',
         clearMapBtn: 'مسح التبديلات',
         profTitle: 'مرشد الدكتور التفاعلي',
-        chartTitle: 'مخطط مقارنة التكرار (النص المشفر مقابل الإنجليزية القياسية)',
         legendCipher: 'تكرار النص المشفر (%)',
         legendEn: 'الإنجليزية القياسية (E:12.7%, T:9.1%, A:8.2%...)',
         sortFreq: 'ترتيب بالتكرار',
@@ -666,12 +707,14 @@
       en: {
         title: 'Interactive Frequency Analysis',
         sub: 'Compare ciphertext frequencies against standard English distribution and manually substitute letters live.',
+        step1: 'Input Ciphertext',
+        step2: 'Analysis & Interactive Guide (Bar Chart)',
+        step3: 'Result (Manual Substitution & Live Decode)',
         inputLabel: 'Ciphertext to Analyze',
-        sampleBtn: 'Load Sample Monoalphabetic Text',
+        sampleBtn: 'Ready Analysis Example',
         autoSuggestBtn: 'Smart Suggest (Top 6)',
         clearMapBtn: 'Reset Substitutions',
         profTitle: 'Professor Guided Walkthrough',
-        chartTitle: 'Frequency Comparison Chart (Ciphertext vs Standard English)',
         legendCipher: 'Ciphertext Frequency (%)',
         legendEn: 'Standard English (E:12.7%, T:9.1%, A:8.2%...)',
         sortFreq: 'Sort by Frequency',
@@ -685,12 +728,14 @@
       fr: {
         title: 'Analyse Fréquentielle Interactive',
         sub: 'Comparez la fréquence des lettres avec l’anglais standard et décodez le texte en direct par substitution manuelle.',
+        step1: 'Entrée du texte chiffré',
+        step2: 'Analyse & Guide Interactif (Graphique)',
+        step3: 'Résultat (Substitution & Décodage Live)',
         inputLabel: 'Texte chiffré à analyser',
-        sampleBtn: 'Charger un exemple monoalphabétique',
+        sampleBtn: 'Exemple prêt à analyser',
         autoSuggestBtn: 'Suggestion intelligente (Top 6)',
         clearMapBtn: 'Réinitialiser',
         profTitle: 'Guide Interactif du Professeur',
-        chartTitle: 'Graphique comparatif (Texte chiffré vs Anglais standard)',
         legendCipher: 'Fréquence du chiffré (%)',
         legendEn: 'Anglais standard (E:12.7%, T:9.1%, A:8.2%...)',
         sortFreq: 'Trier par fréquence',
@@ -776,21 +821,31 @@
       .join('');
 
     container.innerHTML = `
-      <div class="fa-layout">
-        <!-- Input + Professor Walkthrough -->
-        <div class="card">
+      <div class="lab-flow-stack">
+        <!-- Unified Tab Header -->
+        <article class="card hub-tool-header">
           <div class="ca-card-head">
             <div>
-              <h2>${escapeHtml(labels.title)}</h2>
+              <h2>📊 ${escapeHtml(labels.title)}</h2>
               <p class="field-hint">${escapeHtml(labels.sub)}</p>
             </div>
             <button type="button" id="faLoadSampleBtn" class="btn btn-accent btn-sm">
               ⚡ ${escapeHtml(labels.sampleBtn)}
             </button>
           </div>
+        </article>
 
-          <div class="field-group" style="margin-top:12px;">
-            <label for="faCipherInput">${escapeHtml(labels.inputLabel)} (${stats.totalLetters} A–Z)</label>
+        <!-- (1) Input -->
+        <article class="card lab-step-card">
+          <div class="card-header compact-header">
+            <div class="lab-section-title">
+              <span class="lab-seq-badge">1</span>
+              <h3>${escapeHtml(labels.step1)}</h3>
+            </div>
+            <span class="badge badge-neutral" dir="ltr">${stats.totalLetters} A–Z</span>
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="faCipherInput">${escapeHtml(labels.inputLabel)}</label>
             <textarea
               id="faCipherInput"
               class="input-control mono-input"
@@ -798,8 +853,22 @@
               dir="ltr"
             >${escapeHtml(uiState.freqText)}</textarea>
           </div>
+        </article>
 
-          <div class="professor-guide-box">
+        <!-- (2) Analysis & Compact Professor Walkthrough + Bar Chart -->
+        <article class="card lab-step-card">
+          <div class="card-header compact-header">
+            <div class="lab-section-title">
+              <span class="lab-seq-badge">2</span>
+              <h3>${escapeHtml(labels.step2)}</h3>
+            </div>
+            <div class="fa-sort-pills">
+              <button type="button" class="btn btn-sm ${uiState.freqChartSort === 'freq' ? 'btn-primary' : 'btn-ghost'}" data-fa-sort="freq">${escapeHtml(labels.sortFreq)}</button>
+              <button type="button" class="btn btn-sm ${uiState.freqChartSort === 'alpha' ? 'btn-primary' : 'btn-ghost'}" data-fa-sort="alpha">${escapeHtml(labels.sortAlpha)}</button>
+            </div>
+          </div>
+
+          <div class="professor-guide-box is-compact-guide" style="margin-top:0;margin-bottom:14px;">
             <div class="professor-guide-head">
               <div class="professor-avatar" aria-hidden="true">🎓</div>
               <div class="professor-meta">
@@ -820,17 +889,7 @@
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Frequency Comparison Bar Chart -->
-        <div class="card">
-          <div class="ca-card-head">
-            <h3>${escapeHtml(labels.chartTitle)}</h3>
-            <div class="fa-sort-pills">
-              <button type="button" class="btn btn-sm ${uiState.freqChartSort === 'freq' ? 'btn-primary' : 'btn-ghost'}" data-fa-sort="freq">${escapeHtml(labels.sortFreq)}</button>
-              <button type="button" class="btn btn-sm ${uiState.freqChartSort === 'alpha' ? 'btn-primary' : 'btn-ghost'}" data-fa-sort="alpha">${escapeHtml(labels.sortAlpha)}</button>
-            </div>
-          </div>
           <div class="fa-chart-legend">
             <span><span class="fa-dot cipher"></span>${escapeHtml(labels.legendCipher)}</span>
             <span><span class="fa-dot en"></span>${escapeHtml(labels.legendEn)}</span>
@@ -838,25 +897,29 @@
           <div class="fa-chart-scroll" dir="ltr">
             <div class="fa-chart-bars">${chartBarsHtml}</div>
           </div>
-        </div>
+        </article>
 
-        <!-- Live Manual Substitution Workbench + Live Decoded Output -->
-        <div class="card">
-          <div class="ca-card-head">
-            <h3>${escapeHtml(labels.subTitle)}</h3>
+        <!-- (3) Result: Live Manual Substitution Workbench + Live Decoded Output -->
+        <article class="card lab-step-card">
+          <div class="card-header compact-header">
+            <div class="lab-section-title">
+              <span class="lab-seq-badge">3</span>
+              <h3>${escapeHtml(labels.step3)}</h3>
+            </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" id="faAutoSuggestBtn" class="btn btn-secondary btn-sm">🧠 ${escapeHtml(labels.autoSuggestBtn)}</button>
               <button type="button" id="faClearMapBtn" class="btn btn-ghost btn-sm">${escapeHtml(labels.clearMapBtn)}</button>
             </div>
           </div>
 
+          <div class="strip-title">${escapeHtml(labels.subTitle)}</div>
           <div class="fa-sub-grid" dir="ltr">${subInputsHtml}</div>
 
           <div class="fa-preview-box">
             <div class="strip-title">${escapeHtml(labels.liveTitle)}</div>
             <div id="faLivePreview" class="fa-live-preview" dir="ltr">${renderDecodedPreviewHtml(uiState.freqText, uiState.freqMap)}</div>
           </div>
-        </div>
+        </article>
       </div>
     `;
 

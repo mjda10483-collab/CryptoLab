@@ -441,15 +441,6 @@
                 <span data-i18n="loadExample">مثال المحاضرة</span>
               </button>
 
-              <button type="button" id="algoPresenterBtn" class="btn btn-secondary btn-sm" aria-pressed="false">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-                  <line x1="8" y1="21" x2="16" y2="21"></line>
-                  <line x1="12" y1="17" x2="12" y2="21"></line>
-                </svg>
-                <span id="algoPresenterLabel" data-i18n="presenterOff">وضع المحاضرة</span>
-              </button>
-
               <button type="button" id="printStepsBtn" class="btn btn-ghost btn-sm print-steps-btn" title="Print / Save as PDF">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="6 9 6 2 18 2 18 9"></polyline>
@@ -843,9 +834,24 @@
 
         <!-- Tab 3: Codebreaker Game -->
         <section id="hubPanelGame" class="hub-panel hidden">
-          <section id="gameRoot" class="card game-shell-card">
-            <!-- Dynamically rendered by CryptoLab.Game -->
-          </section>
+          <div class="lab-flow-stack">
+            <article class="card hub-tool-header">
+              <div class="ca-card-head">
+                <div>
+                  <h2>🏆 <span data-i18n="gameTitle">تحدي فك الشيفرة</span></h2>
+                  <p class="field-hint" data-i18n="gameSubtitle">اختبر ذكاءك التشفيري عبر تحديات عملية متجددة في 3 مستويات: مبتدئ، متوسط، ومحترف. اكسر الشيفرات، احصد النقاط، واستعن بالتلميحات!</p>
+                </div>
+                <div class="hub-mini-steps">
+                  <span class="hub-mini-step"><span class="lab-seq-badge is-sm">1</span><span data-i18n="gameStep1">المستوى</span></span>
+                  <span class="hub-mini-step"><span class="lab-seq-badge is-sm">2</span><span data-i18n="gameStep2">فك الشيفرة</span></span>
+                  <span class="hub-mini-step"><span class="lab-seq-badge is-sm">3</span><span data-i18n="gameStep3">النتيجة</span></span>
+                </div>
+              </div>
+            </article>
+            <section id="gameRoot" class="card game-shell-card">
+              <!-- Dynamically rendered by CryptoLab.Game -->
+            </section>
+          </div>
         </section>
       </div>
     </main>
@@ -914,8 +920,12 @@
             </button>
           </div>
 
-          <!-- Encrypt Panel -->
+          <!-- Encrypt Panel (Numbered 1 -> 2 -> 3) -->
           <div id="vaultEncryptPanel" class="vault-panel">
+            <div class="lab-section-title vault-step-heading">
+              <span class="lab-seq-badge">1</span>
+              <h3 data-i18n="vaultEncStep1">أدخل الرسالة الأصلية</h3>
+            </div>
             <div class="field-group">
               <div class="field-label-row">
                 <label for="vaultPlainInput" data-i18n="vaultPlainLabel">الرسالة الأصلية</label>
@@ -924,12 +934,16 @@
               <textarea
                 id="vaultPlainInput"
                 class="textarea-control"
-                rows="5"
+                rows="4"
                 data-i18n-placeholder="vaultPlainPlaceholder"
                 placeholder="اكتب رسالتك هنا باللغة العربية أو الإنجليزية مع الإيموجي 🔐✨..."
               ></textarea>
             </div>
 
+            <div class="lab-section-title vault-step-heading">
+              <span class="lab-seq-badge">2</span>
+              <h3 data-i18n="vaultEncStep2">كلمة السر والتشفير المحلي (AES-256-GCM)</h3>
+            </div>
             <div class="field-group">
               <div class="field-label-row">
                 <label for="vaultEncPassInput" data-i18n="vaultPassLabel">كلمة السر السرية</label>
@@ -954,11 +968,15 @@
                   إظهار
                 </button>
               </div>
-              <div id="vaultStrengthWrap" class="strength-wrap hidden">
-                <div class="strength-bar">
-                  <div id="vaultStrengthFill" class="strength-fill"></div>
+              <div id="vaultStrengthWrap" class="strength-wrap crack-meter-wrap hidden">
+                <div class="strength-bar crack-bar">
+                  <div id="vaultStrengthFill" class="strength-fill crack-fill"></div>
                 </div>
-                <span id="vaultStrengthLabel" class="strength-label"></span>
+                <div class="crack-meta-row">
+                  <span id="vaultStrengthLabel" class="strength-label"></span>
+                  <span id="vaultCrackTimeBadge" class="crack-time-pill"></span>
+                </div>
+                <div id="vaultStrengthTip" class="crack-tip-text"></div>
               </div>
             </div>
 
@@ -978,10 +996,14 @@
             <div id="vaultEncResultBox" class="result-box hidden">
               <div class="result-header">
                 <div class="result-title-group">
+                  <span class="lab-seq-badge is-sm">3</span>
                   <span class="badge badge-success" data-i18n="vaultEncSuccess">تم التشفير بنجاح</span>
                   <span id="vaultEncMeta" class="result-subtitle" dir="ltr">AES-256-GCM • Base64</span>
                 </div>
                 <div class="result-header-actions">
+                  <button type="button" id="vaultHideInImageBtn" class="btn btn-secondary btn-sm">
+                    <span data-i18n="vaultHideInImage">إخفاء هذه الرسالة في صورة 🖼️</span>
+                  </button>
                   <button type="button" id="vaultCopyLinkBtn" class="btn btn-accent btn-sm">
                     <span data-i18n="vaultCopySecretLink">نسخ رابط سري 🔗</span>
                   </button>
@@ -1001,8 +1023,12 @@
             </div>
           </div>
 
-          <!-- Decrypt Panel -->
+          <!-- Decrypt Panel (Numbered 1 -> 2 -> 3) -->
           <div id="vaultDecryptPanel" class="vault-panel hidden">
+            <div class="lab-section-title vault-step-heading">
+              <span class="lab-seq-badge">1</span>
+              <h3 data-i18n="vaultDecStep1">ألصق النص المشفر (Base64)</h3>
+            </div>
             <div class="field-group">
               <div class="field-label-row">
                 <label for="vaultCipherInput" data-i18n="vaultCipherLabel">النص المشفر (بصيغة Base64)</label>
@@ -1018,6 +1044,10 @@
               ></textarea>
             </div>
 
+            <div class="lab-section-title vault-step-heading">
+              <span class="lab-seq-badge">2</span>
+              <h3 data-i18n="vaultDecStep2">كلمة السر وفك التشفير</h3>
+            </div>
             <div class="field-group">
               <div class="field-label-row">
                 <label for="vaultDecPassInput" data-i18n="vaultDecPassLabel">كلمة السر</label>
@@ -1060,6 +1090,7 @@
             <div id="vaultDecResultBox" class="result-box hidden">
               <div class="result-header">
                 <div class="result-title-group">
+                  <span class="lab-seq-badge is-sm">3</span>
                   <span class="badge badge-success" data-i18n="vaultDecSuccess">تم التحقق وفك التشفير</span>
                   <span class="result-subtitle" data-i18n="vaultOriginalMsg">الرسالة الأصلية</span>
                 </div>
@@ -1112,6 +1143,10 @@
         <span dir="ltr">CryptoLab © 2026</span>
       </div>
       <div class="footer-right-tools">
+        <button type="button" id="companionToggleBtn" class="footer-about-btn companion-toggle-btn" aria-pressed="true" title="Toggle Stickman Companion">
+          <span class="companion-mini-icon" aria-hidden="true">🏃</span>
+          <span id="companionToggleLabel" data-i18n="companionOn">إخفاء الرفيق</span>
+        </button>
         <div id="liveEntropyTicker" class="entropy-ticker" dir="ltr" title="Live Interactive Entropy Hash">
           <span class="entropy-dot" aria-hidden="true"></span>
           <span class="entropy-label">ENTROPY</span>
@@ -1195,6 +1230,9 @@
     </svg>
   </div>
 
+  <!-- Edge-Walking Stickman Companion Overlay (pointer-events: none; non-blocking) -->
+  <div id="stickmanLayer" class="stickman-layer" aria-hidden="true"></div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
@@ -1209,6 +1247,7 @@
   <script src="cryptanalysis.js"></script>
   <script src="stego.js"></script>
   <script src="home_fx.js"></script>
+  <script src="companion.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

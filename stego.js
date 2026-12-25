@@ -228,11 +228,13 @@
   const ui = {
     mode: 'encode', // 'encode' | 'decode'
     encodeImg: null, // { width, height, dataUrl, imageData, maxBytes }
+    draftMsg: '',
     encodedResult: null, // { dataUrl, bitsWritten, bytesWritten, beforeSample, afterSample, encrypted }
     decodeImg: null, // { width, height, dataUrl, imageData, detectedEncrypted }
     decodedText: null,
     decodeNeedsPass: false,
     errorMsg: '',
+    successMsg: '',
   };
 
   function loadImageFromDataUrl(dataUrl) {
@@ -322,6 +324,12 @@
       ar: {
         encodeTab: 'إخفاء رسالة في صورة (Encode)',
         decodeTab: 'استخراج رسالة من صورة (Decode)',
+        encStep1: 'اختيار الصورة الحاملة (PNG / JPG)',
+        encStep2: 'الرسالة السرية وخيار الحماية الإضافية',
+        encStep3: 'الصورة الناتجة وتحليل بتات LSB',
+        decStep1: 'رفع الصورة المعدّلة (PNG)',
+        decStep2: 'استخراج وفك تشفير البيانات',
+        decStep3: 'الرسالة المخفية المستخرجة',
         uploadTitle: 'اختر صورة (PNG / JPG)',
         demoImgBtn: 'توليد صورة تجريبية جاهزة',
         msgLabel: 'الرسالة السرية المراد إخفاؤها',
@@ -339,10 +347,18 @@
         capPrefix: 'سعة الصورة:',
         bytes: 'بايت',
         pngNote: 'ملاحظة: احفظ الصورة دائماً بصيغة PNG غير المضغوطة (ضغط JPEG/WhatsApp يغيّر البكسلات ويمحو بتات LSB).',
+        successHide: 'تم إخفاء الرسالة بنجاح داخل البكسلات! يمكنك تحميل الصورة (PNG) أو اختبار استخراجها الآن.',
+        successExtract: 'تم استخراج الرسالة المخفية من بتات الصورة بنجاح ✓',
       },
       en: {
         encodeTab: 'Hide Message in Image (Encode)',
         decodeTab: 'Extract Message from Image (Decode)',
+        encStep1: 'Choose Cover Image (PNG / JPG)',
+        encStep2: 'Secret Message & Optional AES Lock',
+        encStep3: 'Stego PNG Output & LSB Bit Analysis',
+        decStep1: 'Upload Stego Image (PNG)',
+        decStep2: 'Extract & Verify Hidden Data',
+        decStep3: 'Recovered Secret Message',
         uploadTitle: 'Upload Cover Image (PNG / JPG)',
         demoImgBtn: 'Generate Sample Cover Image',
         msgLabel: 'Secret Message to Hide',
@@ -360,10 +376,18 @@
         capPrefix: 'Image Capacity:',
         bytes: 'bytes',
         pngNote: 'Tip: Always share the generated image as lossless PNG (JPEG or WhatsApp compression alters pixel LSBs).',
+        successHide: 'Message embedded cleanly inside pixel LSBs! Download the lossless PNG or test extraction now.',
+        successExtract: 'Hidden message extracted from image LSBs successfully ✓',
       },
       fr: {
         encodeTab: 'Cacher un message (Encode)',
         decodeTab: 'Extraire un message (Decode)',
+        encStep1: 'Choisir l’image porteuse (PNG / JPG)',
+        encStep2: 'Message secret & Protection AES optionnelle',
+        encStep3: 'Image PNG générée & Analyse LSB',
+        decStep1: 'Importer l’image PNG modifiée',
+        decStep2: 'Extraire et vérifier les bits cachés',
+        decStep3: 'Message secret récupéré',
         uploadTitle: 'Choisir une image (PNG / JPG)',
         demoImgBtn: 'Générer une image de test',
         msgLabel: 'Message secret à dissimuler',
@@ -381,14 +405,21 @@
         capPrefix: 'Capacité :',
         bytes: 'octets',
         pngNote: 'Astuce : envoyez toujours l’image en PNG sans perte (la compression JPEG détruit les bits LSB).',
+        successHide: 'Message dissimulé avec succès dans les bits LSB ! Téléchargez le PNG ou testez l’extraction.',
+        successExtract: 'Message caché extrait de l’image avec succès ✓',
       },
     }[l];
 
     const isEnc = ui.mode === 'encode';
 
     const encodePanel = `
-      <div class="stego-grid">
-        <div class="stego-col">
+      <div class="lab-flow-stack">
+        <!-- (1) Cover Image -->
+        <div class="stego-step-block">
+          <div class="lab-section-title" style="margin-bottom:10px;">
+            <span class="lab-seq-badge">1</span>
+            <h3>${escapeHtml(copy.encStep1)}</h3>
+          </div>
           <div class="stego-dropzone" id="stegoEncodeDrop">
             <input type="file" id="stegoEncodeFile" accept="image/png,image/jpeg,image/webp" class="hidden" />
             ${
@@ -403,24 +434,44 @@
               <button type="button" id="stegoDemoImgBtn" class="btn btn-accent btn-sm">✨ ${escapeHtml(copy.demoImgBtn)}</button>
             </div>
           </div>
+        </div>
 
-          <div class="field-group" style="margin-top:12px;">
-            <label for="stegoSecretMsg">${escapeHtml(copy.msgLabel)}</label>
-            <textarea id="stegoSecretMsg" class="input-control" rows="3" placeholder="${escapeHtml(copy.msgPlaceholder)}"></textarea>
+        <!-- (2) Message & Optional Password -->
+        <div class="stego-step-block">
+          <div class="lab-section-title" style="margin-bottom:10px;">
+            <span class="lab-seq-badge">2</span>
+            <h3>${escapeHtml(copy.encStep2)}</h3>
           </div>
-
+          <div class="field-group">
+            <label for="stegoSecretMsg">${escapeHtml(copy.msgLabel)}</label>
+            <textarea id="stegoSecretMsg" class="input-control" rows="3" placeholder="${escapeHtml(copy.msgPlaceholder)}">${escapeHtml(ui.draftMsg)}</textarea>
+          </div>
           <div class="field-group">
             <label for="stegoEncodePass">${escapeHtml(copy.passLabel)}</label>
             <input type="password" id="stegoEncodePass" class="input-control" placeholder="${escapeHtml(copy.passPlaceholder)}" autocomplete="new-password" />
+            <div id="stegoCrackWrap" class="strength-wrap crack-meter-wrap hidden">
+              <div class="strength-bar crack-bar">
+                <div id="stegoCrackFill" class="strength-fill crack-fill"></div>
+              </div>
+              <div class="crack-meta-row">
+                <span id="stegoCrackLabel" class="strength-label"></span>
+                <span id="stegoCrackBadge" class="crack-time-pill"></span>
+              </div>
+              <div id="stegoCrackTip" class="crack-tip-text"></div>
+            </div>
           </div>
-
-          <button type="button" id="stegoRunEncodeBtn" class="btn btn-primary btn-lg" style="width:100%;">
+          <button type="button" id="stegoRunEncodeBtn" class="btn btn-primary btn-lg">
             🖼️ ${escapeHtml(copy.hideBtn)}
           </button>
           <p class="field-hint" style="margin-top:8px;">${escapeHtml(copy.pngNote)}</p>
         </div>
 
-        <div class="stego-col">
+        <!-- (3) Result PNG & LSB Bit Breakdown -->
+        <div class="stego-step-block">
+          <div class="lab-section-title" style="margin-bottom:10px;">
+            <span class="lab-seq-badge">3</span>
+            <h3>${escapeHtml(copy.encStep3)}</h3>
+          </div>
           ${
             ui.encodedResult
               ? `
@@ -430,7 +481,7 @@
                     <span class="badge badge-info" dir="ltr">${ui.encodedResult.bitsWritten} bits (${ui.encodedResult.bytesWritten} B)${ui.encodedResult.encrypted ? ' • AES-256-GCM' : ''}</span>
                   </div>
                   <img src="${ui.encodedResult.dataUrl}" alt="Stego PNG output" class="stego-preview-img" />
-                  <div class="action-row" style="margin-top:10px;">
+                  <div class="action-row" style="margin-top:10px;justify-content:center;">
                     <a id="stegoDownloadLink" href="${ui.encodedResult.dataUrl}" download="cryptolab-stego.png" class="btn btn-primary">
                       ⬇ ${escapeHtml(copy.downloadBtn)}
                     </a>
@@ -453,50 +504,69 @@
     `;
 
     const decodePanel = `
-      <div class="stego-decode-wrap">
-        <div class="stego-dropzone" id="stegoDecodeDrop">
-          <input type="file" id="stegoDecodeFile" accept="image/png,image/*" class="hidden" />
-          ${
-            ui.decodeImg
-              ? `<img src="${ui.decodeImg.dataUrl}" alt="Stego input" class="stego-preview-img" />
-                 <div class="stego-img-meta" dir="ltr">${ui.decodeImg.width}×${ui.decodeImg.height} px</div>`
-              : `<div class="stego-drop-icon" aria-hidden="true">🔍</div>
-                 <strong>${escapeHtml(copy.decodeUpload)}</strong>`
-          }
-          <div class="stego-drop-actions">
-            <button type="button" id="stegoPickDecodeBtn" class="btn btn-secondary btn-sm">${escapeHtml(copy.decodeUpload)}</button>
+      <div class="lab-flow-stack">
+        <!-- (1) Upload PNG -->
+        <div class="stego-step-block">
+          <div class="lab-section-title" style="margin-bottom:10px;">
+            <span class="lab-seq-badge">1</span>
+            <h3>${escapeHtml(copy.decStep1)}</h3>
+          </div>
+          <div class="stego-dropzone" id="stegoDecodeDrop">
+            <input type="file" id="stegoDecodeFile" accept="image/png,image/*" class="hidden" />
+            ${
+              ui.decodeImg
+                ? `<img src="${ui.decodeImg.dataUrl}" alt="Stego input" class="stego-preview-img" />
+                   <div class="stego-img-meta" dir="ltr">${ui.decodeImg.width}×${ui.decodeImg.height} px</div>`
+                : `<div class="stego-drop-icon" aria-hidden="true">🔍</div>
+                   <strong>${escapeHtml(copy.decodeUpload)}</strong>`
+            }
+            <div class="stego-drop-actions">
+              <button type="button" id="stegoPickDecodeBtn" class="btn btn-secondary btn-sm">${escapeHtml(copy.decodeUpload)}</button>
+            </div>
           </div>
         </div>
 
-        ${
-          ui.decodeNeedsPass
-            ? `
-              <div class="field-group" style="margin-top:14px;">
-                <label for="stegoDecodePass">${escapeHtml(copy.decodePassLabel)}</label>
-                <div class="ca-inline-input">
-                  <input type="password" id="stegoDecodePass" class="input-control" placeholder="••••••••" autocomplete="current-password" />
-                  <button type="button" id="stegoRunDecodeBtn" class="btn btn-primary">🔓 ${escapeHtml(copy.decodeBtn)}</button>
+        <!-- (2) Extract & Optional Decrypt -->
+        <div class="stego-step-block">
+          <div class="lab-section-title" style="margin-bottom:10px;">
+            <span class="lab-seq-badge">2</span>
+            <h3>${escapeHtml(copy.decStep2)}</h3>
+          </div>
+          ${
+            ui.decodeNeedsPass
+              ? `
+                <div class="field-group" style="margin-bottom:0;">
+                  <label for="stegoDecodePass">${escapeHtml(copy.decodePassLabel)}</label>
+                  <div class="ca-inline-input">
+                    <input type="password" id="stegoDecodePass" class="input-control" placeholder="••••••••" autocomplete="current-password" />
+                    <button type="button" id="stegoRunDecodeBtn" class="btn btn-primary">🔓 ${escapeHtml(copy.decodeBtn)}</button>
+                  </div>
                 </div>
-              </div>
-            `
-            : `
-              <div style="margin-top:14px;">
-                <button type="button" id="stegoRunDecodeBtn" class="btn btn-primary btn-lg" style="width:100%;">
+              `
+              : `
+                <button type="button" id="stegoRunDecodeBtn" class="btn btn-primary btn-lg">
                   🔓 ${escapeHtml(copy.decodeBtn)}
                 </button>
-              </div>
-            `
-        }
+              `
+          }
+        </div>
 
+        <!-- (3) Recovered Output -->
         ${
           ui.decodedText !== null
             ? `
-              <div class="ca-winner-spotlight" style="margin-top:16px;">
-                <div class="ca-winner-head">
-                  <span class="badge badge-success">${escapeHtml(copy.recoveredTitle)} ✓</span>
-                  <button type="button" id="stegoCopyDecodedBtn" class="btn btn-ghost btn-sm">${escapeHtml(copy.copyBtn)}</button>
+              <div class="stego-step-block">
+                <div class="lab-section-title" style="margin-bottom:10px;">
+                  <span class="lab-seq-badge">3</span>
+                  <h3>${escapeHtml(copy.decStep3)}</h3>
                 </div>
-                <div class="vault-output-plain" dir="auto" style="margin-top:8px;">${escapeHtml(ui.decodedText)}</div>
+                <div class="ca-winner-spotlight" style="margin-top:0;">
+                  <div class="ca-winner-head">
+                    <span class="badge badge-success">${escapeHtml(copy.recoveredTitle)} ✓</span>
+                    <button type="button" id="stegoCopyDecodedBtn" class="btn btn-ghost btn-sm">${escapeHtml(copy.copyBtn)}</button>
+                  </div>
+                  <div class="vault-output-plain" dir="auto" style="margin-top:8px;">${escapeHtml(ui.decodedText)}</div>
+                </div>
               </div>
             `
             : ''
@@ -510,7 +580,8 @@
         <button type="button" class="vault-tab ${!isEnc ? 'active' : ''}" data-stego-mode="decode">${escapeHtml(copy.decodeTab)}</button>
       </div>
 
-      ${ui.errorMsg ? `<div class="alert-error" style="margin-bottom:14px;">⚠ ${escapeHtml(ui.errorMsg)}</div>` : ''}
+      ${ui.errorMsg ? `<div class="stego-status-banner is-error" role="alert">⚠ ${escapeHtml(ui.errorMsg)}</div>` : ''}
+      ${ui.successMsg ? `<div class="stego-status-banner is-success" role="status">✓ ${escapeHtml(ui.successMsg)}</div>` : ''}
 
       ${isEnc ? encodePanel : decodePanel}
     `;
@@ -518,8 +589,11 @@
     // Bind subtabs
     container.querySelectorAll('[data-stego-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        const msgEl = container.querySelector('#stegoSecretMsg');
+        if (msgEl) ui.draftMsg = msgEl.value;
         ui.mode = btn.getAttribute('data-stego-mode');
         ui.errorMsg = '';
+        ui.successMsg = '';
         playFx('tick');
         renderStegoUI(container);
       });
@@ -531,6 +605,51 @@
       const demoBtn = container.querySelector('#stegoDemoImgBtn');
       const runBtn = container.querySelector('#stegoRunEncodeBtn');
       const sendBtn = container.querySelector('#stegoSendToDecodeBtn');
+      const msgBox = container.querySelector('#stegoSecretMsg');
+      const passBox = container.querySelector('#stegoEncodePass');
+
+      if (msgBox) {
+        msgBox.addEventListener('input', () => {
+          ui.draftMsg = msgBox.value;
+        });
+      }
+
+      if (passBox && CryptoLab.Vault && typeof CryptoLab.Vault.estimatePasswordCrackTime === 'function') {
+        let pwReactTimer = null;
+        passBox.addEventListener('input', () => {
+          const val = passBox.value;
+          const wrap = container.querySelector('#stegoCrackWrap');
+          const fill = container.querySelector('#stegoCrackFill');
+          const lbl = container.querySelector('#stegoCrackLabel');
+          const bdg = container.querySelector('#stegoCrackBadge');
+          const tip = container.querySelector('#stegoCrackTip');
+          if (!wrap) return;
+          if (!val) {
+            wrap.classList.add('hidden');
+            return;
+          }
+          const est = CryptoLab.Vault.estimatePasswordCrackTime(val);
+          const fmt = CryptoLab.Vault.formatCrackEstimate(est, l);
+          wrap.classList.remove('hidden');
+          fill.className = `strength-fill crack-fill is-${est.level}`;
+          fill.style.width = `${est.percent}%`;
+          lbl.textContent = `${fmt.levelText} • ${fmt.attackText}`;
+          bdg.textContent = `⏱ ${fmt.timeText}`;
+          bdg.className = `crack-time-pill is-${est.level}`;
+          tip.textContent = fmt.tipText;
+
+          if (CryptoLab.Companion && typeof CryptoLab.Companion.react === 'function') {
+            clearTimeout(pwReactTimer);
+            pwReactTimer = setTimeout(() => {
+              if (est.level === 'very-weak' || est.level === 'weak') {
+                CryptoLab.Companion.react('pw-weak', container);
+              } else if (est.level === 'very-strong') {
+                CryptoLab.Companion.react('pw-strong', container);
+              }
+            }, 650);
+          }
+        });
+      }
 
       if (pickBtn && fileIn) pickBtn.addEventListener('click', () => fileIn.click());
       if (fileIn) {
@@ -543,10 +662,12 @@
               ui.encodeImg = await loadImageFromDataUrl(reader.result);
               ui.encodedResult = null;
               ui.errorMsg = '';
+              ui.successMsg = '';
               playFx('tick');
               renderStegoUI(container);
             } catch (e) {
               ui.errorMsg = e.message;
+              ui.successMsg = '';
               renderStegoUI(container);
             }
           };
@@ -559,6 +680,7 @@
           ui.encodeImg = createDemoCoverImage();
           ui.encodedResult = null;
           ui.errorMsg = '';
+          ui.successMsg = '';
           playFx('tick');
           renderStegoUI(container);
         });
@@ -570,14 +692,16 @@
           const passEl = container.querySelector('#stegoEncodePass');
           const msg = msgEl ? msgEl.value : '';
           const pass = passEl ? passEl.value : '';
+          ui.draftMsg = msg;
 
           if (!ui.encodeImg) {
             ui.errorMsg =
               l === 'en'
-                ? 'Please upload an image or click "Generate Sample Cover Image" first.'
+                ? 'No cover image selected — please upload an image or click "Generate Sample Cover Image" first.'
                 : l === 'fr'
-                ? 'Veuillez importer une image ou générer une image de test.'
-                : 'يرجى رفع صورة أو الضغط على «توليد صورة تجريبية جاهزة» أولاً.';
+                ? 'Aucune image sélectionnée — importez une image ou générez une image de test.'
+                : 'لم يتم تحديد صورة بعد — يرجى رفع صورة (PNG/JPG) أو الضغط على «توليد صورة تجريبية جاهزة» أولاً.';
+            ui.successMsg = '';
             playFx('error');
             renderStegoUI(container);
             return;
@@ -585,10 +709,11 @@
           if (!msg.trim()) {
             ui.errorMsg =
               l === 'en'
-                ? 'Please enter a secret message to hide.'
+                ? 'Secret message is empty — please write the text you want to hide inside the image.'
                 : l === 'fr'
-                ? 'Veuillez saisir un message secret.'
-                : 'يرجى كتابة الرسالة السرية المراد إخفاؤها.';
+                ? 'Le message est vide — saisissez le texte secret à cacher.'
+                : 'خانة الرسالة فارغة — يرجى كتابة الرسالة السرية المراد إخفاؤها داخل الصورة.';
+            ui.successMsg = '';
             playFx('error');
             renderStegoUI(container);
             return;
@@ -632,10 +757,15 @@
               encrypted,
             };
             ui.errorMsg = '';
+            ui.successMsg = copy.successHide;
             playFx('lock', false);
             renderStegoUI(container);
+            if (CryptoLab.Companion && typeof CryptoLab.Companion.react === 'function') {
+              CryptoLab.Companion.react('stego', container.querySelector('.stego-result-card') || container);
+            }
           } catch (err) {
             ui.errorMsg = err.message || 'فشلت عملية الإخفاء.';
+            ui.successMsg = '';
             playFx('error');
             renderStegoUI(container);
           }
@@ -653,6 +783,7 @@
           ui.decodedText = null;
           ui.decodeNeedsPass = ui.encodedResult.encrypted;
           ui.errorMsg = '';
+          ui.successMsg = '';
           ui.mode = 'decode';
           playFx('tick');
           renderStegoUI(container);
@@ -676,12 +807,13 @@
               ui.decodedText = null;
               ui.decodeNeedsPass = false;
               ui.errorMsg = '';
-              // Peek header to see if AES password is needed
+              ui.successMsg = '';
               try {
                 const peek = extractBytesFromRgba(ui.decodeImg.imageData.data);
                 ui.decodeNeedsPass = peek.isEncrypted;
                 if (!peek.isEncrypted) {
                   ui.decodedText = new TextDecoder().decode(peek.payloadBytes);
+                  ui.successMsg = copy.successExtract;
                   playFx('lock', true);
                 } else {
                   playFx('tick');
@@ -708,7 +840,8 @@
                 ? 'Please upload an encoded PNG image first.'
                 : l === 'fr'
                 ? 'Veuillez importer une image PNG d’abord.'
-                : 'يرجى رفع الصورة المعدّلة (PNG) أولاً.';
+                : 'لم يتم تحديد صورة — يرجى رفع الصورة المعدّلة (PNG) أولاً.';
+            ui.successMsg = '';
             playFx('error');
             renderStegoUI(container);
             return;
@@ -727,6 +860,7 @@
                     : l === 'fr'
                     ? 'Ce message caché est chiffré — entrez le mot de passe.'
                     : 'الرسالة المخفية محمية بكلمة سر AES-256-GCM — يرجى إدخال كلمة السر.';
+                ui.successMsg = '';
                 playFx('error');
                 renderStegoUI(container);
                 return;
@@ -737,10 +871,12 @@
               ui.decodedText = rawStr;
             }
             ui.errorMsg = '';
+            ui.successMsg = copy.successExtract;
             playFx('lock', true);
             renderStegoUI(container);
           } catch (err) {
             ui.errorMsg = err.message || 'فشل استخراج الرسالة.';
+            ui.successMsg = '';
             playFx('error');
             renderStegoUI(container);
           }
@@ -762,6 +898,20 @@
     calcMaxPayloadBytes,
     embedBytesInRgba,
     extractBytesFromRgba,
+    prefillMessage(cipherText) {
+      ui.mode = 'encode';
+      ui.draftMsg = String(cipherText || '');
+      ui.encodedResult = null;
+      ui.errorMsg = '';
+      const l = lang();
+      ui.successMsg =
+        l === 'en'
+          ? 'Encrypted AES-256 message transferred here! Now pick or generate a cover image (Step 1) and click Hide.'
+          : l === 'fr'
+          ? 'Message chiffré AES-256 transféré ici ! Choisissez une image (Étape 1) puis cliquez sur Cacher.'
+          : 'تم نقل رسالتك المشفّرة بـ AES-256 بنجاح! اختر صورة أو ولّد صورة تجريبية في الخطوة (1) ثم اضغط «إخفاء الرسالة داخل الصورة».';
+      if (mountedEl) renderStegoUI(mountedEl);
+    },
     mount(containerEl) {
       mountedEl = containerEl;
       renderStegoUI(mountedEl);

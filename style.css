@@ -7044,3 +7044,298 @@ button.ribbon-chip.is-clickable:hover {
     padding-inline-start: 18px;
   }
 }
+
+
+/* ==========================================================================
+   Phase 13: Unified 1-2-3 Step Polish for Cryptanalysis Hub & Privacy Vault
+   ========================================================================== */
+
+.hub-tool-header {
+  padding: 16px 20px;
+}
+
+.hub-mini-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hub-mini-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.professor-guide-box.is-compact-guide {
+  padding: 12px 14px;
+}
+
+.professor-guide-box.is-compact-guide .professor-guide-body p {
+  font-size: 0.87rem;
+  line-height: 1.6;
+}
+
+.vault-step-heading {
+  margin: 4px 0 10px;
+}
+
+.vault-step-heading h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--text-primary);
+}
+
+.stego-step-block {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+}
+
+.stego-step-block h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--text-primary);
+}
+
+.stego-status-banner {
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
+  font-size: 0.89rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.stego-status-banner.is-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.stego-status-banner.is-success {
+  background: var(--success-soft);
+  color: var(--success);
+  border: 1px solid var(--success);
+}
+
+
+/* ==========================================================================
+   Phase 14: Edge-Walking Stickman Companion & Password Crack-Time Estimator
+   ========================================================================== */
+
+/* Non-blocking fixed overlay for Stickman Companion */
+.stickman-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1200;
+  overflow: hidden;
+}
+
+.stickman-actor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 54px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  will-change: transform;
+  transform-origin: center bottom;
+}
+
+.stickman-actor:focus-visible {
+  outline: 2px dashed var(--accent-primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.sm-svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.25));
+}
+
+[data-theme="dark"] .sm-svg {
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.35));
+}
+
+.sm-stroke {
+  stroke: var(--text-primary);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+[data-theme="dark"] .sm-stroke {
+  stroke: #e2e8f0;
+}
+
+[data-theme="light"] .sm-stroke {
+  stroke: #1e293b;
+}
+
+.sm-head {
+  fill: var(--bg-surface-elevated);
+}
+
+.sm-prop-accent {
+  stroke: var(--accent-secondary);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.sm-prop-soft {
+  stroke: var(--accent-primary);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  fill: none;
+  opacity: 0.8;
+}
+
+.sm-prop-success {
+  stroke: var(--success);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.sm-prop-warn {
+  stroke: var(--danger);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.sm-bin-bit {
+  fill: var(--accent-secondary);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 800;
+}
+
+.sm-star {
+  fill: var(--accent-amber);
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.sm-steam-1,
+.sm-steam-2 {
+  animation: smSteamFloat 1.5s ease-in-out infinite;
+}
+
+.sm-steam-2 {
+  animation-delay: 0.45s;
+}
+
+@keyframes smSteamFloat {
+  0%   { opacity: 0.2; transform: translateY(1px); }
+  50%  { opacity: 0.9; transform: translateY(-2.5px); }
+  100% { opacity: 0.2; transform: translateY(-5px); }
+}
+
+.sm-b1 { animation: smBitFloat 1.4s ease-in-out infinite; }
+.sm-b2 { animation: smBitFloat 1.4s ease-in-out 0.3s infinite; }
+.sm-b3 { animation: smBitFloat 1.4s ease-in-out 0.6s infinite; }
+
+@keyframes smBitFloat {
+  0%, 100% { opacity: 0.35; transform: translateY(1px); }
+  50%      { opacity: 1; transform: translateY(-2.5px); }
+}
+
+.companion-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.companion-toggle-btn.is-muted {
+  opacity: 0.65;
+}
+
+.companion-mini-icon {
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+/* ==================== Password Crack-Time Estimator ==================== */
+.crack-meter-wrap {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.crack-bar {
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.crack-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 240ms ease;
+}
+
+.crack-fill.is-very-weak { background: #dc2626; }
+.crack-fill.is-weak      { background: #ea580c; }
+.crack-fill.is-fair      { background: #d97706; }
+.crack-fill.is-strong    { background: #0d9488; }
+.crack-fill.is-very-strong { background: #059669; }
+
+.crack-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.crack-time-pill {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+}
+
+.crack-time-pill.is-very-weak { background: var(--danger-soft); color: var(--danger); border-color: rgba(220, 38, 38, 0.25); }
+.crack-time-pill.is-weak      { background: rgba(234, 88, 12, 0.12); color: #ea580c; border-color: rgba(234, 88, 12, 0.25); }
+.crack-time-pill.is-fair      { background: var(--warning-soft); color: var(--warning); border-color: rgba(217, 119, 6, 0.25); }
+.crack-time-pill.is-strong    { background: var(--accent-secondary-soft); color: var(--accent-secondary); border-color: rgba(14, 116, 144, 0.25); }
+.crack-time-pill.is-very-strong { background: var(--success-soft); color: var(--success); border-color: rgba(5, 150, 105, 0.28); }
+
+.crack-tip-text {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+@media print {
+  .stickman-layer,
+  .companion-toggle-btn {
+    display: none !important;
+  }
+}

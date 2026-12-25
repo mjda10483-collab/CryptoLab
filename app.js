@@ -8,7 +8,7 @@
   'use strict';
 
   const CryptoLab = (global.CryptoLab = global.CryptoLab || {});
-  const { I18n, Ciphers, ManualGuide, Vault, Stage, Sound, Game, Cryptanalysis, Stego, HomeFX } = CryptoLab;
+  const { I18n, Ciphers, ManualGuide, Vault, Stage, Sound, Game, Cryptanalysis, Stego, HomeFX, Companion } = CryptoLab;
 
   function tr(key, params, fallback) {
     if (I18n && typeof I18n.t === 'function') {
@@ -157,17 +157,32 @@
       ? tr('presenterOn', null, 'إنهاء العرض')
       : tr('presenterOff', null, 'وضع المحاضرة');
 
-    [$('presenterToggleBtn'), $('algoPresenterBtn')].forEach((btn) => {
-      if (btn) {
-        btn.classList.toggle('is-active', state.presenterMode);
-        btn.setAttribute('aria-pressed', String(state.presenterMode));
-      }
-    });
-    [$('presenterLabel'), $('algoPresenterLabel')].forEach((label) => {
-      if (label) label.textContent = presenterText;
-    });
+    const btn = $('presenterToggleBtn');
+    if (btn) {
+      btn.classList.toggle('is-active', state.presenterMode);
+      btn.setAttribute('aria-pressed', String(state.presenterMode));
+    }
+    const label = $('presenterLabel');
+    if (label) label.textContent = presenterText;
     if (state.presenterMode) {
       setSidebarOpen(false);
+    }
+    if (Companion && typeof Companion.setPresenterHidden === 'function') {
+      Companion.setPresenterHidden(state.presenterMode);
+    }
+  }
+
+  function syncCompanionUI() {
+    const btn = $('companionToggleBtn');
+    const lbl = $('companionToggleLabel');
+    if (!btn || !Companion) return;
+    const isOn = Companion.isEnabled();
+    btn.setAttribute('aria-pressed', String(isOn));
+    btn.classList.toggle('is-muted', !isOn);
+    if (lbl) {
+      lbl.textContent = isOn
+        ? tr('companionOn', null, 'إخفاء الرفيق')
+        : tr('companionOff', null, 'إظهار الرفيق');
     }
   }
 
@@ -395,6 +410,9 @@
 
     if (HomeFX && typeof HomeFX.setCanvasActive === 'function') {
       HomeFX.setCanvasActive(isHome);
+    }
+    if (Companion && typeof Companion.onSectionChange === 'function') {
+      Companion.onSectionChange(mode);
     }
   }
 
@@ -1034,6 +1052,15 @@
       }
       if (!silent && HomeFX && typeof HomeFX.triggerLockPulse === 'function') {
         HomeFX.triggerLockPulse(mode === 'decrypt', $('labResultBox'));
+      }
+      if (!silent && Companion && typeof Companion.react === 'function') {
+        const isModernOrAsym = algo.category === 'modern' || algo.category === 'asymmetric';
+        const reactKind = isModernOrAsym
+          ? mode === 'decrypt'
+            ? 'unlock'
+            : 'lock'
+          : 'classic';
+        Companion.react(reactKind, $('labResultBox'));
       }
     } catch (err) {
       if (!silent) {
@@ -2711,21 +2738,47 @@
     );
   }
 
+  let vaultPwReactTimer = null;
+
   function updatePasswordStrength() {
     const pass = $('vaultEncPassInput').value;
     const wrap = $('vaultStrengthWrap');
     const fill = $('vaultStrengthFill');
     const label = $('vaultStrengthLabel');
+    const badge = $('vaultCrackTimeBadge');
+    const tip = $('vaultStrengthTip');
 
     if (!pass) {
       wrap.classList.add('hidden');
       return;
     }
 
-    const res = Vault.evaluatePasswordStrength(pass);
+    const lang = I18n && typeof I18n.getLang === 'function' ? I18n.getLang() : 'ar';
+    const est = Vault.estimatePasswordCrackTime(pass);
+    const fmt = Vault.formatCrackEstimate(est, lang);
+
     wrap.classList.remove('hidden');
-    fill.className = `strength-fill ${res.level}`;
-    label.textContent = `قوة كلمة السر: ${res.label}`;
+    fill.className = `strength-fill crack-fill is-${est.level}`;
+    fill.style.width = `${est.percent}%`;
+    label.textContent = `${fmt.levelText} • ${fmt.attackText}`;
+    if (badge) {
+      badge.textContent = `⏱ ${fmt.timeText}`;
+      badge.className = `crack-time-pill is-${est.level}`;
+    }
+    if (tip) {
+      tip.textContent = fmt.tipText;
+    }
+
+    if (Companion && typeof Companion.react === 'function') {
+      clearTimeout(vaultPwReactTimer);
+      vaultPwReactTimer = setTimeout(() => {
+        if (est.level === 'very-weak' || est.level === 'weak') {
+          Companion.react('pw-weak', $('vaultEncryptPanel'));
+        } else if (est.level === 'very-strong') {
+          Companion.react('pw-strong', $('vaultEncryptPanel'));
+        }
+      }, 650);
+    }
   }
 
   async function handleVaultEncrypt() {
@@ -2763,6 +2816,9 @@
       }
       if (HomeFX && typeof HomeFX.triggerLockPulse === 'function') {
         HomeFX.triggerLockPulse(false, resBox);
+      }
+      if (Companion && typeof Companion.react === 'function') {
+        Companion.react('lock', resBox);
       }
       showToast('تم تشفير الرسالة بنجاح عبر AES-256-GCM ✓');
     } catch (err) {
@@ -2808,6 +2864,9 @@
       }
       if (HomeFX && typeof HomeFX.triggerLockPulse === 'function') {
         HomeFX.triggerLockPulse(true, resBox);
+      }
+      if (Companion && typeof Companion.react === 'function') {
+        Companion.react('unlock', resBox);
       }
       showToast('تم فك التشفير والتحقق من سلامة الرسالة ✓');
     } catch (err) {
@@ -2988,16 +3047,9 @@
         if (Stego && typeof Stego.refreshLanguage === 'function') {
           Stego.refreshLanguage();
         }
+        syncCompanionUI();
+        updatePasswordStrength();
         updatePlainStats();
-      });
-    }
-
-    // Unified Algorithm Header Presenter Button
-    const algoPresBtn = $('algoPresenterBtn');
-    if (algoPresBtn) {
-      algoPresBtn.addEventListener('click', () => {
-        setPresenterMode(!state.presenterMode);
-        if (Sound) Sound.tick();
       });
     }
 
@@ -3227,6 +3279,21 @@
       copyText(state.lastVaultCipher || $('vaultEncOutput').textContent, $('vaultCopyCipherBtn'));
     });
 
+    // Smart Link: Transfer AES-256 encrypted message directly into Image Steganography (LSB) tab
+    const hideInImgBtn = $('vaultHideInImageBtn');
+    if (hideInImgBtn) {
+      hideInImgBtn.addEventListener('click', () => {
+        const cipher = state.lastVaultCipher || $('vaultEncOutput').textContent;
+        if (!cipher) return;
+        switchPrivacyTab('stego');
+        if (Stego && typeof Stego.prefillMessage === 'function') {
+          Stego.prefillMessage(cipher);
+        }
+        if (Sound) Sound.tick();
+        showToast(tr('toastSentToStego', null, 'تم نقل النص المشفر إلى تبويب إخفاء الصور — اختر صورة لإخفائه 🖼️'));
+      });
+    }
+
     $('vaultCopyLinkBtn').addEventListener('click', () => {
       const cipher = state.lastVaultCipher || $('vaultEncOutput').textContent;
       if (!cipher) return;
@@ -3260,6 +3327,16 @@
       if (Sound) Sound.tick();
       global.print();
     });
+
+    // Stickman Companion Toggle Button in Footer
+    const compBtn = $('companionToggleBtn');
+    if (compBtn && Companion) {
+      compBtn.addEventListener('click', () => {
+        Companion.toggle();
+        syncCompanionUI();
+        if (Sound) Sound.tick();
+      });
+    }
 
     // About Developer Glassmorphism Modal
     function setAboutModalOpen(isOpen) {
@@ -3385,6 +3462,10 @@
     }
     if (HomeFX) {
       HomeFX.init();
+    }
+    if (Companion) {
+      Companion.init();
+      syncCompanionUI();
     }
     renderSidebar();
     selectAlgorithm('caesar');
