@@ -7125,53 +7125,29 @@ button.ribbon-chip.is-clickable:hover {
 
 
 /* ==========================================================================
-   Phase 14: Edge-Walking Stickman Companion & Password Crack-Time Estimator
+   Phase 14 & 15: Calm Contextual Stickman Companion (TunnelBear / Duolingo /
+   Copy Thumbs-Up) & Password Crack-Time Estimator
    ========================================================================== */
 
-/* Non-blocking fixed overlay for Stickman Companion */
-.stickman-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1200;
-  overflow: hidden;
+/* Global Hide Toggle (User Footer Toggle OR Presenter Mode) */
+.companions-hidden .tb-peeker,
+.companions-hidden .duo-walker,
+.companions-hidden .copy-thumbs-peek {
+  display: none !important;
 }
 
-.stickman-actor {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 48px;
-  height: 54px;
-  padding: 0;
-  margin: 0;
-  border: none;
-  background: transparent;
-  pointer-events: auto;
-  cursor: pointer;
-  will-change: transform;
-  transform-origin: center bottom;
+.companions-hidden .password-wrap.has-tb-peeker {
+  margin-top: 0;
 }
 
-.stickman-actor:focus-visible {
-  outline: 2px dashed var(--accent-primary);
-  outline-offset: 2px;
-  border-radius: 8px;
+.companions-hidden .duo-progress-track {
+  padding-top: 4px;
 }
 
-.sm-svg {
-  display: block;
-  overflow: visible;
-  filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.25));
-}
-
-[data-theme="dark"] .sm-svg {
-  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.35));
-}
-
+/* Shared Minimalist Faceless Line-Art Stickman Strokes (Dark & Light Themes) */
 .sm-stroke {
   stroke: var(--text-primary);
-  stroke-width: 2.3;
+  stroke-width: 2.1;
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
@@ -7189,73 +7165,171 @@ button.ribbon-chip.is-clickable:hover {
   fill: var(--bg-surface-elevated);
 }
 
-.sm-prop-accent {
-  stroke: var(--accent-secondary);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
-}
-
-.sm-prop-soft {
-  stroke: var(--accent-primary);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  fill: none;
-  opacity: 0.8;
-}
-
 .sm-prop-success {
   stroke: var(--success);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
-}
-
-.sm-prop-warn {
-  stroke: var(--danger);
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
-}
-
-.sm-bin-bit {
-  fill: var(--accent-secondary);
-  font-family: var(--font-mono);
-  font-size: 7.5px;
-  font-weight: 800;
+  stroke-width: 2.1;
+  fill: var(--bg-surface-elevated);
 }
 
 .sm-star {
   fill: var(--accent-amber);
-  font-size: 8px;
+  font-size: 7.5px;
   font-weight: 800;
 }
 
-.sm-steam-1,
-.sm-steam-2 {
-  animation: smSteamFloat 1.5s ease-in-out infinite;
+/* ---------- 1. TunnelBear-Style Password Peeker ---------- */
+.password-wrap.has-tb-peeker {
+  position: relative;
+  margin-top: 26px;
 }
 
-.sm-steam-2 {
-  animation-delay: 0.45s;
+.tb-peeker {
+  position: absolute;
+  bottom: calc(100% - 3px);
+  inset-inline-start: 22px;
+  width: 54px;
+  height: 34px;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
 }
 
-@keyframes smSteamFloat {
-  0%   { opacity: 0.2; transform: translateY(1px); }
-  50%  { opacity: 0.9; transform: translateY(-2.5px); }
-  100% { opacity: 0.2; transform: translateY(-5px); }
+.tb-svg {
+  display: block;
+  overflow: visible;
 }
 
-.sm-b1 { animation: smBitFloat 1.4s ease-in-out infinite; }
-.sm-b2 { animation: smBitFloat 1.4s ease-in-out 0.3s infinite; }
-.sm-b3 { animation: smBitFloat 1.4s ease-in-out 0.6s infinite; }
+.tb-head-group,
+.tb-hand {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
 
-@keyframes smBitFloat {
-  0%, 100% { opacity: 0.35; transform: translateY(1px); }
-  50%      { opacity: 1; transform: translateY(-2.5px); }
+/* Idle: resting calmly on the top border of the password input */
+.tb-peeker.state-idle .tb-hand-left  { transform: translate(0px, 8px); }
+.tb-peeker.state-idle .tb-hand-right { transform: translate(0px, 8px); }
+.tb-peeker.state-idle .tb-head-group { transform: translateY(2px); }
+
+/* Cover: typing/focused on hidden password — gently raises both hands over eyes */
+.tb-peeker.state-cover .tb-hand-left  { transform: translate(4.5px, -7px) rotate(12deg); }
+.tb-peeker.state-cover .tb-hand-right { transform: translate(-4.5px, -7px) rotate(-12deg); }
+.tb-peeker.state-cover .tb-head-group { transform: translateY(0px); }
+
+/* Peek: password revealed — lowers right hand slightly & tilts head curiously */
+.tb-peeker.state-peek .tb-hand-left  { transform: translate(4.5px, -7px) rotate(10deg); }
+.tb-peeker.state-peek .tb-hand-right { transform: translate(-1px, 3px) rotate(8deg); }
+.tb-peeker.state-peek .tb-head-group { transform: translate(1.5px, -1px) rotate(7deg); }
+
+/* ---------- 2. Duolingo-Style Calm Progress Walker ---------- */
+.duo-progress-track {
+  position: relative;
+  padding: 32px 14px 6px;
+  margin-bottom: 10px;
+}
+
+.duo-rail {
+  position: relative;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--border-subtle);
+}
+
+.duo-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.duo-walker {
+  position: absolute;
+  bottom: 5px;
+  left: 0%;
+  width: 28px;
+  height: 32px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: left 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.duo-svg {
+  display: block;
+  overflow: visible;
+}
+
+.duo-leg-l,
+.duo-leg-r,
+.duo-arm-l,
+.duo-arm-r {
+  transform-box: fill-box;
+  transform-origin: top center;
+  transition: transform 240ms ease;
+}
+
+.duo-sparkles {
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+/* Single calm forward step ONLY while advancing */
+.duo-walker.is-stepping .duo-leg-l { animation: duoStepL 360ms ease-in-out 1; }
+.duo-walker.is-stepping .duo-leg-r { animation: duoStepR 360ms ease-in-out 1; }
+.duo-walker.is-stepping .duo-arm-l { animation: duoStepR 360ms ease-in-out 1; }
+.duo-walker.is-stepping .duo-arm-r { animation: duoStepL 360ms ease-in-out 1; }
+
+@keyframes duoStepL {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(24deg); }
+}
+
+@keyframes duoStepR {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-24deg); }
+}
+
+/* Calm quiet celebration at completion */
+.duo-walker.is-celebrating .duo-arm-l {
+  transform: rotate(125deg);
+}
+
+.duo-walker.is-celebrating .duo-arm-r {
+  transform: rotate(-125deg);
+}
+
+.duo-walker.is-celebrating .duo-sparkles {
+  opacity: 1;
+}
+
+/* ---------- 3. Discord/GitHub-Style Copy Thumbs-Up Peek ---------- */
+.has-thumbs-anchor {
+  position: relative;
+  overflow: visible !important;
+}
+
+.copy-thumbs-peek {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  inset-inline-end: 20px;
+  width: 52px;
+  height: 34px;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transform: translateY(14px) scale(0.92);
+  transition: opacity 240ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.copy-thumbs-peek.is-peeking {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.thumbs-svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.18));
 }
 
 .companion-toggle-btn {
@@ -7334,8 +7408,491 @@ button.ribbon-chip.is-clickable:hover {
 }
 
 @media print {
-  .stickman-layer,
+  .tb-peeker,
+  .duo-walker,
+  .copy-thumbs-peek,
   .companion-toggle-btn {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Phase 16: Minimalist Glassmorphism Header, Calm Welcome Portal & Micro-FX
+   (Linear & Apple-inspired spatial calm • Dark/Light • RTL/LTR • 60fps)
+   ========================================================================== */
+
+/* 1. Minimalist Breathing Topbar */
+.topbar.topbar-minimal {
+  padding: 0 28px;
+  gap: 24px;
+  min-height: 66px;
+  background: rgba(11, 17, 32, 0.72);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+[data-theme="light"] .topbar.topbar-minimal {
+  background: rgba(248, 250, 252, 0.78);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 24px -16px rgba(15, 23, 42, 0.12);
+}
+
+.topbar.topbar-minimal .mode-switcher {
+  gap: 6px;
+  padding: 4px;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: var(--radius-pill);
+}
+
+[data-theme="light"] .topbar.topbar-minimal .mode-switcher {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.topbar.topbar-minimal .mode-tab {
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* 2. Settings Gear Trigger & Glassmorphic Popover */
+.settings-popover-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.settings-gear-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--text-secondary);
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.settings-gear-btn svg {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.settings-gear-btn:hover,
+.settings-gear-btn.is-open {
+  color: var(--text-primary);
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+}
+
+.settings-gear-btn.is-open svg {
+  transform: rotate(55deg);
+}
+
+.settings-popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  inset-inline-end: 0;
+  width: 274px;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.9);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: 0 22px 48px -12px rgba(2, 6, 23, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transform-origin: top center;
+  animation: popoverFadeSlide 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.settings-popover.hidden {
+  display: none !important;
+}
+
+[data-theme="light"] .settings-popover {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 22px 48px -14px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.85) inset;
+}
+
+@keyframes popoverFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.settings-pop-head {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 4px 8px 6px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 2px;
+}
+
+.settings-pop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.settings-pop-row:hover {
+  background: rgba(148, 163, 184, 0.12);
+  border-color: var(--border-subtle);
+}
+
+.settings-pop-row.is-active {
+  background: var(--accent-primary-soft);
+  border-color: rgba(99, 102, 241, 0.35);
+}
+
+.settings-pop-row.hidden {
+  display: none !important;
+}
+
+.settings-row-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.settings-row-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.settings-pop-section {
+  margin-top: 2px;
+  padding: 8px 8px 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.settings-pop-sublabel {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 7px;
+}
+
+.settings-lang-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+}
+
+.settings-lang-pill {
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.settings-lang-pill:hover {
+  color: var(--text-primary);
+}
+
+.settings-lang-pill.active {
+  background: var(--accent-primary);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+}
+
+.install-pwa-row {
+  margin-top: 4px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+}
+
+/* Keep settings popover items visible on mobile too (override legacy topbar hides) */
+.settings-popover #installAppBtn:not(.hidden),
+.settings-popover #themeToggleBtn,
+.settings-popover #soundToggleBtn,
+.settings-popover #presenterToggleBtn:not(.hidden) {
+  display: flex !important;
+}
+
+/* 3. Calm Interactive Welcome Portal (Linear / Apple Glassmorphism) */
+.welcome-portal {
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.welcome-portal.is-exiting {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+
+.welcome-portal-inner {
+  max-width: 1020px;
+  gap: 44px;
+  padding: 28px 20px 44px;
+}
+
+.welcome-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.welcome-emblem {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  color: var(--accent-primary);
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.28);
+  box-shadow: 0 12px 32px -10px rgba(99, 102, 241, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  backdrop-filter: blur(14px);
+}
+
+[data-theme="light"] .welcome-emblem {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(79, 70, 229, 0.22);
+  box-shadow: 0 12px 28px -10px rgba(79, 70, 229, 0.22), 0 1px 0 #ffffff inset;
+}
+
+.welcome-portal .home-giant-logo {
+  font-size: clamp(2.8rem, 6.2vw, 4.7rem);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.welcome-subtitle {
+  max-width: 580px;
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
+  line-height: 1.7;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin: 0;
+  letter-spacing: 0;
+}
+
+.welcome-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+  max-width: 960px;
+}
+
+.welcome-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: start;
+  gap: 12px;
+  padding: 24px 22px 26px !important;
+  min-height: 196px !important;
+  border-radius: 22px !important;
+  background: rgba(15, 23, 42, 0.56) !important;
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  box-shadow: 0 16px 38px -18px rgba(2, 6, 23, 0.65), 0 1px 0 rgba(255, 255, 255, 0.06) inset !important;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease, background 220ms ease !important;
+}
+
+[data-theme="light"] .welcome-card {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  box-shadow: 0 14px 34px -18px rgba(15, 23, 42, 0.14), 0 1px 0 rgba(255, 255, 255, 0.9) inset !important;
+}
+
+.welcome-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: rgba(99, 102, 241, 0.45) !important;
+  box-shadow: 0 22px 44px -16px rgba(99, 102, 241, 0.28), 0 1px 0 rgba(255, 255, 255, 0.1) inset !important;
+}
+
+[data-theme="light"] .welcome-card:hover {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-color: rgba(79, 70, 229, 0.36) !important;
+  box-shadow: 0 20px 42px -18px rgba(79, 70, 229, 0.2), 0 1px 0 #ffffff inset !important;
+}
+
+.welcome-card.is-selecting {
+  transform: scale(0.985) !important;
+  border-color: var(--accent-primary) !important;
+}
+
+.welcome-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.welcome-card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+  border: 1px solid rgba(99, 102, 241, 0.22);
+  transition: transform 220ms ease;
+}
+
+.portal-min-game .welcome-card-icon {
+  background: rgba(14, 165, 233, 0.12);
+  color: var(--accent-secondary);
+  border-color: rgba(14, 165, 233, 0.24);
+}
+
+.portal-min-vault .welcome-card-icon {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: rgba(16, 185, 129, 0.24);
+}
+
+.welcome-card:hover .welcome-card-icon {
+  transform: scale(1.06);
+}
+
+.welcome-card-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.welcome-card-title {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.3;
+  margin-top: 4px;
+}
+
+.welcome-card-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* 4. Calm Fade/Slide View Entrance & Soft Output Glow Pulse */
+.view-entering {
+  animation: calmViewEnter 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes calmViewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.result-glow-pulse {
+  animation: softOutputGlowPulse 540ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes softOutputGlowPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.32), 0 0 20px rgba(34, 211, 238, 0.18);
+    border-color: var(--accent-primary);
+  }
+  55% {
+    box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.1), 0 0 26px rgba(34, 211, 238, 0.14);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+  }
+}
+
+/* Responsive adjustments for Minimalist Header & Welcome Portal */
+@media (max-width: 900px) {
+  .welcome-cards-grid {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+  }
+  .welcome-card {
+    min-height: auto !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .topbar.topbar-minimal {
+    padding: 0 14px;
+    gap: 10px;
+    min-height: 58px;
+  }
+  .settings-popover {
+    width: min(270px, calc(100vw - 24px));
+  }
+  .welcome-portal-inner {
+    gap: 28px;
+    padding: 20px 14px 32px;
+  }
+}
+
+/* 5. Respect prefers-reduced-motion globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .home-canvas,
+  .home-ambient-glow {
     display: none !important;
   }
 }

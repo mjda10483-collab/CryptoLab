@@ -599,9 +599,6 @@
       uiState.caesarGuideStep = 2; // Jump to winning explanation
       playFx('success');
       renderCaesarTab(container);
-      if (CryptoLab.Companion && typeof CryptoLab.Companion.react === 'function') {
-        CryptoLab.Companion.react('magnify', container.querySelector('.ca-winner-spotlight') || container);
-      }
     };
 
     if (crackBtn) crackBtn.addEventListener('click', runCrack);
@@ -647,6 +644,9 @@
         if (navigator.clipboard) navigator.clipboard.writeText(best.plaintext).catch(() => {});
         playFx('tick');
         copyBtn.textContent = l === 'ar' ? 'تم النسخ ✓' : l === 'fr' ? 'Copié ✓' : 'Copied ✓';
+        if (CryptoLab.Companion && typeof CryptoLab.Companion.showCopyThumbsUp === 'function') {
+          CryptoLab.Companion.showCopyThumbsUp(copyBtn);
+        }
       });
     }
   }

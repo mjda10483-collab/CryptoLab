@@ -424,6 +424,9 @@
           : tr('rankExplorer', null, 'مغامر تشفير واعد 🔐');
 
       bodyHtml = `
+        <div class="game-progress-wrap">
+          <div id="gameProgressTrack" class="duo-progress-track" dir="ltr" aria-hidden="true"></div>
+        </div>
         <div class="game-summary-card">
           <div class="game-trophy" aria-hidden="true">🏆</div>
           <h2>${escapeHtml(tr('gameRoundEnded', { r: rank }, `انتهت الجولة — ${rank}`))}</h2>
@@ -488,9 +491,7 @@
             <span class="badge badge-${meta.badge}">${escapeHtml(q.tag)}</span>
             <span class="field-hint">${escapeHtml(tr('gameChallengeOf', { i: gameState.currentIndex + 1, t: total }, `التحدي ${gameState.currentIndex + 1} من ${total}`))}</span>
           </div>
-          <div class="avalanche-bar">
-            <div class="avalanche-bar-fill" style="width:${progressPct}%"></div>
-          </div>
+          <div id="gameProgressTrack" class="duo-progress-track" dir="ltr" aria-hidden="true"></div>
         </div>
 
         <div class="game-question-card" id="gameQuestionCard">
@@ -529,6 +530,13 @@
       <div class="game-level-desc">${escapeHtml(meta.desc)}</div>
       ${bodyHtml}
     `;
+
+    // Update Duolingo-style calm progress stickman on Codebreaker track
+    const gTrack = root.querySelector('#gameProgressTrack');
+    if (gTrack && CryptoLab.Companion && typeof CryptoLab.Companion.updateProgressWalker === 'function') {
+      const doneSteps = isFinished ? total : gameState.currentIndex + (gameState.answered ? 1 : 0);
+      CryptoLab.Companion.updateProgressWalker(gTrack, doneSteps, total + 1, { celebrate: isFinished });
+    }
 
     // Bind events inside rendered game
     root.querySelectorAll('[data-game-level]').forEach((btn) => {
@@ -631,11 +639,18 @@
       });
     }
 
-    // Refresh score pills immediately
+    // Refresh score pills & advance Duolingo progress stickman by one smooth step
     const statsPills = root.querySelectorAll('.game-stat-pill strong');
     if (statsPills[0]) statsPills[0].textContent = String(gameState.score);
     if (statsPills[1]) statsPills[1].textContent = String(gameState.streak);
     if (statsPills[2]) statsPills[2].textContent = String(gameState.bestScore);
+
+    const gTrack = root.querySelector('#gameProgressTrack');
+    if (gTrack && CryptoLab.Companion && typeof CryptoLab.Companion.updateProgressWalker === 'function') {
+      const total = gameState.questions.length;
+      const doneSteps = gameState.currentIndex + 1;
+      CryptoLab.Companion.updateProgressWalker(gTrack, doneSteps, total + 1, { celebrate: isCorrect && doneSteps >= total });
+    }
 
     const fb = root.querySelector('#gameFeedbackBox');
     if (fb) {

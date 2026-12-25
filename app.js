@@ -27,6 +27,7 @@
     activeAlgoId: 'caesar',
     lastOutput: '',
     lastVaultCipher: '',
+    lastVaultPlain: '',
     vaultTab: 'encrypt', // 'encrypt' | 'decrypt'
     pvTab: 'messages', // 'messages' | 'stego'
     hubTab: 'caesar', // 'caesar' | 'frequency' | 'codebreaker'
@@ -100,6 +101,9 @@
     if (copied) {
       showToast(tr('toastCopied', null, 'تم النسخ إلى الحافظة بنجاح ✓'));
       if (buttonEl) {
+        if (Companion && typeof Companion.showCopyThumbsUp === 'function') {
+          Companion.showCopyThumbsUp(buttonEl);
+        }
         const labelSpan = buttonEl.querySelector('span');
         const originalText = labelSpan ? labelSpan.textContent : '';
         buttonEl.classList.add('copied');
@@ -234,6 +238,15 @@
     }
 
     $('stagePlaybackBar').classList.toggle('hidden', Boolean(info.isOneWay));
+
+    // Duolingo-style Calm Progress Walker in Academic Lab
+    const trackEl = $('labProgressTrack');
+    if (trackEl) {
+      trackEl.classList.toggle('hidden', !canStep);
+      if (canStep && Companion && typeof Companion.updateProgressWalker === 'function') {
+        Companion.updateProgressWalker(trackEl, info.stepIndex, info.totalSteps);
+      }
+    }
   }
 
   function initTheme() {
@@ -268,6 +281,18 @@
     if (isOpen) setMobileMenuOpen(false);
   }
 
+  function setSettingsOpen(isOpen) {
+    const pop = $('settingsPopover');
+    const btn = $('settingsTriggerBtn');
+    if (!pop || !btn) return;
+    pop.classList.toggle('hidden', !isOpen);
+    btn.classList.toggle('is-open', isOpen);
+    btn.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) {
+      setMobileMenuOpen(false);
+    }
+  }
+
   function setMobileMenuOpen(isOpen) {
     const dropdown = $('mobileNavDropdown');
     const backdrop = $('mobileNavBackdrop');
@@ -287,6 +312,7 @@
     if (isOpen) {
       $('labSidebar').classList.remove('open');
       $('sidebarBackdrop').classList.remove('open');
+      setSettingsOpen(false);
     }
   }
 
@@ -375,6 +401,21 @@
     $('cryptanalysisView').classList.toggle('hidden', !isCryptoHub);
     $('vaultView').classList.toggle('hidden', !isVault);
 
+    // Smooth Fade/Slide entrance for the newly active view (respects prefers-reduced-motion)
+    const activeViewEl = isHome
+      ? $('homeView')
+      : isAcademic
+      ? $('academicView')
+      : isCryptoHub
+      ? $('cryptanalysisView')
+      : $('vaultView');
+    if (activeViewEl && !(HomeFX && HomeFX.prefersReducedMotion && HomeFX.prefersReducedMotion())) {
+      activeViewEl.classList.remove('view-entering');
+      void activeViewEl.offsetWidth;
+      activeViewEl.classList.add('view-entering');
+      setTimeout(() => activeViewEl.classList.remove('view-entering'), 320);
+    }
+
     $('tabAcademic').classList.toggle('active', isAcademic);
     $('tabAcademic').setAttribute('aria-selected', String(isAcademic));
 
@@ -384,7 +425,7 @@
     $('tabVault').classList.toggle('active', isVault);
     $('tabVault').setAttribute('aria-selected', String(isVault));
 
-    // Sync mobile dropdown active state & close menu
+    // Sync mobile dropdown active state & close menus
     const mobAc = $('mobTabAcademic');
     const mobCa = $('mobTabCryptanalysis');
     const mobVa = $('mobTabVault');
@@ -392,10 +433,12 @@
     if (mobCa) mobCa.classList.toggle('active', isCryptoHub);
     if (mobVa) mobVa.classList.toggle('active', isVault);
     setMobileMenuOpen(false);
+    setSettingsOpen(false);
 
-    // Only show mobile sidebar hamburger & Presenter Mode button in Academic Lab
+    // Only show mobile sidebar hamburger & Presenter Mode option in Academic Lab
     $('sidebarToggleBtn').style.visibility = isAcademic ? 'visible' : 'hidden';
-    $('presenterToggleBtn').classList.toggle('hidden', !isAcademic);
+    const presBtn = $('presenterToggleBtn');
+    if (presBtn) presBtn.classList.toggle('hidden', !isAcademic);
     if (!isAcademic) {
       setSidebarOpen(false);
       if (state.presenterMode) setPresenterMode(false);
@@ -411,8 +454,8 @@
     if (HomeFX && typeof HomeFX.setCanvasActive === 'function') {
       HomeFX.setCanvasActive(isHome);
     }
-    if (Companion && typeof Companion.onSectionChange === 'function') {
-      Companion.onSectionChange(mode);
+    if (isHome && HomeFX && typeof HomeFX.animateWelcomeTitle === 'function') {
+      HomeFX.animateWelcomeTitle();
     }
   }
 
@@ -1039,10 +1082,16 @@
       }
 
       const outputEl = $('labResultOutput');
-      outputEl.textContent = res.output;
       outputEl.classList.toggle('break-all', res.mode === 'hash');
       $('labResultBox').classList.remove('hidden');
       $('labUseOutputBtn').disabled = Boolean(algo.isOneWay);
+
+      // Text Scramble Micro-Interaction (~270ms) while state.lastOutput holds exact copyable string
+      if (!silent && HomeFX && typeof HomeFX.scrambleElementText === 'function') {
+        HomeFX.scrambleElementText(outputEl, res.output, 270);
+      } else {
+        outputEl.textContent = res.output;
+      }
 
       // Update Live Visual Stage + Detailed Steps Visualizer
       renderVisualizer(res);
@@ -1052,15 +1101,6 @@
       }
       if (!silent && HomeFX && typeof HomeFX.triggerLockPulse === 'function') {
         HomeFX.triggerLockPulse(mode === 'decrypt', $('labResultBox'));
-      }
-      if (!silent && Companion && typeof Companion.react === 'function') {
-        const isModernOrAsym = algo.category === 'modern' || algo.category === 'asymmetric';
-        const reactKind = isModernOrAsym
-          ? mode === 'decrypt'
-            ? 'unlock'
-            : 'lock'
-          : 'classic';
-        Companion.react(reactKind, $('labResultBox'));
       }
     } catch (err) {
       if (!silent) {
@@ -2738,8 +2778,6 @@
     );
   }
 
-  let vaultPwReactTimer = null;
-
   function updatePasswordStrength() {
     const pass = $('vaultEncPassInput').value;
     const wrap = $('vaultStrengthWrap');
@@ -2767,17 +2805,6 @@
     }
     if (tip) {
       tip.textContent = fmt.tipText;
-    }
-
-    if (Companion && typeof Companion.react === 'function') {
-      clearTimeout(vaultPwReactTimer);
-      vaultPwReactTimer = setTimeout(() => {
-        if (est.level === 'very-weak' || est.level === 'weak') {
-          Companion.react('pw-weak', $('vaultEncryptPanel'));
-        } else if (est.level === 'very-strong') {
-          Companion.react('pw-strong', $('vaultEncryptPanel'));
-        }
-      }, 650);
     }
   }
 
@@ -2817,9 +2844,6 @@
       if (HomeFX && typeof HomeFX.triggerLockPulse === 'function') {
         HomeFX.triggerLockPulse(false, resBox);
       }
-      if (Companion && typeof Companion.react === 'function') {
-        Companion.react('lock', resBox);
-      }
       showToast('تم تشفير الرسالة بنجاح عبر AES-256-GCM ✓');
     } catch (err) {
       resBox.classList.add('hidden');
@@ -2849,6 +2873,7 @@
 
     try {
       const { plaintext } = await Vault.decryptMessage(cipher, pass);
+      state.lastVaultPlain = plaintext;
       resBox.classList.remove('hidden');
 
       const lockEl = $('vaultAnimLock');
@@ -2864,9 +2889,6 @@
       }
       if (HomeFX && typeof HomeFX.triggerLockPulse === 'function') {
         HomeFX.triggerLockPulse(true, resBox);
-      }
-      if (Companion && typeof Companion.react === 'function') {
-        Companion.react('unlock', resBox);
       }
       showToast('تم فك التشفير والتحقق من سلامة الرسالة ✓');
     } catch (err) {
@@ -2976,15 +2998,37 @@
       { passive: true }
     );
 
-    // Presenter Mode Toggle (+ Escape key to exit Presenter or Mobile Menu)
+    // Glassmorphic Settings Popover (Theme, Sound, Language, Presenter, PWA Install)
+    const settingsBtn = $('settingsTriggerBtn');
+    const settingsAnchor = document.querySelector('.settings-popover-anchor');
+    if (settingsBtn) {
+      settingsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pop = $('settingsPopover');
+        const willOpen = pop ? pop.classList.contains('hidden') : false;
+        setSettingsOpen(willOpen);
+        if (Sound) Sound.tick();
+      });
+    }
+    document.addEventListener('click', (e) => {
+      const pop = $('settingsPopover');
+      if (!pop || pop.classList.contains('hidden')) return;
+      if (settingsAnchor && !settingsAnchor.contains(e.target)) {
+        setSettingsOpen(false);
+      }
+    });
+
+    // Presenter Mode Toggle (+ Escape key to exit Presenter, Settings Popover, or Mobile Menu)
     $('presenterToggleBtn').addEventListener('click', () => {
       setPresenterMode(!state.presenterMode);
+      setSettingsOpen(false);
       if (Sound) Sound.tick();
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (state.presenterMode) setPresenterMode(false);
         setMobileMenuOpen(false);
+        setSettingsOpen(false);
       }
     });
 
@@ -3268,6 +3312,7 @@
     });
 
     $('vaultDecClearBtn').addEventListener('click', () => {
+      state.lastVaultPlain = '';
       $('vaultCipherInput').value = '';
       $('vaultDecPassInput').value = '';
       $('vaultDecError').classList.add('hidden');
@@ -3304,7 +3349,7 @@
     });
 
     $('vaultCopyPlainBtn').addEventListener('click', () => {
-      copyText($('vaultDecOutput').textContent, $('vaultCopyPlainBtn'));
+      copyText(state.lastVaultPlain || $('vaultDecOutput').textContent, $('vaultCopyPlainBtn'));
     });
 
     $('vaultSendToDecryptBtn').addEventListener('click', () => {
@@ -3441,7 +3486,12 @@
 
     const deskBtn = $('installAppBtn');
     const mobBtn = $('mobileInstallBtn');
-    if (deskBtn) deskBtn.addEventListener('click', triggerPwaInstall);
+    if (deskBtn) {
+      deskBtn.addEventListener('click', () => {
+        setSettingsOpen(false);
+        triggerPwaInstall();
+      });
+    }
     if (mobBtn) {
       mobBtn.addEventListener('click', () => {
         setMobileMenuOpen(false);
@@ -3466,6 +3516,10 @@
     if (Companion) {
       Companion.init();
       syncCompanionUI();
+      const encToggle = document.querySelector('[data-toggle-password="vaultEncPassInput"]');
+      const decToggle = document.querySelector('[data-toggle-password="vaultDecPassInput"]');
+      Companion.attachPasswordPeeker($('vaultEncPassInput'), encToggle);
+      Companion.attachPasswordPeeker($('vaultDecPassInput'), decToggle);
     }
     renderSidebar();
     selectAlgorithm('caesar');

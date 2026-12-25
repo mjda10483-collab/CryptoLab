@@ -482,124 +482,90 @@
   }
 
   /* =========================================================================
-   * 4. Cinematic Portal Shockwave + Digital Scatter Transition
+   * 4. Calm Linear/Apple Fade-Slide Portal Transition
    * ========================================================================= */
+
+  function prefersReducedMotion() {
+    return Boolean(
+      global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  }
 
   let portalBusy = false;
 
-  function triggerPortalTransition(event, cardEl, onSwitch) {
+  function triggerPortalTransition(_event, cardEl, onSwitch) {
     if (portalBusy) return;
-    portalBusy = true;
 
-    const layer = document.getElementById('portalTransitionLayer');
-    const rect = cardEl ? cardEl.getBoundingClientRect() : { left: global.innerWidth / 2, top: global.innerHeight / 2, width: 0, height: 0 };
-    const originX = event && event.clientX ? event.clientX : rect.left + rect.width / 2;
-    const originY = event && event.clientY ? event.clientY : rect.top + rect.height / 2;
-
-    const accent =
-      (cardEl && cardEl.getAttribute('data-portal-accent')) || 'var(--accent-primary)';
-
-    if (CryptoLab.Sound && typeof CryptoLab.Sound.portal === 'function') {
-      CryptoLab.Sound.portal();
+    if (CryptoLab.Sound && typeof CryptoLab.Sound.tick === 'function') {
+      CryptoLab.Sound.tick();
     }
 
-    if (cardEl) {
-      cardEl.classList.add('is-launching');
-    }
-
-    if (!layer) {
+    if (prefersReducedMotion()) {
       if (typeof onSwitch === 'function') onSwitch();
-      portalBusy = false;
       return;
     }
 
-    layer.innerHTML = '';
-    layer.style.setProperty('--ox', `${originX}px`);
-    layer.style.setProperty('--oy', `${originY}px`);
-    layer.style.setProperty('--portal-accent', accent);
-    layer.classList.remove('hidden', 'is-fading');
-    layer.classList.add('is-active');
+    portalBusy = true;
+    const homeView = document.getElementById('homeView');
+    if (cardEl) cardEl.classList.add('is-selecting');
+    if (homeView) homeView.classList.add('is-exiting');
 
-    // Expanding shockwave ring + radial energy veil
-    const ring1 = document.createElement('div');
-    ring1.className = 'portal-shockwave-ring';
-    const ring2 = document.createElement('div');
-    ring2.className = 'portal-shockwave-ring ring-secondary';
-    const flash = document.createElement('div');
-    flash.className = 'portal-radial-veil';
-    layer.appendChild(flash);
-    layer.appendChild(ring1);
-    layer.appendChild(ring2);
-
-    // Digital scatter burst (0, 1, hex glyphs flying outward)
-    const glyphs = ['0', '1', '01', '⊕', 'A', 'F', '◈', '10'];
-    for (let i = 0; i < 24; i++) {
-      const sp = document.createElement('span');
-      sp.className = 'portal-scatter-bit';
-      sp.textContent = glyphs[i % glyphs.length];
-      const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.25;
-      const dist = 120 + Math.random() * 260;
-      sp.style.setProperty('--dx', `${Math.round(Math.cos(angle) * dist)}px`);
-      sp.style.setProperty('--dy', `${Math.round(Math.sin(angle) * dist)}px`);
-      layer.appendChild(sp);
-    }
-
-    // Switch view cleanly at peak glow
     setTimeout(() => {
       if (typeof onSwitch === 'function') onSwitch();
-      layer.classList.add('is-fading');
-      if (cardEl) cardEl.classList.remove('is-launching');
-    }, 280);
-
-    // Clean up overlay after fade-out
-    setTimeout(() => {
-      layer.classList.remove('is-active', 'is-fading');
-      layer.classList.add('hidden');
-      layer.innerHTML = '';
+      if (cardEl) cardEl.classList.remove('is-selecting');
+      if (homeView) homeView.classList.remove('is-exiting');
       portalBusy = false;
-    }, 620);
+    }, 170);
   }
 
   /* =========================================================================
-   * 5. Crypto Micro-Interactions:
-   *    - Cipher-Scramble Hover on Logo & Portal Card Titles
+   * 5. Crypto Micro-Interactions (60fps + prefers-reduced-motion aware):
+   *    - Text Scramble Effect (Arabic & English safe, 260-300ms)
+   *    - Welcome Portal Decryption Title Scramble
    *    - Live Entropy / Hash Ticker in Footer
-   *    - Interactive Lock/Unlock Flash + Result Box Glow Pulse
+   *    - Soft Output Glow Pulse
    * ========================================================================= */
 
-  function runScrambleEffect(el) {
+  function scrambleElementText(el, finalText, durationMs) {
     if (!el) return;
+    const target = String(finalText == null ? '' : finalText);
+
     if (el._scrambleTimer) {
       cancelAnimationFrame(el._scrambleTimer);
       el._scrambleTimer = null;
-      if (el._scrambleOrig !== undefined) el.textContent = el._scrambleOrig;
     }
 
-    const original = el.textContent;
-    if (!original || !original.trim()) return;
-    el._scrambleOrig = original;
+    if (prefersReducedMotion() || !target.trim()) {
+      el.textContent = target;
+      return;
+    }
 
-    const chars = Array.from(original);
-    const pool = '01#X@⊕%A9F$';
+    const chars = Array.from(target);
+    const len = chars.length;
+    const hasArabic = /[\u0600-\u06FF]/.test(target);
+    const pool = hasArabic
+      ? '01#@⊕ابتثجحخدذرزسشصضطظعغفقكلمنهوي'
+      : '01#X@⊕%A9F$K7Q3Z';
     const start = performance.now();
-    const duration = 300;
+    const duration = typeof durationMs === 'number' ? durationMs : 280;
 
     function step(now) {
       const p = Math.min(1, (now - start) / duration);
-      const locked = Math.floor(p * chars.length);
+      const locked = Math.floor(p * len);
       let out = '';
-      for (let i = 0; i < chars.length; i++) {
-        if (i < locked || chars[i] === ' ') {
-          out += chars[i];
+      for (let i = 0; i < len; i++) {
+        const ch = chars[i];
+        if (i < locked || ch === ' ' || ch === '\n' || ch === '\t') {
+          out += ch;
         } else {
-          out += pool[(Math.floor(now / 32) + i * 5) % pool.length];
+          out += pool[(Math.floor(now / 30) + i * 7) % pool.length];
         }
       }
       el.textContent = out;
       if (p < 1) {
         el._scrambleTimer = requestAnimationFrame(step);
       } else {
-        el.textContent = el._scrambleOrig;
+        el.textContent = target;
         el._scrambleTimer = null;
       }
     }
@@ -607,14 +573,29 @@
     el._scrambleTimer = requestAnimationFrame(step);
   }
 
+  function animateWelcomeTitle() {
+    const titleEl = document.getElementById('welcomeLogoTitle');
+    if (!titleEl) return;
+    const target = titleEl.getAttribute('data-text') || 'CryptoLab';
+    scrambleElementText(titleEl, target, 420);
+  }
+
+  function runScrambleEffect(el) {
+    if (!el) return;
+    const original = el.getAttribute('data-text') || el._scrambleOrig || el.textContent;
+    if (!original || !original.trim()) return;
+    el._scrambleOrig = original;
+    scrambleElementText(el, original, 280);
+  }
+
   function initScrambleHover() {
+    if (prefersReducedMotion()) return;
     const canHover = global.matchMedia && global.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (!canHover) return;
 
     document.querySelectorAll('[data-scramble-hover]').forEach((el) => {
       const triggerEl = el.closest('.portal-card-min, #brandHomeBtn') || el;
       triggerEl.addEventListener('mouseenter', () => {
-        // Always capture the freshest translated text before scrambling
         if (!el._scrambleTimer) {
           runScrambleEffect(el);
         }
@@ -632,7 +613,7 @@
 
     function mixAndRender(x, y, salt) {
       const now = performance.now();
-      if (now - lastUpdate < 90) return; // Ultra-lightweight throttle
+      if (now - lastUpdate < 90) return;
       lastUpdate = now;
 
       let h = stateHash ^ ((x & 0xffff) << 16) ^ (y & 0xffff) ^ (salt || 0);
@@ -642,7 +623,7 @@
 
       const hex = stateHash.toString(16).toUpperCase().padStart(8, '0');
       hashEl.textContent = `0x${hex.slice(0, 4)}·${hex.slice(4, 8)}`;
-      if (wrapEl) {
+      if (wrapEl && !prefersReducedMotion()) {
         wrapEl.classList.add('is-pulsing');
         clearTimeout(wrapEl._pulseT);
         wrapEl._pulseT = setTimeout(() => wrapEl.classList.remove('is-pulsing'), 180);
@@ -669,24 +650,25 @@
   let lockFlashTimer = null;
 
   function triggerLockPulse(isUnlock, resultBoxEl) {
+    if (prefersReducedMotion()) return;
+
     const flash = document.getElementById('cryptoLockFlash');
     if (flash) {
       flash.classList.remove('hidden', 'is-locking', 'is-unlocking');
-      // Force reflow so rapid clicks restart animation cleanly
       void flash.offsetWidth;
       flash.classList.add(isUnlock ? 'is-unlocking' : 'is-locking');
       clearTimeout(lockFlashTimer);
       lockFlashTimer = setTimeout(() => {
         flash.classList.add('hidden');
         flash.classList.remove('is-locking', 'is-unlocking');
-      }, 620);
+      }, 540);
     }
 
     if (resultBoxEl) {
       resultBoxEl.classList.remove('result-glow-pulse');
       void resultBoxEl.offsetWidth;
       resultBoxEl.classList.add('result-glow-pulse');
-      setTimeout(() => resultBoxEl.classList.remove('result-glow-pulse'), 650);
+      setTimeout(() => resultBoxEl.classList.remove('result-glow-pulse'), 620);
     }
   }
 
@@ -705,5 +687,8 @@
     setCanvasActive,
     triggerPortalTransition,
     triggerLockPulse,
+    scrambleElementText,
+    animateWelcomeTitle,
+    prefersReducedMotion,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

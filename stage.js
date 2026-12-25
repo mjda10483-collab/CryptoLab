@@ -1582,15 +1582,25 @@
       scrambleRafId = null;
     }
 
+    const reduced =
+      CryptoLab.HomeFX &&
+      typeof CryptoLab.HomeFX.prefersReducedMotion === 'function' &&
+      CryptoLab.HomeFX.prefersReducedMotion();
+
+    playSound('lock', isDecrypt);
+
+    if (reduced || !finalText) {
+      outputEl.textContent = finalText;
+      return;
+    }
+
     const glyphs = isDecrypt
       ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@$%&*!?ابتثجحخدذرزسشصضطظعغفقكلمنهوي'
       : 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
     const chars = Array.from(finalText);
     const totalLen = chars.length;
-    const duration = Math.min(680, Math.max(320, totalLen * 10));
+    const duration = Math.min(310, Math.max(240, totalLen * 6));
     const start = performance.now();
-
-    playSound('lock', isDecrypt);
 
     function frame(now) {
       const progress = Math.min(1, (now - start) / duration);

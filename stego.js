@@ -448,7 +448,10 @@
           </div>
           <div class="field-group">
             <label for="stegoEncodePass">${escapeHtml(copy.passLabel)}</label>
-            <input type="password" id="stegoEncodePass" class="input-control" placeholder="${escapeHtml(copy.passPlaceholder)}" autocomplete="new-password" />
+            <div class="password-wrap">
+              <input type="password" id="stegoEncodePass" class="input-control" placeholder="${escapeHtml(copy.passPlaceholder)}" autocomplete="new-password" />
+              <button type="button" id="stegoEncodePassToggle" class="password-toggle" aria-label="Toggle Password">${l === 'en' ? 'Show' : l === 'fr' ? 'Afficher' : 'إظهار'}</button>
+            </div>
             <div id="stegoCrackWrap" class="strength-wrap crack-meter-wrap hidden">
               <div class="strength-bar crack-bar">
                 <div id="stegoCrackFill" class="strength-fill crack-fill"></div>
@@ -538,7 +541,10 @@
                 <div class="field-group" style="margin-bottom:0;">
                   <label for="stegoDecodePass">${escapeHtml(copy.decodePassLabel)}</label>
                   <div class="ca-inline-input">
-                    <input type="password" id="stegoDecodePass" class="input-control" placeholder="••••••••" autocomplete="current-password" />
+                    <div class="password-wrap" style="flex:1 1 210px;">
+                      <input type="password" id="stegoDecodePass" class="input-control" placeholder="••••••••" autocomplete="current-password" />
+                      <button type="button" id="stegoDecodePassToggle" class="password-toggle" aria-label="Toggle Password">${l === 'en' ? 'Show' : l === 'fr' ? 'Afficher' : 'إظهار'}</button>
+                    </div>
                     <button type="button" id="stegoRunDecodeBtn" class="btn btn-primary">🔓 ${escapeHtml(copy.decodeBtn)}</button>
                   </div>
                 </div>
@@ -607,6 +613,7 @@
       const sendBtn = container.querySelector('#stegoSendToDecodeBtn');
       const msgBox = container.querySelector('#stegoSecretMsg');
       const passBox = container.querySelector('#stegoEncodePass');
+      const passToggle = container.querySelector('#stegoEncodePassToggle');
 
       if (msgBox) {
         msgBox.addEventListener('input', () => {
@@ -614,8 +621,20 @@
         });
       }
 
+      if (passBox && passToggle) {
+        passToggle.addEventListener('click', () => {
+          const isPw = passBox.type === 'password';
+          passBox.type = isPw ? 'text' : 'password';
+          passToggle.textContent = isPw
+            ? l === 'en' ? 'Hide' : l === 'fr' ? 'Masquer' : 'إخفاء'
+            : l === 'en' ? 'Show' : l === 'fr' ? 'Afficher' : 'إظهار';
+        });
+      }
+      if (passBox && CryptoLab.Companion && typeof CryptoLab.Companion.attachPasswordPeeker === 'function') {
+        CryptoLab.Companion.attachPasswordPeeker(passBox, passToggle);
+      }
+
       if (passBox && CryptoLab.Vault && typeof CryptoLab.Vault.estimatePasswordCrackTime === 'function') {
-        let pwReactTimer = null;
         passBox.addEventListener('input', () => {
           const val = passBox.value;
           const wrap = container.querySelector('#stegoCrackWrap');
@@ -637,17 +656,6 @@
           bdg.textContent = `⏱ ${fmt.timeText}`;
           bdg.className = `crack-time-pill is-${est.level}`;
           tip.textContent = fmt.tipText;
-
-          if (CryptoLab.Companion && typeof CryptoLab.Companion.react === 'function') {
-            clearTimeout(pwReactTimer);
-            pwReactTimer = setTimeout(() => {
-              if (est.level === 'very-weak' || est.level === 'weak') {
-                CryptoLab.Companion.react('pw-weak', container);
-              } else if (est.level === 'very-strong') {
-                CryptoLab.Companion.react('pw-strong', container);
-              }
-            }, 650);
-          }
         });
       }
 
@@ -760,9 +768,6 @@
             ui.successMsg = copy.successHide;
             playFx('lock', false);
             renderStegoUI(container);
-            if (CryptoLab.Companion && typeof CryptoLab.Companion.react === 'function') {
-              CryptoLab.Companion.react('stego', container.querySelector('.stego-result-card') || container);
-            }
           } catch (err) {
             ui.errorMsg = err.message || 'فشلت عملية الإخفاء.';
             ui.successMsg = '';
@@ -794,6 +799,21 @@
       const pickBtn = container.querySelector('#stegoPickDecodeBtn');
       const runBtn = container.querySelector('#stegoRunDecodeBtn');
       const copyBtn = container.querySelector('#stegoCopyDecodedBtn');
+      const decPassBox = container.querySelector('#stegoDecodePass');
+      const decPassToggle = container.querySelector('#stegoDecodePassToggle');
+
+      if (decPassBox && decPassToggle) {
+        decPassToggle.addEventListener('click', () => {
+          const isPw = decPassBox.type === 'password';
+          decPassBox.type = isPw ? 'text' : 'password';
+          decPassToggle.textContent = isPw
+            ? l === 'en' ? 'Hide' : l === 'fr' ? 'Masquer' : 'إخفاء'
+            : l === 'en' ? 'Show' : l === 'fr' ? 'Afficher' : 'إظهار';
+        });
+      }
+      if (decPassBox && CryptoLab.Companion && typeof CryptoLab.Companion.attachPasswordPeeker === 'function') {
+        CryptoLab.Companion.attachPasswordPeeker(decPassBox, decPassToggle);
+      }
 
       if (pickBtn && fileIn) pickBtn.addEventListener('click', () => fileIn.click());
       if (fileIn) {
@@ -888,6 +908,9 @@
           if (navigator.clipboard) navigator.clipboard.writeText(ui.decodedText).catch(() => {});
           playFx('tick');
           copyBtn.textContent = l === 'ar' ? 'تم النسخ ✓' : l === 'fr' ? 'Copié ✓' : 'Copied ✓';
+          if (CryptoLab.Companion && typeof CryptoLab.Companion.showCopyThumbsUp === 'function') {
+            CryptoLab.Companion.showCopyThumbsUp(copyBtn);
+          }
         });
       }
     }

@@ -57,7 +57,7 @@
 <body>
   <div id="appShell" class="app-shell">
     <!-- ==================== Top Navigation Bar ==================== -->
-    <header class="topbar">
+    <header class="topbar topbar-minimal">
       <div class="topbar-right">
         <button
           type="button"
@@ -73,9 +73,9 @@
           </svg>
         </button>
 
-        <button type="button" id="brandHomeBtn" class="brand brand-btn" data-i18n-title="brandHomeTitle" title="العودة إلى الصفحة الرئيسية">
+        <button type="button" id="brandHomeBtn" class="brand brand-btn" data-i18n-title="brandHomeTitle" title="العودة إلى بوابة الدخول">
           <div class="brand-logo" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
               <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
               <circle cx="12" cy="16" r="1.4" fill="currentColor"></circle>
@@ -83,12 +83,11 @@
           </div>
           <div class="brand-text">
             <span class="brand-name" dir="ltr" data-scramble-hover>CryptoLab</span>
-            <span class="brand-tagline" data-i18n="brandTagline">مختبر التشفير التعليمي التفاعلي</span>
           </div>
         </button>
       </div>
 
-      <!-- Mode Switcher (3 Unified Sections) -->
+      <!-- Mode Switcher (3 Primary Sections Only) -->
       <nav class="mode-switcher" role="tablist" aria-label="أوضاع المنصة">
         <button
           type="button"
@@ -98,7 +97,7 @@
           role="tab"
           aria-selected="false"
         >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
           </svg>
@@ -112,7 +111,7 @@
           role="tab"
           aria-selected="false"
         >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             <path d="M11 8v6M8 11h6"></path>
@@ -127,7 +126,7 @@
           role="tab"
           aria-selected="false"
         >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
             <path d="M9 12l2 2 4-4"></path>
           </svg>
@@ -135,98 +134,114 @@
         </button>
       </nav>
 
-      <!-- Topbar Utilities: Install PWA, Presenter, Language, Sound, Theme, Mobile Menu -->
+      <!-- Minimalist Topbar Action: Single Sleek Settings Gear + Mobile Menu -->
       <div class="topbar-left">
-        <!-- Smart PWA Install Button (auto-shown when browser supports install) -->
-        <button
-          type="button"
-          id="installAppBtn"
-          class="util-btn install-pwa-btn hidden"
-          title="تثبيت CryptoLab كتطبيق"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span class="util-label" data-i18n="installApp">تثبيت التطبيق</span>
-        </button>
+        <div class="settings-popover-anchor">
+          <button
+            type="button"
+            id="settingsTriggerBtn"
+            class="icon-btn settings-gear-btn"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="settingsPopover"
+            data-i18n-title="settingsTitle"
+            title="الإعدادات"
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
 
-        <button
-          type="button"
-          id="presenterToggleBtn"
-          class="util-btn"
-          aria-pressed="false"
-          title="وضع عرض المحاضرة"
-        >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
-          </svg>
-          <span id="presenterLabel" class="util-label" data-i18n="presenterOff">وضع المحاضرة</span>
-        </button>
+          <!-- Glassmorphic Settings Popover -->
+          <div id="settingsPopover" class="settings-popover hidden" role="dialog" aria-label="Settings">
+            <div class="settings-pop-head" data-i18n="settingsTitle">الإعدادات والتفضيلات</div>
 
-        <!-- Desktop Language Switcher (AR / EN / FR) -->
-        <div class="lang-select-wrap">
-          <select id="langSelect" class="lang-select" data-lang-select aria-label="Language" dir="ltr">
-            <option value="ar">AR</option>
-            <option value="en">EN</option>
-            <option value="fr">FR</option>
-          </select>
+            <!-- Theme Toggle -->
+            <button type="button" id="themeToggleBtn" class="settings-pop-row" aria-label="Toggle Dark/Light Theme">
+              <span class="settings-row-left">
+                <span class="theme-icon theme-icon-sun" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                  </svg>
+                </span>
+                <span class="theme-icon theme-icon-moon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                  </svg>
+                </span>
+                <span data-i18n="settingsTheme">المظهر</span>
+              </span>
+              <span id="themeLabel" class="settings-row-pill">نهاري</span>
+            </button>
+
+            <!-- Sound FX Toggle -->
+            <button type="button" id="soundToggleBtn" class="settings-pop-row" aria-pressed="true">
+              <span class="settings-row-left">
+                <span class="sound-icon sound-icon-on" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  </svg>
+                </span>
+                <span class="sound-icon sound-icon-off hidden" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                  </svg>
+                </span>
+                <span data-i18n="settingsSound">المؤثرات الصوتية</span>
+              </span>
+              <span id="soundLabel" class="settings-row-pill" data-i18n="soundOn">الصوت</span>
+            </button>
+
+            <!-- Presenter Mode Toggle -->
+            <button type="button" id="presenterToggleBtn" class="settings-pop-row" aria-pressed="false">
+              <span class="settings-row-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                  <line x1="8" y1="21" x2="16" y2="21"></line>
+                  <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+                <span id="presenterLabel" data-i18n="presenterOff">وضع المحاضرة</span>
+              </span>
+              <span class="settings-row-pill" dir="ltr">ESC</span>
+            </button>
+
+            <!-- Language Segmented Control (AR / EN / FR) -->
+            <div class="settings-pop-section">
+              <div class="settings-pop-sublabel" data-i18n="settingsLang">اللغة</div>
+              <div class="settings-lang-pills" dir="ltr" role="group" aria-label="Language">
+                <button type="button" class="settings-lang-pill active" data-lang-btn="ar">AR</button>
+                <button type="button" class="settings-lang-pill" data-lang-btn="en">EN</button>
+                <button type="button" class="settings-lang-pill" data-lang-btn="fr">FR</button>
+              </div>
+            </div>
+
+            <!-- Smart PWA Install Button (Auto-shown when installable) -->
+            <button type="button" id="installAppBtn" class="settings-pop-row install-pwa-row hidden">
+              <span class="settings-row-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span data-i18n="installApp">تثبيت التطبيق</span>
+              </span>
+              <span class="settings-row-pill" dir="ltr">PWA</span>
+            </button>
+          </div>
         </div>
-
-        <button
-          type="button"
-          id="soundToggleBtn"
-          class="util-btn"
-          aria-pressed="true"
-          title="Sound FX"
-        >
-          <span class="sound-icon sound-icon-on" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-            </svg>
-          </span>
-          <span class="sound-icon sound-icon-off hidden" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-              <line x1="23" y1="9" x2="17" y2="15"></line>
-              <line x1="17" y1="9" x2="23" y2="15"></line>
-            </svg>
-          </span>
-          <span id="soundLabel" class="util-label" data-i18n="soundOn">الصوت</span>
-        </button>
-
-        <button
-          type="button"
-          id="themeToggleBtn"
-          class="theme-btn"
-          aria-label="Toggle Dark/Light Theme"
-          title="Theme"
-        >
-          <span class="theme-icon theme-icon-sun" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="5"></circle>
-              <line x1="12" y1="1" x2="12" y2="3"></line>
-              <line x1="12" y1="21" x2="12" y2="23"></line>
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-              <line x1="1" y1="12" x2="3" y2="12"></line>
-              <line x1="21" y1="12" x2="23" y2="12"></line>
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-            </svg>
-          </span>
-          <span class="theme-icon theme-icon-moon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-          </span>
-          <span id="themeLabel" class="theme-label">نهاري</span>
-        </button>
 
         <!-- Mobile Hamburger Menu (< 768px) -->
         <button
@@ -298,69 +313,82 @@
       </button>
     </nav>
 
-    <!-- ==================== Mode 0: Minimalist Luxury Home ==================== -->
-    <main id="homeView" class="view-container home-layout home-minimal">
+    <!-- ==================== Mode 0: Calm Glassmorphic Welcome Portal ==================== -->
+    <main id="homeView" class="view-container home-layout home-minimal welcome-portal">
       <canvas id="homeCanvas" class="home-canvas" aria-hidden="true"></canvas>
       <div class="home-ambient-glow" aria-hidden="true"></div>
 
-      <div class="home-min-container">
-        <header class="home-min-hero">
-          <h1 class="home-giant-logo" dir="ltr" data-text="CryptoLab" data-scramble-hover>CryptoLab</h1>
-          <p class="home-min-tagline" data-i18n="homeTagline">عالم التشفير الحي</p>
+      <div class="home-min-container welcome-portal-inner">
+        <header class="home-min-hero welcome-hero">
+          <div class="welcome-emblem" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              <circle cx="12" cy="16" r="1.4" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <h1 id="welcomeLogoTitle" class="home-giant-logo" dir="ltr" data-text="CryptoLab" data-scramble-hover>CryptoLab</h1>
+          <p class="home-min-tagline welcome-subtitle" data-i18n="homeWelcomeSub">مختبرك التفاعلي الهادئ لتعلّم التشفير وكسر الشيفرات وحماية الخصوصية.</p>
         </header>
 
-        <nav class="home-min-cards" aria-label="Main Sections">
-          <!-- 1. Academic Lab -->
+        <nav class="home-min-cards welcome-cards-grid" aria-label="Main Sections">
+          <!-- 1. Learn Cryptography (Academic Lab) -->
           <button
             type="button"
-            class="portal-card-min portal-min-academic"
+            class="portal-card-min welcome-card portal-min-academic"
             data-go-mode="academic"
-            data-portal-accent="#6366f1"
           >
-            <div class="portal-min-glow" aria-hidden="true"></div>
-            <div class="portal-min-icon" aria-hidden="true">
-              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-              </svg>
+            <div class="welcome-card-top">
+              <div class="welcome-card-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+              </div>
+              <span class="welcome-card-pill" data-i18n="navAcademic">المختبر التعليمي</span>
             </div>
-            <span class="portal-min-title" data-i18n="navAcademic" data-scramble-hover>المختبر التعليمي</span>
+            <span class="welcome-card-title" data-i18n="portalLearnTitle">تعلّم التشفير</span>
+            <p class="welcome-card-desc" data-i18n="portalLearnDesc">اكتشف كيف تعمل 13 خوارزمية خطوة بخطوة.</p>
           </button>
 
-          <!-- 2. Cryptanalysis Hub -->
+          <!-- 2. Crack a Cipher (Cryptanalysis Hub) -->
           <button
             type="button"
-            class="portal-card-min portal-min-game"
+            class="portal-card-min welcome-card portal-min-game"
             data-go-mode="cryptanalysis"
-            data-portal-accent="#f59e0b"
           >
-            <div class="portal-min-glow" aria-hidden="true"></div>
-            <div class="portal-min-icon" aria-hidden="true">
-              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                <path d="M11 8v6M8 11h6"></path>
-              </svg>
+            <div class="welcome-card-top">
+              <div class="welcome-card-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  <path d="M11 8v6M8 11h6"></path>
+                </svg>
+              </div>
+              <span class="welcome-card-pill" data-i18n="navCryptanalysis">مختبر كسر الشيفرات</span>
             </div>
-            <span class="portal-min-title" data-i18n="navCryptanalysis" data-scramble-hover>مختبر كسر الشيفرات</span>
+            <span class="welcome-card-title" data-i18n="portalCrackTitle">اكسر شيفرة</span>
+            <p class="welcome-card-desc" data-i18n="portalCrackDesc">جرّب دور المحلل وفكّ الرسائل الغامضة.</p>
           </button>
 
-          <!-- 3. Privacy Vault -->
+          <!-- 3. Hide a Secret in an Image (Privacy Vault) -->
           <button
             type="button"
-            class="portal-card-min portal-min-vault"
+            class="portal-card-min welcome-card portal-min-vault"
             data-go-mode="vault"
-            data-portal-accent="#06b6d4"
           >
-            <div class="portal-min-glow" aria-hidden="true"></div>
-            <div class="portal-min-icon" aria-hidden="true">
-              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                <rect x="9" y="11" width="6" height="5" rx="1.2"></rect>
-                <path d="M10 11V9a2 2 0 1 1 4 0v2"></path>
-              </svg>
+            <div class="welcome-card-top">
+              <div class="welcome-card-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <rect x="9" y="11" width="6" height="5" rx="1.2"></rect>
+                  <path d="M10 11V9a2 2 0 1 1 4 0v2"></path>
+                </svg>
+              </div>
+              <span class="welcome-card-pill" data-i18n="navVault">خزنة الخصوصية</span>
             </div>
-            <span class="portal-min-title" data-i18n="navVault" data-scramble-hover>خزنة الخصوصية</span>
+            <span class="welcome-card-title" data-i18n="portalHideTitle">خبّئ سراً في صورة</span>
+            <p class="welcome-card-desc" data-i18n="portalHideDesc">شفّر رسالتك وأخفِها داخل صورة بـ AES-256.</p>
           </button>
         </nav>
       </div>
@@ -751,6 +779,7 @@
               </div>
 
               <div id="stageVisualPanel" class="stage-panel">
+                <div id="labProgressTrack" class="duo-progress-track hidden" dir="ltr" aria-hidden="true"></div>
                 <div id="liveStageCanvas" class="live-stage-canvas"></div>
               </div>
             </article>
@@ -1229,9 +1258,6 @@
       <circle cx="12" cy="16" r="1.4" fill="currentColor"></circle>
     </svg>
   </div>
-
-  <!-- Edge-Walking Stickman Companion Overlay (pointer-events: none; non-blocking) -->
-  <div id="stickmanLayer" class="stickman-layer" aria-hidden="true"></div>
 
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
