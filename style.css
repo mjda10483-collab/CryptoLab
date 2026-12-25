@@ -11199,3 +11199,43 @@ html.winter-active[data-theme="light"] .app-footer::before {
     width: min(290px, 76vw) !important;
   }
 }
+
+/* ==========================================================================
+   iOS Standalone PWA Safe-Area Support (Dynamic Island / Notch / Status Bar)
+   ========================================================================== */
+.topbar.topbar-minimal {
+  top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+}
+
+.view-container,
+.welcome-portal {
+  padding-top: calc(96px + env(safe-area-inset-top, 0px)) !important;
+}
+
+.profile-fs-close {
+  top: calc(20px + env(safe-area-inset-top, 0px)) !important;
+}
+
+.profile-top-lamp {
+  top: env(safe-area-inset-top, 0px) !important;
+}
+
+@media (max-width: 768px) {
+  .topbar.topbar-minimal {
+    top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+  }
+  .view-container,
+  .welcome-portal {
+    padding-top: calc(90px + env(safe-area-inset-top, 0px)) !important;
+  }
+  .settings-popover {
+    top: calc(80px + env(safe-area-inset-top, 0px)) !important;
+  }
+  .mobile-nav-dropdown {
+    top: calc(74px + env(safe-area-inset-top, 0px)) !important;
+  }
+  .academic-layout .sidebar,
+  html.winter-active .sidebar {
+    padding-top: env(safe-area-inset-top, 0px) !important;
+  }
+}

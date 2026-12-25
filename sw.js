@@ -3,7 +3,7 @@
  * --------------------------------------------
  * Caches all local platform assets so CryptoLab works seamlessly offline.
  */
-const CACHE_NAME = 'cryptolab-cache-v10.0';
+const CACHE_NAME = 'cryptolab-cache-v10.1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
