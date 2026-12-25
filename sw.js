@@ -3,7 +3,7 @@
  * --------------------------------------------
  * Caches all local platform assets so CryptoLab works seamlessly offline.
  */
-const CACHE_NAME = 'cryptolab-cache-v8.1';
+const CACHE_NAME = 'cryptolab-cache-v9.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -28,7 +28,7 @@ const ASSETS_TO_CACHE = [
   './icon-512.png',
   './og-preview.png',
   './assets/robot-datatide.png',
-  './assets/robot-crimson.png',
+  './assets/robot-crimson.webp',
 ];
 
 self.addEventListener('install', (event) => {

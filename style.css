@@ -10368,10 +10368,7 @@ body {
   filter: drop-shadow(0 24px 48px rgba(225, 29, 72, 0.42));
 }
 
-/* Graceful CSS crimson fallback if robot-crimson.png ever fails to load */
-.profile-robot-img.is-crimson-fallback {
-  filter: hue-rotate(155deg) saturate(1.85) contrast(1.08) drop-shadow(0 24px 48px rgba(225, 29, 72, 0.5)) !important;
-}
+/* Natural metallic robot colors preserved — ZERO distorting color filters */
 
 /* Shared Cyan Digital Visor HUD & Live Optical Eye-Tracking Dots */
 .visor-eye-track {
@@ -10626,5 +10623,324 @@ html.winter-active .btn-primary::before {
   .view-container,
   .welcome-portal {
     padding-top: 82px !important;
+  }
+}
+
+/* ==========================================================================
+   CryptoLab v2.4 — Cursor Fix, 3D Hologram Rings + Parallax Cloud,
+   Organic Powder-Snow Caps + Bottom Screen Drifts & Light Button Contrast
+   ========================================================================== */
+
+/* 1. Cursor Bug Fix: Custom Cursor ALWAYS on top (999999) + Native Cursor Safe Inside Profile */
+.cx-cursor-dot,
+.cx-cursor-ring {
+  z-index: 999999 !important;
+  pointer-events: none !important;
+}
+
+.profile-fullscreen-overlay,
+.profile-fullscreen-overlay * {
+  cursor: auto;
+}
+
+.profile-fullscreen-overlay button,
+.profile-fullscreen-overlay a,
+.profile-fullscreen-overlay [role="button"] {
+  cursor: pointer;
+}
+
+.profile-fullscreen-overlay input,
+.profile-fullscreen-overlay textarea {
+  cursor: text;
+}
+
+.profile-fullscreen-overlay .profile-top-lamp,
+.profile-fullscreen-overlay .lamp-pull-hit {
+  cursor: grab;
+}
+
+/* 2. Authentic Natural Robot Orientation (Always faces the floating glass card in RTL & LTR) */
+.profile-fullscreen-stage .profile-robot-img {
+  filter: drop-shadow(0 22px 42px rgba(58, 163, 174, 0.3)) !important;
+  transform: none;
+}
+
+[data-theme="dark"] .profile-fullscreen-stage .profile-robot-img {
+  filter: drop-shadow(0 24px 46px rgba(225, 29, 72, 0.38)) !important;
+}
+
+/* robot-crimson.webp naturally faces LEFT; mirror in LTR so it faces the right-side card */
+[dir="ltr"] .profile-fullscreen-stage .profile-robot-img.is-robot-left-facing {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .profile-fullscreen-stage .profile-robot-img.is-robot-left-facing {
+  transform: none;
+}
+
+/* robot-datatide.png naturally faces RIGHT; mirror in RTL so it faces the left-side card */
+[dir="rtl"] .profile-fullscreen-stage .profile-robot-img.is-robot-right-facing {
+  transform: scaleX(-1);
+}
+
+[dir="ltr"] .profile-fullscreen-stage .profile-robot-img.is-robot-right-facing {
+  transform: none;
+}
+
+/* 3. 3D Intersecting Hologram Rings + 3D Parallax Point Cloud + Dynamic Moving Glow */
+.profile-fullscreen-stage .profile-robot-stage {
+  position: relative;
+  perspective: 1100px;
+}
+
+.robot-dynamic-glow {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(225, 29, 72, 0.42) 0%, rgba(58, 163, 174, 0.22) 48%, transparent 74%);
+  filter: blur(44px);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 140ms ease-out;
+}
+
+[data-theme="light"] .robot-dynamic-glow {
+  background: radial-gradient(circle, rgba(58, 163, 174, 0.36) 0%, rgba(148, 214, 218, 0.24) 48%, transparent 74%);
+}
+
+/* 3D Hologram Point Cloud Canvas clearly visible over the dark/light backdrop */
+.profile-holo-canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -52%);
+  width: min(500px, 96%);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.profile-fullscreen-stage .profile-robot-rig {
+  position: relative;
+  z-index: 2;
+  animation: robotGentleFloat 4.8s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+/* 3 Intersecting Tilted 3D Hologram Rings (Back half behind robot, Front half in front of robot!) */
+.holo-rings-layer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(460px, 92%);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -52%);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.holo-rings-back {
+  z-index: 1;
+}
+
+.holo-rings-front {
+  z-index: 4;
+  /* Front half overlaps IN FRONT of the robot chest & neck for authentic 3D depth! */
+  clip-path: inset(50% 0 0 0);
+}
+
+.holo-ring {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  border: 1.8px solid rgba(225, 29, 72, 0.65);
+  box-shadow:
+    0 0 16px rgba(225, 29, 72, 0.45),
+    inset 0 0 12px rgba(148, 214, 218, 0.28);
+  transform-style: preserve-3d;
+}
+
+.holo-ring-1 {
+  inset: 4%;
+  border-color: rgba(225, 29, 72, 0.72);
+  border-top-color: rgba(148, 214, 218, 0.85);
+  animation: holoSpin1 12s linear infinite;
+}
+
+.holo-ring-2 {
+  inset: 13%;
+  border-color: rgba(58, 163, 174, 0.75);
+  border-bottom-color: rgba(225, 29, 72, 0.7);
+  border-style: dashed;
+  animation: holoSpin2 16s linear infinite reverse;
+}
+
+.holo-ring-3 {
+  inset: 20%;
+  border-color: rgba(148, 214, 218, 0.62);
+  border-left-color: rgba(225, 29, 72, 0.75);
+  animation: holoSpin3 20s linear infinite;
+}
+
+[data-theme="light"] .holo-ring {
+  box-shadow: 0 0 14px rgba(58, 163, 174, 0.32), inset 0 0 10px rgba(148, 214, 218, 0.35);
+}
+
+[data-theme="light"] .holo-ring-1 {
+  border-color: rgba(58, 163, 174, 0.72);
+  border-top-color: rgba(148, 214, 218, 0.95);
+}
+
+[data-theme="light"] .holo-ring-2 {
+  border-color: rgba(27, 107, 120, 0.56);
+  border-bottom-color: rgba(148, 214, 218, 0.9);
+}
+
+[data-theme="light"] .holo-ring-3 {
+  border-color: rgba(148, 214, 218, 0.85);
+  border-left-color: rgba(58, 163, 174, 0.8);
+}
+
+@keyframes holoSpin1 {
+  0%   { transform: rotateX(70deg) rotateY(-14deg) rotateZ(0deg); }
+  100% { transform: rotateX(70deg) rotateY(-14deg) rotateZ(360deg); }
+}
+
+@keyframes holoSpin2 {
+  0%   { transform: rotateX(72deg) rotateY(18deg) rotateZ(0deg); }
+  100% { transform: rotateX(72deg) rotateY(18deg) rotateZ(360deg); }
+}
+
+@keyframes holoSpin3 {
+  0%   { transform: rotateX(68deg) rotateY(-6deg) rotateZ(0deg); }
+  100% { transform: rotateX(68deg) rotateY(-6deg) rotateZ(360deg); }
+}
+
+/* 4. Organic Powder-Snow Caps (Asymmetric Multi-Curve SVG Snowdrifts on Cards, Navbar & Sidebar) */
+html.winter-active .topbar.topbar-minimal::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 24px;
+  right: 24px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 6;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 26' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='72%25' stop-color='%23EDF8F8' stop-opacity='0.96'/%3E%3Cstop offset='100%25' stop-color='%23D6EFF2' stop-opacity='0.6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23s)' d='M0,14 C28,3 62,1 96,9 C124,15 148,14 176,7 C216,-2 268,0 314,10 C346,16 376,12 414,5 C454,-1 498,2 536,11 C562,16 582,13 600,14 L600,18 C568,20 536,24 494,20 C456,16 420,23 376,20 C330,17 294,24 246,19 C202,15 162,22 118,19 C72,16 34,22 0,17 Z'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 3px 6px rgba(255, 255, 255, 0.32));
+}
+
+html.winter-active .welcome-card::after,
+html.winter-active .card::after,
+html.winter-active .story-banner::after,
+html.winter-active .sidebar::before,
+html.winter-active .profile-fullscreen-stage .profile-identity-panel.liquid-glass-panel::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 14px;
+  right: 14px;
+  height: 19px;
+  pointer-events: none;
+  z-index: 6;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 28' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='70%25' stop-color='%23F2FAFA' stop-opacity='0.96'/%3E%3Cstop offset='100%25' stop-color='%23D5EEF1' stop-opacity='0.58'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0,15 C22,4 54,0 88,8 C112,14 134,13 162,6 C198,-2 240,2 276,11 C304,17 328,12 356,5 C382,-1 404,4 420,14 L420,19 C392,22 362,26 326,21 C292,16 258,25 218,21 C178,17 146,24 106,20 C68,16 32,23 0,18 Z'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 3px 6px rgba(255, 255, 255, 0.28));
+}
+
+html.winter-active .card,
+html.winter-active .sidebar {
+  position: relative;
+}
+
+/* Crisp icy-blue shadow under pure #FFFFFF snow caps in Light Mode so snow pops luxuriously */
+html.winter-active[data-theme="light"] .topbar.topbar-minimal::before,
+html.winter-active[data-theme="light"] .welcome-card::after,
+html.winter-active[data-theme="light"] .card::after,
+html.winter-active[data-theme="light"] .story-banner::after,
+html.winter-active[data-theme="light"] .sidebar::before,
+html.winter-active[data-theme="light"] .profile-fullscreen-stage .profile-identity-panel.liquid-glass-panel::after {
+  filter: drop-shadow(0 3px 6px rgba(27, 107, 120, 0.22));
+}
+
+/* 5. Bottom Screen Snow Drifts (Fixed along bottom corners & edges, pointer-events: none) */
+.winter-bottom-drifts {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 82px;
+  pointer-events: none !important;
+  z-index: 50;
+  overflow: hidden;
+  transition: opacity 280ms ease;
+}
+
+.snow-drifts-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 -3px 10px rgba(255, 255, 255, 0.25));
+}
+
+[data-theme="light"] .snow-drifts-svg {
+  filter: drop-shadow(0 -3px 10px rgba(27, 107, 120, 0.2));
+}
+
+html:not(.winter-active) .winter-bottom-drifts {
+  display: none !important;
+}
+
+/* 6. Fix Light Mode Button Contrast (Load Example, Encrypt, Primary & Accent Buttons — 100% AAA legible!) */
+[data-theme="light"] .btn-primary,
+[data-theme="light"] .btn-accent,
+[data-theme="light"] #loadExampleBtn,
+[data-theme="light"] #labEncryptBtn,
+[data-theme="light"] .lab-tab-btn.active,
+[data-theme="light"] .hub-tab-btn.active,
+[data-theme="light"] .pv-tab-btn.active,
+[data-theme="light"] .vault-tab.active {
+  background: linear-gradient(135deg, #1B6B78 0%, #2B8D9A 100%) !important;
+  border: 1px solid rgba(15, 59, 68, 0.34) !important;
+  color: #FFFFFF !important;
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.42),
+    0 10px 24px rgba(27, 107, 120, 0.28) !important;
+}
+
+[data-theme="light"] .btn-primary:hover,
+[data-theme="light"] .btn-accent:hover,
+[data-theme="light"] #loadExampleBtn:hover,
+[data-theme="light"] #labEncryptBtn:hover {
+  background: linear-gradient(135deg, #0F3B44 0%, #1B6B78 100%) !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="light"] .btn-primary span,
+[data-theme="light"] .btn-accent span,
+[data-theme="light"] .btn-primary svg,
+[data-theme="light"] .btn-accent svg {
+  color: #FFFFFF !important;
+}
+
+[data-theme="light"] .btn-secondary,
+[data-theme="light"] .btn-ghost {
+  color: #071A1E !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo-ring,
+  .profile-fullscreen-stage .profile-robot-rig {
+    animation: none !important;
+  }
+  .profile-holo-canvas {
+    display: none !important;
   }
 }

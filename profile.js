@@ -285,16 +285,18 @@
     if (!img) return;
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     const targetSrc = isLight
-      ? './assets/robot-datatide.png?v=2.3.0'
-      : './assets/robot-crimson.png?v=2.3.0';
+      ? './assets/robot-datatide.png?v=2.4.0'
+      : './assets/robot-crimson.webp?v=2.4.0';
 
-    img.classList.remove('is-crimson-fallback');
+    img.classList.toggle('is-robot-left-facing', !isLight);
+    img.classList.toggle('is-robot-right-facing', isLight);
     img.onerror = () => {
-      // Graceful fallback to turquoise robot + crimson filter if robot-crimson.png is unavailable
+      // Clean fallback to natural robot-datatide.png (ZERO color-distorting CSS filter!)
       if (!isLight && !img.dataset.fallbackApplied) {
         img.dataset.fallbackApplied = '1';
-        img.src = './assets/robot-datatide.png?v=2.3.0';
-        img.classList.add('is-crimson-fallback');
+        img.src = './assets/robot-datatide.png?v=2.4.0';
+        img.classList.remove('is-robot-left-facing');
+        img.classList.add('is-robot-right-facing');
       }
     };
     img.dataset.fallbackApplied = '';
@@ -407,9 +409,166 @@
     visor.classList.remove('is-revealed', 'is-scanning');
   }
 
+  /* =========================================================================
+   * 3D Hologram Point Cloud Canvas + 2.5D Mouse Tilt + Dynamic Radial Glow
+   * ========================================================================= */
+
+  const holoCloud = {
+    canvas: null,
+    ctx: null,
+    points: [],
+    rafId: null,
+    active: false,
+    rotY: 0,
+    rotX: 0.22,
+    mx: 0,
+    my: 0,
+    tx: 0,
+    ty: 0,
+  };
+
+  function buildHoloPoints(count) {
+    const pts = [];
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < count; i++) {
+      const y = 1 - (i / Math.max(1, count - 1)) * 2;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = golden * i;
+      const shell = i % 4 === 0 ? 1.18 : 0.92 + (i % 3) * 0.1;
+      pts.push({
+        x: Math.cos(theta) * r * shell,
+        y: y * shell,
+        z: Math.sin(theta) * r * shell,
+        tone: i % 3 === 0 ? 'accent' : i % 2 === 0 ? 'cyan' : 'ice',
+        size: 1.2 + (i % 4) * 0.65,
+      });
+    }
+    return pts;
+  }
+
+  function tickHoloCloud() {
+    if (!holoCloud.active || !holoCloud.ctx || !holoCloud.canvas) return;
+    const ctx = holoCloud.ctx;
+    const size = 520;
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = 195;
+    const fov = 460;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+    holoCloud.mx += (holoCloud.tx - holoCloud.mx) * 0.08;
+    holoCloud.my += (holoCloud.ty - holoCloud.my) * 0.08;
+    holoCloud.rotY += 0.0085;
+    const ry = holoCloud.rotY + holoCloud.mx * 0.45;
+    const rx = holoCloud.rotX + holoCloud.my * 0.35;
+
+    const cosY = Math.cos(ry);
+    const sinY = Math.sin(ry);
+    const cosX = Math.cos(rx);
+    const sinX = Math.sin(rx);
+
+    ctx.clearRect(0, 0, size, size);
+
+    const projected = [];
+    for (let i = 0; i < holoCloud.points.length; i++) {
+      const p = holoCloud.points[i];
+      const x1 = p.x * cosY - p.z * sinY;
+      const z1 = p.x * sinY + p.z * cosY;
+      const y2 = p.y * cosX - z1 * sinX;
+      const z2 = p.y * sinX + z1 * cosX;
+
+      const scale = fov / (fov + z2 * radius + 140);
+      projected.push({
+        sx: cx + x1 * radius * scale + holoCloud.mx * z2 * 26,
+        sy: cy + y2 * radius * scale + holoCloud.my * z2 * 20,
+        z: z2,
+        scale,
+        tone: p.tone,
+        size: p.size,
+      });
+    }
+
+    projected.sort((a, b) => a.z - b.z);
+
+    // Subtle constellation links between nearest front hologram points
+    ctx.lineWidth = 0.85;
+    for (let i = 0; i < projected.length; i++) {
+      const a = projected[i];
+      if (a.z < -0.1) continue;
+      for (let j = i + 1; j < projected.length; j++) {
+        const b = projected[j];
+        if (b.z < -0.1) continue;
+        const d = Math.hypot(a.sx - b.sx, a.sy - b.sy);
+        if (d < 78) {
+          const la = (1 - d / 78) * (isLight ? 0.22 : 0.26);
+          ctx.strokeStyle = isLight
+            ? `rgba(58, 163, 174, ${la.toFixed(3)})`
+            : a.tone === 'accent'
+            ? `rgba(225, 29, 72, ${la.toFixed(3)})`
+            : `rgba(148, 214, 218, ${la.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(a.sx, a.sy);
+          ctx.lineTo(b.sx, b.sy);
+          ctx.stroke();
+        }
+      }
+    }
+
+    for (let i = 0; i < projected.length; i++) {
+      const pt = projected[i];
+      const depth = Math.max(0, Math.min(1, (pt.z + 1.2) / 2.4));
+      const alpha = (isLight ? 0.26 : 0.34) + depth * 0.62;
+      const r = pt.size * (0.75 + depth * 0.9);
+      let rgb = '148, 214, 218';
+      if (isLight) {
+        rgb = pt.tone === 'accent' ? '27, 107, 120' : pt.tone === 'cyan' ? '58, 163, 174' : '148, 214, 218';
+      } else {
+        rgb = pt.tone === 'accent' ? '225, 29, 72' : pt.tone === 'cyan' ? '148, 214, 218' : '237, 248, 248';
+      }
+      ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    holoCloud.rafId = requestAnimationFrame(tickHoloCloud);
+  }
+
+  function startHoloCloud() {
+    const reduced =
+      CryptoLab.HomeFX &&
+      typeof CryptoLab.HomeFX.prefersReducedMotion === 'function' &&
+      CryptoLab.HomeFX.prefersReducedMotion();
+    if (reduced) return;
+
+    if (!holoCloud.canvas) {
+      holoCloud.canvas = document.getElementById('profileHoloCanvas');
+      if (holoCloud.canvas && holoCloud.canvas.getContext) {
+        const dpr = Math.min(global.devicePixelRatio || 1, 2);
+        holoCloud.canvas.width = 520 * dpr;
+        holoCloud.canvas.height = 520 * dpr;
+        holoCloud.ctx = holoCloud.canvas.getContext('2d');
+        holoCloud.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        holoCloud.points = buildHoloPoints(74);
+      }
+    }
+    if (!holoCloud.ctx || holoCloud.active) return;
+    holoCloud.active = true;
+    holoCloud.rafId = requestAnimationFrame(tickHoloCloud);
+  }
+
+  function stopHoloCloud() {
+    holoCloud.active = false;
+    if (holoCloud.rafId) {
+      cancelAnimationFrame(holoCloud.rafId);
+      holoCloud.rafId = null;
+    }
+  }
+
   function initRobot25DTilt() {
     const rig = document.getElementById('profileRobotRig');
     const eyes = document.getElementById('visorEyeTrack');
+    const dynGlow = document.getElementById('robotDynamicGlow');
     if (!rig) return;
 
     const reduced =
@@ -418,7 +577,7 @@
       CryptoLab.HomeFX.prefersReducedMotion();
     if (reduced) return;
 
-    // Global mouse tracking while profile is open so the robot smoothly turns & eyes track cursor!
+    // Global mouse tracking while profile is open: smooth 2.5D tilt + parallax cloud + moving dynamic radial glow!
     global.addEventListener(
       'pointermove',
       (e) => {
@@ -429,19 +588,29 @@
         const cy = rect.top + rect.height * 0.45;
         const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / Math.max(260, global.innerWidth * 0.45)));
         const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / Math.max(220, global.innerHeight * 0.45)));
-        const rotY = nx * 18;
-        const rotX = -ny * 13;
-        rig.style.transform = `perspective(960px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translate3d(${(nx * 6).toFixed(1)}px, ${(ny * 4).toFixed(1)}px, 14px)`;
+
+        holoCloud.tx = nx;
+        holoCloud.ty = ny;
+
+        const rotY = nx * 16;
+        const rotX = -ny * 12;
+        rig.style.transform = `perspective(960px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translate3d(${(nx * 7).toFixed(1)}px, ${(ny * 5).toFixed(1)}px, 16px)`;
         if (eyes) {
           eyes.style.transform = `translate3d(${(nx * 7).toFixed(1)}px, ${(ny * 5).toFixed(1)}px, 0)`;
+        }
+        if (dynGlow) {
+          dynGlow.style.transform = `translate3d(${(nx * 56).toFixed(1)}px, ${(ny * 42).toFixed(1)}px, 0)`;
         }
       },
       { passive: true }
     );
 
     document.addEventListener('mouseleave', () => {
+      holoCloud.tx = 0;
+      holoCloud.ty = 0;
       rig.style.transform = '';
       if (eyes) eyes.style.transform = '';
+      if (dynGlow) dynGlow.style.transform = '';
     });
   }
 
@@ -594,9 +763,11 @@
       modal.scrollTop = 0;
       renderAll();
       activateVisorReveal(false);
+      startHoloCloud();
     } else {
       clearInterval(visorStreamTimer);
       deactivateVisorReveal();
+      stopHoloCloud();
     }
   }
 
