@@ -20,12 +20,13 @@
     height: 0,
     dpr: 1,
     particles: [],
+    ripples: [],
     rafId: null,
     active: false,
     mouse: { x: -9999, y: -9999, inside: false },
   };
 
-  const GLYPH_KINDS = ['0', '1', '0', '1', 'lock', 'key', '⊕', 'dot', 'dot', 'dot'];
+  const GLYPH_KINDS = ['0', '1', 'A', 'F', 'lock', 'key', '⊕', '0', '1', 'dot', 'dot'];
 
   function readThemePalette() {
     const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
@@ -38,11 +39,11 @@
           lineAlpha: 0.22,
         }
       : {
-          primary: '79, 70, 229',
-          secondary: '8, 145, 178',
-          amber: '217, 119, 6',
+          primary: '55, 48, 163',
+          secondary: '14, 116, 144',
+          amber: '180, 83, 9',
           textAlpha: 0.34,
-          lineAlpha: 0.18,
+          lineAlpha: 0.16,
         };
   }
 
@@ -212,6 +213,22 @@
       }
     }
 
+    // Draw soft expanding click ripples on canvas
+    for (let i = canvasState.ripples.length - 1; i >= 0; i--) {
+      const rp = canvasState.ripples[i];
+      rp.r += 3.2;
+      rp.alpha *= 0.94;
+      if (rp.alpha < 0.015 || rp.r > rp.maxR) {
+        canvasState.ripples.splice(i, 1);
+        continue;
+      }
+      ctx.strokeStyle = `rgba(${palette.secondary}, ${rp.alpha.toFixed(3)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     canvasState.rafId = requestAnimationFrame(tickCanvas);
   }
 
@@ -252,6 +269,25 @@
       });
       homeView.addEventListener('mouseleave', () => {
         canvasState.mouse.inside = false;
+      });
+      homeView.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('button, a')) return;
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        canvasState.ripples.push({ x: cx, y: cy, r: 8, maxR: 170, alpha: 0.55 });
+        // Push nearby particles gently outward like a soft shockwave
+        for (let i = 0; i < canvasState.particles.length; i++) {
+          const p = canvasState.particles[i];
+          const dx = p.x - cx;
+          const dy = p.y - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 4 && dist < 190) {
+            const force = (1 - dist / 190) * 1.45;
+            p.vx += (dx / dist) * force;
+            p.vy += (dy / dist) * force;
+          }
+        }
       });
     }
   }
@@ -525,6 +561,136 @@
   }
 
   /* =========================================================================
+   * 5. Crypto Micro-Interactions:
+   *    - Cipher-Scramble Hover on Logo & Portal Card Titles
+   *    - Live Entropy / Hash Ticker in Footer
+   *    - Interactive Lock/Unlock Flash + Result Box Glow Pulse
+   * ========================================================================= */
+
+  function runScrambleEffect(el) {
+    if (!el) return;
+    if (el._scrambleTimer) {
+      cancelAnimationFrame(el._scrambleTimer);
+      el._scrambleTimer = null;
+      if (el._scrambleOrig !== undefined) el.textContent = el._scrambleOrig;
+    }
+
+    const original = el.textContent;
+    if (!original || !original.trim()) return;
+    el._scrambleOrig = original;
+
+    const chars = Array.from(original);
+    const pool = '01#X@⊕%A9F$';
+    const start = performance.now();
+    const duration = 300;
+
+    function step(now) {
+      const p = Math.min(1, (now - start) / duration);
+      const locked = Math.floor(p * chars.length);
+      let out = '';
+      for (let i = 0; i < chars.length; i++) {
+        if (i < locked || chars[i] === ' ') {
+          out += chars[i];
+        } else {
+          out += pool[(Math.floor(now / 32) + i * 5) % pool.length];
+        }
+      }
+      el.textContent = out;
+      if (p < 1) {
+        el._scrambleTimer = requestAnimationFrame(step);
+      } else {
+        el.textContent = el._scrambleOrig;
+        el._scrambleTimer = null;
+      }
+    }
+
+    el._scrambleTimer = requestAnimationFrame(step);
+  }
+
+  function initScrambleHover() {
+    const canHover = global.matchMedia && global.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!canHover) return;
+
+    document.querySelectorAll('[data-scramble-hover]').forEach((el) => {
+      const triggerEl = el.closest('.portal-card-min, #brandHomeBtn') || el;
+      triggerEl.addEventListener('mouseenter', () => {
+        // Always capture the freshest translated text before scrambling
+        if (!el._scrambleTimer) {
+          runScrambleEffect(el);
+        }
+      });
+    });
+  }
+
+  function initEntropyTicker() {
+    const hashEl = document.getElementById('liveEntropyHash');
+    const wrapEl = document.getElementById('liveEntropyTicker');
+    if (!hashEl) return;
+
+    let stateHash = (Date.now() ^ 0x9e3779b9) >>> 0;
+    let lastUpdate = 0;
+
+    function mixAndRender(x, y, salt) {
+      const now = performance.now();
+      if (now - lastUpdate < 90) return; // Ultra-lightweight throttle
+      lastUpdate = now;
+
+      let h = stateHash ^ ((x & 0xffff) << 16) ^ (y & 0xffff) ^ (salt || 0);
+      h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+      h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+      stateHash = (h ^ (h >>> 16)) >>> 0;
+
+      const hex = stateHash.toString(16).toUpperCase().padStart(8, '0');
+      hashEl.textContent = `0x${hex.slice(0, 4)}·${hex.slice(4, 8)}`;
+      if (wrapEl) {
+        wrapEl.classList.add('is-pulsing');
+        clearTimeout(wrapEl._pulseT);
+        wrapEl._pulseT = setTimeout(() => wrapEl.classList.remove('is-pulsing'), 180);
+      }
+    }
+
+    document.addEventListener(
+      'pointermove',
+      (e) => mixAndRender(e.clientX | 0, e.clientY | 0, 0x31),
+      { passive: true }
+    );
+    document.addEventListener(
+      'keydown',
+      (e) => mixAndRender(e.keyCode || 17, Date.now() & 0xfff, 0x7a),
+      { passive: true }
+    );
+    document.addEventListener(
+      'click',
+      (e) => mixAndRender(e.clientX | 0, e.clientY | 0, 0xf5),
+      { passive: true }
+    );
+  }
+
+  let lockFlashTimer = null;
+
+  function triggerLockPulse(isUnlock, resultBoxEl) {
+    const flash = document.getElementById('cryptoLockFlash');
+    if (flash) {
+      flash.classList.remove('hidden', 'is-locking', 'is-unlocking');
+      // Force reflow so rapid clicks restart animation cleanly
+      void flash.offsetWidth;
+      flash.classList.add(isUnlock ? 'is-unlocking' : 'is-locking');
+      clearTimeout(lockFlashTimer);
+      lockFlashTimer = setTimeout(() => {
+        flash.classList.add('hidden');
+        flash.classList.remove('is-locking', 'is-unlocking');
+      }, 620);
+    }
+
+    if (resultBoxEl) {
+      resultBoxEl.classList.remove('result-glow-pulse');
+      void resultBoxEl.offsetWidth;
+      resultBoxEl.classList.add('result-glow-pulse');
+      setTimeout(() => resultBoxEl.classList.remove('result-glow-pulse'), 650);
+    }
+  }
+
+  /* =========================================================================
    * Public API
    * ========================================================================= */
 
@@ -533,8 +699,11 @@
       initCanvas();
       initCustomCursor();
       initPortalCardTilt();
+      initScrambleHover();
+      initEntropyTicker();
     },
     setCanvasActive,
     triggerPortalTransition,
+    triggerLockPulse,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

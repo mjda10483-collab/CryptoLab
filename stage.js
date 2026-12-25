@@ -81,7 +81,7 @@
     vigenere: {
       era: 'عصر النهضة الأوروبية • 1553',
       story:
-        'لُقّبت لثلاثة قرون بـ «الشفرة التي لا تُقهر» لأنها كانت أول تطبيق عملي واسع لتعدد الأبجديات عبر كلمة سر متكررة، إلى أن نجح فريدريش كاسيسكي عام 1863 في نشر طريقة رياضية لاكتشاف طول مفتاحها.',
+        'لُقّبت لثلاثة قرون بـ «الشفرة التي لا تُقهر» لأنها كانت أول تطبيق عملي واسع لتعدد الأبجديات عبر جدول 26×26 وكلمة سر متكررة، إلى أن نشر كاسيسكي عام 1863 طريقة رياضية لاكتشاف طول مفتاحها.',
       svg: `
         <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <circle cx="44" cy="44" r="34" stroke="var(--accent-primary)" stroke-width="2" stroke-opacity="0.45"/>
@@ -89,6 +89,21 @@
           <circle cx="44" cy="44" r="13" fill="var(--accent-amber-soft)" stroke="var(--accent-amber)" stroke-width="2"/>
           <path d="M44 10V20M44 68V78M10 44H20M68 44H78" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round"/>
           <text x="44" y="48" text-anchor="middle" fill="var(--accent-amber)" font-family="monospace" font-size="11" font-weight="800">KEY</text>
+        </svg>`,
+    },
+    autokey: {
+      era: 'تطوير بليز دي فيجنير • 1586',
+      story:
+        'ابتكر بليز دي فيجنير نظام المفتاح الذاتي (Autokey) للقضاء على نقطة ضعف تكرار الكلمة المفتاحية، وذلك بإلصاق النص الأصلي نفسه بعد المفتاح الابتدائي ليُشكّل مفتاحاً جارياً لا يتكرر أبداً.',
+      svg: `
+        <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="12" y="24" width="26" height="18" rx="5" fill="var(--accent-amber-soft)" stroke="var(--accent-amber)" stroke-width="2"/>
+          <rect x="44" y="24" width="32" height="18" rx="5" fill="var(--accent-purple-soft)" stroke="var(--accent-purple)" stroke-width="2"/>
+          <path d="M38 33H44" stroke="var(--accent-secondary)" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M25 56H63" stroke="var(--accent-primary)" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M58 50L65 56L58 62" stroke="var(--accent-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="25" y="36" text-anchor="middle" fill="var(--accent-amber)" font-family="monospace" font-size="9" font-weight="800">KEY</text>
+          <text x="60" y="36" text-anchor="middle" fill="var(--accent-purple)" font-family="monospace" font-size="9" font-weight="800">TEXT</text>
         </svg>`,
     },
     hill: {
@@ -133,6 +148,21 @@
           <circle cx="44" cy="26" r="4.5" fill="var(--accent-primary)"/>
           <circle cx="58" cy="62" r="4.5" fill="var(--accent-amber)"/>
           <circle cx="72" cy="26" r="4.5" fill="var(--accent-primary)"/>
+        </svg>`,
+    },
+    rowtransposition: {
+      era: 'الاتصالات العسكرية المصفوفية • القرن 19–20',
+      story:
+        'طوّرت جيوش القرن العشرين شفرات تبديل الصفوف والأعمدة لبعثرة بنية الرسالة عبر جدول رقمي مرتّب بمفتاح سري، وأصبحت عند تطبيقها المتعدد أحد أعمدة التشفير الميداني قبل عصر الحواسيب.',
+      svg: `
+        <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="14" y="18" width="60" height="52" rx="8" stroke="currentColor" stroke-opacity="0.28" stroke-width="2"/>
+          <rect x="34" y="22" width="20" height="44" rx="4" fill="var(--accent-secondary-soft)" stroke="var(--accent-secondary)" stroke-width="1.8"/>
+          <path d="M34 18V70M54 18V70M14 34H74M14 52H74" stroke="currentColor" stroke-opacity="0.2" stroke-width="1.5"/>
+          <text x="24" y="30" text-anchor="middle" fill="var(--accent-amber)" font-family="monospace" font-size="10" font-weight="800">3</text>
+          <text x="44" y="30" text-anchor="middle" fill="var(--accent-secondary)" font-family="monospace" font-size="10" font-weight="800">1</text>
+          <text x="64" y="30" text-anchor="middle" fill="var(--accent-amber)" font-family="monospace" font-size="10" font-weight="800">2</text>
+          <path d="M44 38V60M40 56L44 61L48 56" stroke="var(--accent-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>`,
     },
     sdes: {
@@ -236,6 +266,7 @@
     switch (s.type) {
       case 'caesar':
       case 'vigenere':
+      case 'autokey':
       case 'monoalphabetic':
       case 'otp':
         return s.rows.length;
@@ -245,6 +276,8 @@
         return s.blocks.length;
       case 'railfence':
         return s.input.length + s.rails;
+      case 'rowtransposition':
+        return s.columnSlices.length;
       case 'sdes':
         return 11; // Key, P10, LS1, K1, LS2, K2, IP, R1, SW, R2, IP^-1
       case 'aes_edu':
@@ -956,6 +989,268 @@
     }
   }
 
+  function buildVigenereTableauHtml(activeKeyIdx, activePlainIdx, mode) {
+    const isDecrypt = mode === 'decrypt';
+    const hasHit =
+      typeof activeKeyIdx === 'number' &&
+      activeKeyIdx >= 0 &&
+      activeKeyIdx < 26 &&
+      typeof activePlainIdx === 'number' &&
+      activePlainIdx >= 0 &&
+      activePlainIdx < 26;
+
+    let headCols = `<th class="vt-corner" title="Key Row \\ Plaintext Col">K\\P</th>`;
+    for (let c = 0; c < 26; c++) {
+      const colHit = hasHit && c === activePlainIdx;
+      headCols += `<th class="${colHit ? 'vt-axis-hit vt-axis-col' : ''}">${ALPHABET[c]}</th>`;
+    }
+
+    let bodyRows = '';
+    for (let r = 0; r < 26; r++) {
+      const rowHit = hasHit && r === activeKeyIdx;
+      let tds = `<th class="${rowHit ? 'vt-axis-hit vt-axis-row' : ''}">${ALPHABET[r]}</th>`;
+      for (let c = 0; c < 26; c++) {
+        const ch = ALPHABET[(r + c) % 26];
+        const colHit = hasHit && c === activePlainIdx;
+        const isIntersection = rowHit && colHit;
+        let cls = '';
+        if (isIntersection) {
+          cls = isDecrypt ? 'vt-cell-hit is-decrypt-hit' : 'vt-cell-hit';
+        } else if (rowHit) {
+          cls = 'vt-row-hit';
+        } else if (colHit) {
+          cls = 'vt-col-hit';
+        }
+        tds += `<td class="${cls}">${ch}</td>`;
+      }
+      bodyRows += `<tr>${tds}</tr>`;
+    }
+
+    return `
+      <div class="vig-tableau-wrap" dir="ltr">
+        <table class="vig-tableau" aria-label="26x26 Vigenere Tableau">
+          <thead><tr>${headCols}</tr></thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderVigenereStage(result, stepIdx, container) {
+    const { steps } = result;
+    const isEncrypt = steps.mode === 'encrypt';
+    const activeIdx = stepIdx >= 0 ? Math.min(stepIdx, steps.rows.length - 1) : 0;
+    const activeRow = steps.rows[activeIdx];
+
+    let keyIdx = -1;
+    let plainIdx = -1;
+    if (activeRow && !activeRow.isSpace) {
+      keyIdx = activeRow.keyVal;
+      plainIdx = isEncrypt ? activeRow.inputVal : activeRow.resultVal;
+    }
+
+    const trackHtml = steps.rows
+      .map((r, i) => {
+        const isCurrent = i === activeIdx;
+        const isDone = i < activeIdx || stepIdx === -1;
+        const cls = isCurrent
+          ? 'stream-col is-current is-clickable'
+          : isDone
+          ? 'stream-col is-done is-clickable'
+          : 'stream-col is-pending is-clickable';
+        return `
+          <button type="button" class="${cls}" data-stage-seek="${i}" title="الخطوة ${i + 1}">
+            <span class="sc-p">${r.isSpace ? '␣' : escapeHtml(r.inputChar)}</span>
+            <span class="sc-k">${r.isSpace ? '·' : escapeHtml(r.keyChar)}</span>
+            <span class="sc-c">${i <= activeIdx || stepIdx === -1 ? (r.isSpace ? '␣' : escapeHtml(r.outputChar)) : '·'}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    const calloutText = activeRow.isSpace
+      ? 'مسافة محفوظة'
+      : isEncrypt
+      ? `الصف K=${activeRow.keyChar}(${activeRow.keyVal}) ∩ العمود P=${activeRow.inputChar}(${activeRow.inputVal}) → ${activeRow.outputChar}(${activeRow.resultVal})`
+      : `الصف K=${activeRow.keyChar}(${activeRow.keyVal}) → ابحث عن C=${activeRow.inputChar} → العمود P=${activeRow.outputChar}(${activeRow.resultVal})`;
+
+    container.innerHTML = `
+      <div class="stage-vertical-wrap">
+        <div class="stage-active-callout">
+          <span class="badge badge-info">جدول فيجنير التفاعلي 26×26 • الخطوة ${activeIdx + 1}/${steps.rows.length}</span>
+          <span class="callout-eq" dir="ltr">${escapeHtml(calloutText)}</span>
+        </div>
+
+        <div class="stage-stream-wrap" dir="ltr">${trackHtml}</div>
+
+        ${buildVigenereTableauHtml(keyIdx, plainIdx, steps.mode)}
+
+        <div class="pf-legend">
+          <span><span class="vt-legend-dot row"></span>صف المفتاح (Key Row)</span>
+          <span><span class="vt-legend-dot col"></span>عمود النص الأصلي (Plain Col)</span>
+          <span><span class="vt-legend-dot hit"></span>نقطة التقاطع (Ciphertext)</span>
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-stage-seek]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-stage-seek'), 10);
+        if (!Number.isNaN(idx)) Stage.seekTo(idx);
+      });
+    });
+  }
+
+  function renderAutokeyStage(result, stepIdx, container) {
+    const { steps } = result;
+    const isEncrypt = steps.mode === 'encrypt';
+    const activeIdx = stepIdx >= 0 ? Math.min(stepIdx, steps.rows.length - 1) : steps.rows.length - 1;
+    const activeRow = steps.rows[activeIdx];
+
+    const trackHtml = steps.rows
+      .map((r, i) => {
+        const isCurrent = i === activeIdx;
+        const isDone = i < activeIdx || stepIdx === -1;
+        const cls = isCurrent
+          ? 'stream-col is-current is-clickable'
+          : isDone
+          ? 'stream-col is-done is-clickable'
+          : 'stream-col is-pending is-clickable';
+        return `
+          <button type="button" class="${cls}" data-stage-seek="${i}" title="الخطوة ${i + 1}">
+            <span class="sc-p">${r.isSpace ? '␣' : escapeHtml(r.inputChar)}</span>
+            <span class="sc-k ${r.isAuto ? 'is-auto-key' : ''}">${r.isSpace ? '·' : escapeHtml(r.keyChar)}</span>
+            <span class="sc-c">${i <= activeIdx || stepIdx === -1 ? (r.isSpace ? '␣' : escapeHtml(r.outputChar)) : '·'}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    const sourceTag = activeRow.isSpace
+      ? 'مسافة محفوظة'
+      : activeRow.isAuto
+      ? 'مفتاح ذاتي (من النص الأصلي)'
+      : 'مفتاح ابتدائي (Seed)';
+
+    container.innerHTML = `
+      <div class="stage-vertical-wrap">
+        <div class="stage-active-callout">
+          <span class="badge ${activeRow.isAuto ? 'badge-warning' : 'badge-info'}">${escapeHtml(sourceTag)}</span>
+          <span class="callout-eq" dir="ltr">${
+            activeRow.isSpace
+              ? 'مسافة محفوظة'
+              : `${activeRow.inputChar}(${activeRow.inputVal}) ${isEncrypt ? '+' : '-'} ${activeRow.keyChar}(${activeRow.keyVal}) mod 26 = ${activeRow.outputChar}(${activeRow.resultVal})`
+          }</span>
+        </div>
+
+        <div class="stage-stream-wrap" dir="ltr">${trackHtml}</div>
+
+        <div class="pf-legend">
+          <span>الصف العلوي: النص (${isEncrypt ? 'P' : 'C'})</span>
+          <span><span class="vt-legend-dot seed"></span>المفتاح الابتدائي (${escapeHtml(steps.seedKey)})</span>
+          <span><span class="vt-legend-dot auto"></span>المفتاح الذاتي الملحق من النص الأصلي</span>
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-stage-seek]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-stage-seek'), 10);
+        if (!Number.isNaN(idx)) Stage.seekTo(idx);
+      });
+    });
+  }
+
+  function renderRowTranspositionStage(result, stepIdx, container) {
+    const { steps } = result;
+    const isEncrypt = steps.mode === 'encrypt';
+    const activeIdx = stepIdx >= 0 ? Math.min(stepIdx, steps.columnSlices.length - 1) : steps.columnSlices.length - 1;
+    const activeSlice = steps.columnSlices[activeIdx];
+
+    // Columns already processed (keyNum 1 .. activeIdx+1)
+    const doneColIndices = new Set(
+      steps.columnSlices.slice(0, activeIdx).map((s) => s.colIdx)
+    );
+
+    const headCells = steps.keyDigits
+      .map((kNum, cIdx) => {
+        const isActiveCol = activeSlice && activeSlice.colIdx === cIdx;
+        const isDoneCol = doneColIndices.has(cIdx);
+        return `<th class="rt-key-head ${isActiveCol ? 'rt-col-active' : isDoneCol ? 'rt-col-done' : ''}">${kNum}</th>`;
+      })
+      .join('');
+
+    const bodyRows = steps.grid
+      .map((row, rIdx) => {
+        const cells = row
+          .map((ch, cIdx) => {
+            const isActiveCol = activeSlice && activeSlice.colIdx === cIdx;
+            const isDoneCol = doneColIndices.has(cIdx);
+            const showChar = isEncrypt || isActiveCol || isDoneCol || stepIdx === -1;
+            return `<td class="rt-cell ${isActiveCol ? 'rt-col-active' : isDoneCol ? 'rt-col-done' : ''}">${showChar ? escapeHtml(ch || '·') : '·'}</td>`;
+          })
+          .join('');
+        return `<tr><td class="rt-row-label">R${rIdx + 1}</td>${cells}</tr>`;
+      })
+      .join('');
+
+    const slicesRibbon = steps.columnSlices
+      .map((sl, i) => {
+        const cls =
+          i === activeIdx
+            ? 'ribbon-chip is-current is-clickable'
+            : i < activeIdx || stepIdx === -1
+            ? 'ribbon-chip is-done is-clickable'
+            : 'ribbon-chip is-pending is-clickable';
+        return `
+          <button type="button" class="${cls}" data-stage-seek="${i}" title="العمود #${sl.keyNum}">
+            <span class="rc-in">Col ${sl.keyNum}</span>
+            <span class="rc-arrow">↓</span>
+            <span class="rc-out">${i <= activeIdx || stepIdx === -1 ? escapeHtml(sl.text) : '···'}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    const partialOut = isEncrypt
+      ? steps.columnSlices
+          .slice(0, activeIdx + 1)
+          .map((s) => s.text)
+          .join('')
+      : result.output;
+
+    container.innerHTML = `
+      <div class="stage-vertical-wrap">
+        <div class="stage-active-callout">
+          <span class="badge badge-info">${isEncrypt ? `قراءة العمود رقم ${activeSlice.keyNum}` : `تعبئة العمود رقم ${activeSlice.keyNum}`} (${activeIdx + 1}/${steps.cols})</span>
+          <span class="callout-eq" dir="ltr">${isEncrypt ? `Col ${activeSlice.keyNum}: ${escapeHtml(activeSlice.text)} → ${escapeHtml(partialOut)}` : `Col ${activeSlice.keyNum} ← ${escapeHtml(activeSlice.text)}`}</span>
+        </div>
+
+        <div class="rt-stage-wrap" dir="ltr">
+          <table class="rt-table" aria-label="Row Transposition Matrix">
+            <thead>
+              <tr>
+                <th class="rt-corner">Key</th>
+                ${headCells}
+              </tr>
+            </thead>
+            <tbody>${bodyRows}</tbody>
+          </table>
+        </div>
+
+        <div class="stage-ribbon-title">${isEncrypt ? 'ترتيب استخراج الأعمدة (من 1 إلى ' + steps.cols + '):' : 'توزيع مقاطع النص المشفر على الأعمدة:'}</div>
+        <div class="stage-ribbon" dir="ltr">${slicesRibbon}</div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-stage-seek]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-stage-seek'), 10);
+        if (!Number.isNaN(idx)) Stage.seekTo(idx);
+      });
+    });
+  }
+
   function renderKeyedLetterStage(result, stepIdx, container, isOTP) {
     const { steps } = result;
     const activeIdx = stepIdx >= 0 ? Math.min(stepIdx, steps.rows.length - 1) : steps.rows.length - 1;
@@ -1262,11 +1557,13 @@
     caesar: renderCaesarStage,
     playfair: renderPlayfairStage,
     railfence: renderRailFenceStage,
+    rowtransposition: renderRowTranspositionStage,
     sdes: renderSDESStage,
     aes_edu: renderAESStage,
     rsa: renderRSAStage,
     sha256: renderSHA256Stage,
-    vigenere: (res, idx, el) => renderKeyedLetterStage(res, idx, el, false),
+    vigenere: renderVigenereStage,
+    autokey: renderAutokeyStage,
     otp: (res, idx, el) => renderKeyedLetterStage(res, idx, el, true),
     monoalphabetic: renderMonoStage,
     hill: renderHillStage,
@@ -1444,6 +1741,7 @@
       renderCurrentFrame();
     },
 
+    buildVigenereTableauHtml,
     animateVaultScramble,
   };
 

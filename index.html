@@ -82,13 +82,13 @@
             </svg>
           </div>
           <div class="brand-text">
-            <span class="brand-name" dir="ltr">CryptoLab</span>
+            <span class="brand-name" dir="ltr" data-scramble-hover>CryptoLab</span>
             <span class="brand-tagline" data-i18n="brandTagline">مختبر التشفير التعليمي التفاعلي</span>
           </div>
         </button>
       </div>
 
-      <!-- Mode Switcher (3 Modes) -->
+      <!-- Mode Switcher (3 Unified Sections) -->
       <nav class="mode-switcher" role="tablist" aria-label="أوضاع المنصة">
         <button
           type="button"
@@ -107,6 +107,21 @@
         <button
           type="button"
           class="mode-tab"
+          id="tabCryptanalysis"
+          data-mode="cryptanalysis"
+          role="tab"
+          aria-selected="false"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <path d="M11 8v6M8 11h6"></path>
+          </svg>
+          <span data-i18n="navCryptanalysis">مختبر كسر الشيفرات</span>
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
           id="tabVault"
           data-mode="vault"
           role="tab"
@@ -116,20 +131,7 @@
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
             <path d="M9 12l2 2 4-4"></path>
           </svg>
-          <span data-i18n="navVault">تشفير الرسائل</span>
-        </button>
-        <button
-          type="button"
-          class="mode-tab"
-          id="tabGame"
-          data-mode="game"
-          role="tab"
-          aria-selected="false"
-        >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
-          <span data-i18n="navGame">تحدي فك الشيفرة</span>
+          <span data-i18n="navVault">خزنة الخصوصية</span>
         </button>
       </nav>
 
@@ -262,6 +264,16 @@
         <span class="mobile-nav-text" data-i18n="navAcademic">المختبر التعليمي</span>
         <span class="mobile-nav-arrow">→</span>
       </button>
+      <button type="button" class="mobile-nav-item" id="mobTabCryptanalysis" data-mobile-mode="cryptanalysis">
+        <span class="mobile-nav-icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <span class="mobile-nav-text" data-i18n="navCryptanalysis">مختبر كسر الشيفرات</span>
+        <span class="mobile-nav-arrow">→</span>
+      </button>
       <button type="button" class="mobile-nav-item" id="mobTabVault" data-mobile-mode="vault">
         <span class="mobile-nav-icon">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -269,16 +281,7 @@
             <path d="M9 12l2 2 4-4"></path>
           </svg>
         </span>
-        <span class="mobile-nav-text" data-i18n="navVault">تشفير الرسائل</span>
-        <span class="mobile-nav-arrow">→</span>
-      </button>
-      <button type="button" class="mobile-nav-item" id="mobTabGame" data-mobile-mode="game">
-        <span class="mobile-nav-icon">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
-        </span>
-        <span class="mobile-nav-text" data-i18n="navGame">تحدي فك الشيفرة</span>
+        <span class="mobile-nav-text" data-i18n="navVault">خزنة الخصوصية</span>
         <span class="mobile-nav-arrow">→</span>
       </button>
 
@@ -302,7 +305,7 @@
 
       <div class="home-min-container">
         <header class="home-min-hero">
-          <h1 class="home-giant-logo" dir="ltr" data-text="CryptoLab">CryptoLab</h1>
+          <h1 class="home-giant-logo" dir="ltr" data-text="CryptoLab" data-scramble-hover>CryptoLab</h1>
           <p class="home-min-tagline" data-i18n="homeTagline">عالم التشفير الحي</p>
         </header>
 
@@ -321,15 +324,33 @@
                 <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
               </svg>
             </div>
-            <span class="portal-min-title" data-i18n="navAcademic">المختبر التعليمي</span>
+            <span class="portal-min-title" data-i18n="navAcademic" data-scramble-hover>المختبر التعليمي</span>
           </button>
 
-          <!-- 2. Message Vault -->
+          <!-- 2. Cryptanalysis Hub -->
+          <button
+            type="button"
+            class="portal-card-min portal-min-game"
+            data-go-mode="cryptanalysis"
+            data-portal-accent="#f59e0b"
+          >
+            <div class="portal-min-glow" aria-hidden="true"></div>
+            <div class="portal-min-icon" aria-hidden="true">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                <path d="M11 8v6M8 11h6"></path>
+              </svg>
+            </div>
+            <span class="portal-min-title" data-i18n="navCryptanalysis" data-scramble-hover>مختبر كسر الشيفرات</span>
+          </button>
+
+          <!-- 3. Privacy Vault -->
           <button
             type="button"
             class="portal-card-min portal-min-vault"
             data-go-mode="vault"
-            data-portal-accent="#22d3ee"
+            data-portal-accent="#06b6d4"
           >
             <div class="portal-min-glow" aria-hidden="true"></div>
             <div class="portal-min-icon" aria-hidden="true">
@@ -339,23 +360,7 @@
                 <path d="M10 11V9a2 2 0 1 1 4 0v2"></path>
               </svg>
             </div>
-            <span class="portal-min-title" data-i18n="navVault">تشفير الرسائل</span>
-          </button>
-
-          <!-- 3. Codebreaker Game -->
-          <button
-            type="button"
-            class="portal-card-min portal-min-game"
-            data-go-mode="game"
-            data-portal-accent="#fbbf24"
-          >
-            <div class="portal-min-glow" aria-hidden="true"></div>
-            <div class="portal-min-icon" aria-hidden="true">
-              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-              </svg>
-            </div>
-            <span class="portal-min-title" data-i18n="navGame">تحدي فك الشيفرة</span>
+            <span class="portal-min-title" data-i18n="navVault" data-scramble-hover>خزنة الخصوصية</span>
           </button>
         </nav>
       </div>
@@ -370,7 +375,7 @@
         <div class="sidebar-header">
           <div class="sidebar-title-group">
             <h2 data-i18n="sidebarTitle">خوارزميات المختبر</h2>
-            <span id="sidebarActiveCount" class="badge badge-info">11 نشطة</span>
+            <span id="sidebarActiveCount" class="badge badge-info">13 نشطة</span>
           </div>
           <button
             type="button"
@@ -408,7 +413,7 @@
                 <line x1="3" y1="12" x2="21" y2="12"></line>
                 <line x1="3" y1="18" x2="21" y2="18"></line>
               </svg>
-              <span data-i18n="mobileAlgoPicker">تبديل الخوارزمية (11 خوارزمية)</span>
+              <span data-i18n="mobileAlgoPicker">تبديل الخوارزمية (13 خوارزمية)</span>
             </button>
           </div>
 
@@ -433,7 +438,7 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                 </svg>
-                <span data-i18n="loadExample">جرّب مثالاً جاهزاً</span>
+                <span data-i18n="loadExample">مثال المحاضرة</span>
               </button>
 
               <button
@@ -773,9 +778,57 @@
       </section>
     </main>
 
-    <!-- ==================== Mode 2: Message Vault ==================== -->
+    <!-- ==================== Mode 2: Cryptanalysis Hub (3 Inner Tabs) ==================== -->
+    <main id="cryptanalysisView" class="view-container vault-layout hidden">
+      <div class="vault-container hub-wide-container">
+        <section class="vault-hero game-hero">
+          <div class="vault-hero-icon game-hero-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <path d="M11 8v6M8 11h6"></path>
+            </svg>
+          </div>
+          <div class="vault-hero-text">
+            <h1><span data-i18n="cryptoHubTitle">مختبر كسر الشيفرات</span></h1>
+            <p data-i18n="cryptoHubSubtitle">اكسر شيفرة قيصر تلقائياً، وحلّل تكرار الحروف بمرشد الدكتور التفاعلي، واختبر مهاراتك في تحدي فك الشيفرة.</p>
+          </div>
+        </section>
+
+        <!-- 3 Elegant Inner Tabs -->
+        <div class="hub-tabs-bar" role="tablist" aria-label="Cryptanalysis Tools">
+          <button type="button" id="hubTabCaesar" class="hub-tab active" data-hub-tab="caesar" role="tab" aria-selected="true">
+            <span class="hub-tab-icon" aria-hidden="true">🔓</span>
+            <span data-i18n="hubTabCaesar">كسر قيصر التلقائي</span>
+          </button>
+          <button type="button" id="hubTabFreq" class="hub-tab" data-hub-tab="frequency" role="tab" aria-selected="false">
+            <span class="hub-tab-icon" aria-hidden="true">📊</span>
+            <span data-i18n="hubTabFreq">تحليل التكرار</span>
+          </button>
+          <button type="button" id="hubTabGame" class="hub-tab" data-hub-tab="codebreaker" role="tab" aria-selected="false">
+            <span class="hub-tab-icon" aria-hidden="true">🏆</span>
+            <span data-i18n="hubTabGame">تحدي فك الشيفرة</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: Caesar Brute Force -->
+        <section id="hubPanelCaesar" class="hub-panel"></section>
+
+        <!-- Tab 2: Frequency Analysis -->
+        <section id="hubPanelFreq" class="hub-panel hidden"></section>
+
+        <!-- Tab 3: Codebreaker Game -->
+        <section id="hubPanelGame" class="hub-panel hidden">
+          <section id="gameRoot" class="card game-shell-card">
+            <!-- Dynamically rendered by CryptoLab.Game -->
+          </section>
+        </section>
+      </div>
+    </main>
+
+    <!-- ==================== Mode 3: Privacy Vault (Message Vault + Image Steganography) ==================== -->
     <main id="vaultView" class="view-container vault-layout hidden">
-      <div class="vault-container">
+      <div class="vault-container hub-wide-container">
         <!-- Vault Hero with Animated Padlock -->
         <section class="vault-hero">
           <div id="vaultAnimLock" class="vault-hero-icon vault-lock-visual" aria-hidden="true">
@@ -786,12 +839,25 @@
             </svg>
           </div>
           <div class="vault-hero-text">
-            <h1><span data-i18n="vaultTitle">خزنة تشفير الرسائل</span></h1>
-            <p data-i18n="vaultSubtitle">تشفير عملي حقيقي للرسائل العربية والإنجليزية والإيموجي باستخدام معيار AES-256-GCM واشتقاق المفاتيح PBKDF2-SHA256 عبر Web Crypto API.</p>
+            <h1><span data-i18n="vaultTitle">خزنة الخصوصية</span></h1>
+            <p data-i18n="vaultSubtitle">تشفير رسائل حقيقي بـ AES-256-GCM مع روابط سرية، وإخفاء الرسائل داخل الصور بتقنية LSB محلياً 100% داخل متصفحك.</p>
           </div>
         </section>
 
-        <!-- Vault Tabs Card -->
+        <!-- 2 Top-Level Privacy Vault Inner Tabs -->
+        <div class="hub-tabs-bar" role="tablist" aria-label="Privacy Vault Modules">
+          <button type="button" id="pvTabMessages" class="hub-tab active" data-pv-tab="messages" role="tab" aria-selected="true">
+            <span class="hub-tab-icon" aria-hidden="true">🔐</span>
+            <span data-i18n="pvTabMessages">تشفير الرسائل (AES-256-GCM)</span>
+          </button>
+          <button type="button" id="pvTabStego" class="hub-tab" data-pv-tab="stego" role="tab" aria-selected="false">
+            <span class="hub-tab-icon" aria-hidden="true">🖼️</span>
+            <span data-i18n="pvTabStego">إخفاء الرسائل في الصور (LSB)</span>
+          </button>
+        </div>
+
+        <!-- Privacy Tab 1: Message Vault Card -->
+        <div id="pvPanelMessages" class="hub-panel">
         <section class="card vault-card">
           <div class="vault-tabs" role="tablist" aria-label="Message Vault Actions">
             <button
@@ -997,36 +1063,23 @@
             <span>•</span>
             <span>PBKDF2-SHA256</span>
             <span>•</span>
-            <span>128-bit Auth Tag</span>
+            <span>LSB Steganography</span>
             <span>•</span>
-            <span>Random 16B Salt &amp; 12B IV</span>
+            <span>100% Client-Side</span>
           </div>
         </footer>
+        </div>
+
+        <!-- Privacy Tab 2: Image Steganography (LSB) -->
+        <div id="pvPanelStego" class="hub-panel hidden">
+          <section id="stegoRoot" class="card vault-card">
+            <!-- Dynamically rendered by CryptoLab.Stego -->
+          </section>
+        </div>
       </div>
     </main>
 
-    <!-- ==================== Mode 3: Codebreaker Game ==================== -->
-    <main id="gameView" class="view-container vault-layout hidden">
-      <div class="vault-container game-container">
-        <section class="vault-hero game-hero">
-          <div class="vault-hero-icon game-hero-icon" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-            </svg>
-          </div>
-          <div class="vault-hero-text">
-            <h1><span data-i18n="gameTitle">تحدي فك الشيفرة</span></h1>
-            <p data-i18n="gameSubtitle">اختبر ذكاءك التشفيري عبر تحديات عملية متجددة في 3 مستويات: مبتدئ، متوسط، ومحترف. اكسر الشيفرات، احصد النقاط، واستعن بالتلميحات!</p>
-          </div>
-        </section>
-
-        <section id="gameRoot" class="card game-shell-card">
-          <!-- Dynamically rendered by CryptoLab.Game -->
-        </section>
-      </div>
-    </main>
-
-    <!-- ==================== Global Minimal Footer ==================== -->
+    <!-- ==================== Global Minimal Footer + Live Entropy Ticker ==================== -->
     <footer id="appFooter" class="app-footer">
       <div class="footer-credit">
         <span data-i18n="footerCreditPrefix">صُمم وطُوّر بواسطة</span>
@@ -1034,9 +1087,16 @@
         <span class="dot">•</span>
         <span dir="ltr">CryptoLab © 2026</span>
       </div>
-      <button type="button" id="aboutDevBtn" class="footer-about-btn">
-        <span data-i18n="footerAboutBtn">عن المطوّر</span>
-      </button>
+      <div class="footer-right-tools">
+        <div id="liveEntropyTicker" class="entropy-ticker" dir="ltr" title="Live Interactive Entropy Hash">
+          <span class="entropy-dot" aria-hidden="true"></span>
+          <span class="entropy-label">ENTROPY</span>
+          <code id="liveEntropyHash">0x7F3A·C91E</code>
+        </div>
+        <button type="button" id="aboutDevBtn" class="footer-about-btn">
+          <span data-i18n="footerAboutBtn">عن المطوّر</span>
+        </button>
+      </div>
     </footer>
   </div>
 
@@ -1102,6 +1162,15 @@
   <div id="customCursorDot" class="cx-cursor-dot is-hidden" aria-hidden="true"></div>
   <div id="customCursorRing" class="cx-cursor-ring is-hidden" aria-hidden="true"></div>
 
+  <!-- Interactive Lock / Unlock Flash Indicator -->
+  <div id="cryptoLockFlash" class="crypto-lock-flash hidden" aria-hidden="true">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <path class="clf-shackle" d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+      <circle cx="12" cy="16" r="1.4" fill="currentColor"></circle>
+    </svg>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
@@ -1112,6 +1181,8 @@
   <script src="vault.js"></script>
   <script src="stage.js"></script>
   <script src="game.js"></script>
+  <script src="cryptanalysis.js"></script>
+  <script src="stego.js"></script>
   <script src="home_fx.js"></script>
   <script src="app.js"></script>
 </body>

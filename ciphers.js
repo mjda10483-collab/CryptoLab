@@ -138,9 +138,9 @@
         'فضاء المفاتيح صغير للغاية (25 مفتاحاً فعالاً فقط)، مما يجعلها عرضة فورية لهجوم القوة الغاشمة (Brute Force) خلال ثوانٍ، بالإضافة إلى سهولة كسرها عبر تحليل التكرار (Frequency Analysis) لأن كل حرف يُشفر دائماً إلى نفس الحرف.',
     },
     example: {
-      text: 'HELLO CRYPTO LAB',
+      text: 'meet me after the toga party',
       key: '3',
-      description: 'مثال قيصر الكلاسيكي بإزاحة مقدارها 3 (HELLO CRYPTO LAB → KHOOR FUBSWR ODE)',
+      description: 'مثال المحاضرة (Stallings): meet me after the toga party بإزاحة K=3 → PHHW PH DIWHU WKH WRJD SDUWB',
     },
     fields: {
       textLabel: 'النص (أحرف إنجليزية A–Z)',
@@ -287,9 +287,9 @@
         'بسبب تكرار الكلمة المفتاحية بشكل دوري، يمكن تحديد طول المفتاح عبر اختبار كاسيسكي (Kasiski Examination) أو مؤشر التطابق (Index of Coincidence)، ثم تقسيم النص المشفر إلى عدة شفرات قيصر مستقلة وكسرها بتحليل التكرار.',
     },
     example: {
-      text: 'ATTACK AT DAWN',
-      key: 'LEMON',
-      description: 'المثال الأكاديمي الشهير (ATTACK AT DAWN + LEMON → LXFOPV EF RNHR)',
+      text: 'wearediscoveredsaveyourself',
+      key: 'deceptive',
+      description: 'مثال المحاضرة (Stallings): wearediscoveredsaveyourself + deceptive → ZICVTWQNGRZGVTWAVZHCQYGLMGJ',
     },
     fields: {
       textLabel: 'النص (أحرف إنجليزية A–Z)',
@@ -1405,7 +1405,8 @@
 
   function runRailFence(text, keyStr, mode) {
     const rails = parseInt(keyStr.trim(), 10);
-    const normalized = text.trim().toUpperCase();
+    // Strip spaces per William Stallings textbook convention
+    const normalized = text.toUpperCase().replace(/[^A-Z]/g, '');
     const len = normalized.length;
     const isEncrypt = mode === 'encrypt';
     const pattern = computeRailPattern(len, rails);
@@ -1453,6 +1454,15 @@
       }
     }
 
+    const midpointSplit =
+      !isEncrypt && rails === 2
+        ? {
+            mid: Math.ceil(len / 2),
+            topHalf: normalized.slice(0, Math.ceil(len / 2)),
+            bottomHalf: normalized.slice(Math.ceil(len / 2)),
+          }
+        : null;
+
     return {
       output,
       mode,
@@ -1465,6 +1475,7 @@
         pattern,
         grid,
         railSlices,
+        midpointSplit,
       },
     };
   }
@@ -1477,53 +1488,54 @@
     available: true,
     meta: {
       summary:
-        'خوارزمية تبديل مواقع (Transposition Cipher) لا تغيّر الحروف نفسها بل تُعيد ترتيبها بكتابة النص على شكل مسار متعرج (Zig-Zag) عبر عدد محدد من الصفوف (Rails)، ثم قراءة الحروف أفقياً صفاً تلو الآخر لإنتاج النص المشفر.',
+        'خوارزمية تبديل مواقع (Transposition Cipher) تكتب حروف النص قطرياً على شكل مسار متعرج (Zig-Zag) عبر عمق محدد (Depth / Rails)، ثم تُقرأ الصفوف أفقياً. وعند فك التشفير للعمق 2 تُستخدم طريقة الاختصار بقسمة النص من المنتصف إلى جزأين ووضعهما فوق بعضهما.',
       inputRequirements:
-        'النص: أحرف إنجليزية (A–Z) بطول لا يقل عن حرفين (المسافات إن وُجدت تُعرض بالرمز ␣ وتُحفظ بدقة). المفتاح: عدد الصفوف (Rails) من 2 إلى 10 وأقل من طول النص.',
+        'النص: أحرف إنجليزية (A–Z) بطول لا يقل عن حرفين (تُزال المسافات تلقائياً حسب منهج Stallings). المفتاح: العمق / عدد الصفوف (Depth: 2–10).',
       securityLevel: 'ضعيف جداً (تبديل مواقع فقط)',
       securityBadge: 'danger',
       vulnerability:
         'بما أنها لا تغير قيم الحروف بل مواقعها فقط، فإن تكرار الحروف يبقى مطابقاً للغة الأصلية 100%، كما أن عدد الصفوف الممكنة محدود جداً مما يسمح بكسرها فوراً بهجوم القوة الغاشمة (Brute Force) بتجربة قيم 2، 3، 4... خلال ثوانٍ.',
     },
     example: {
-      text: 'WEAREDISCOVEREDFLEEATONCE',
-      key: '3',
-      description: 'المثال الكلاسيكي لـ 3 صفوف (WEAREDISCOVEREDFLEEATONCE → WECRLTEERDSOEEFEAOCAIVDEN)',
+      text: 'meet me after the toga party',
+      key: '2',
+      description: 'مثال المحاضرة (Stallings): meet me after the toga party بعمق 2 → MEMATRHTGPRYETEFETEOAAT',
     },
     fields: {
       textLabel: 'النص (أحرف إنجليزية A–Z)',
-      textPlaceholder: 'مثال: WEAREDISCOVEREDFLEEATONCE',
-      textHint: 'أدخل حرفين إنجليزيين على الأقل (المسافات تُعامل كخانة ␣)',
+      textPlaceholder: 'مثال: meet me after the toga party',
+      textHint: 'أدخل حرفين إنجليزيين على الأقل (تُزال المسافات تلقائياً كما في المحاضرة)',
       textDir: 'ltr',
-      keyLabel: 'عدد الصفوف / السكك (Rails)',
-      keyPlaceholder: 'مثال: 3',
-      keyHint: 'عدد صحيح بين 2 و 10 (وأصغر من طول النص)',
+      keyLabel: 'العمق / عدد الصفوف (Depth / Rails)',
+      keyPlaceholder: 'مثال: 2',
+      keyHint: 'عدد صحيح بين 2 و 10 (وأصغر من عدد الحروف)',
       keyType: 'text',
       keyDir: 'ltr',
     },
     validate(text, key) {
       const errors = { text: '', key: '' };
       const trimmedText = (text || '').trim();
+      const lettersOnly = trimmedText.replace(/[^A-Za-z]/g, '');
       const trimmedKey = (key || '').trim();
 
       if (!trimmedText) {
         errors.text = 'يرجى إدخال النص المراد معالجته.';
       } else if (!/^[A-Za-z ]+$/.test(trimmedText)) {
         errors.text = 'يُسمح فقط بالأحرف الإنجليزية (A–Z) والمسافات.';
-      } else if (trimmedText.length < 2) {
-        errors.text = 'يجب أن يتكون النص من حرفين على الأقل.';
+      } else if (lettersOnly.length < 2) {
+        errors.text = 'يجب أن يحتوي النص على حرفين إنجليزيين على الأقل.';
       }
 
       if (!trimmedKey) {
-        errors.key = 'يرجى إدخال عدد الصفوف (Rails) مثل 3.';
+        errors.key = 'يرجى إدخال العمق / عدد الصفوف (مثل 2).';
       } else if (!/^\d+$/.test(trimmedKey)) {
-        errors.key = 'يجب إدخال عدد صحيح موجب لعدد الصفوف.';
+        errors.key = 'يجب إدخال عدد صحيح موجب للعمق (Depth).';
       } else {
         const rails = parseInt(trimmedKey, 10);
         if (rails < 2 || rails > 10) {
-          errors.key = 'يجب أن يكون عدد الصفوف (Rails) بين 2 و 10.';
-        } else if (trimmedText.length >= 2 && rails >= trimmedText.length) {
-          errors.key = `يجب أن يكون عدد الصفوف أصغر من طول النص (${trimmedText.length}) لتشكيل مسار متعرج.`;
+          errors.key = 'يجب أن يكون العمق (Depth) بين 2 و 10.';
+        } else if (lettersOnly.length >= 2 && rails >= lettersOnly.length) {
+          errors.key = `يجب أن يكون العمق أصغر من عدد حروف النص (${lettersOnly.length}) لتشكيل مسار متعرج.`;
         }
       }
 
@@ -1537,6 +1549,337 @@
     },
     decrypt(text, key) {
       return runRailFence(text, key, 'decrypt');
+    },
+  };
+
+  /* =========================================================================
+   * 8B. Autokey Cipher (Vigenère Running Key — Stallings Ch. 2)
+   * ========================================================================= */
+
+  function runAutokey(text, key, mode) {
+    const normalizedText = text.toUpperCase();
+    const seedKey = key.trim().toUpperCase();
+    const isEncrypt = mode === 'encrypt';
+
+    const rows = [];
+    const alignment = [];
+    const runningKeyChars = Array.from(seedKey);
+    let output = '';
+    let keyPos = 0;
+
+    for (let i = 0; i < normalizedText.length; i++) {
+      const ch = normalizedText[i];
+      if (ch === ' ') {
+        output += ' ';
+        alignment.push({ textChar: '␣', keyChar: '·', outChar: '␣', isSpace: true, isAuto: false });
+        rows.push({
+          index: i + 1,
+          isSpace: true,
+          inputChar: 'مسافة',
+          inputVal: '—',
+          keyChar: '—',
+          keyVal: '—',
+          isAuto: false,
+          formula: 'تُحفظ المسافة دون استهلاك حرف من المفتاح',
+          resultVal: '—',
+          outputChar: 'مسافة',
+        });
+        continue;
+      }
+
+      const isAuto = keyPos >= seedKey.length;
+      const kChar = runningKeyChars[keyPos];
+      const inVal = ch.charCodeAt(0) - 65;
+      const kVal = kChar.charCodeAt(0) - 65;
+      const raw = isEncrypt ? inVal + kVal : inVal - kVal;
+      const outVal = mod(raw, 26);
+      const outChar = ALPHABET[outVal];
+
+      // Append plaintext char to extend the non-repeating running key
+      const plainChar = isEncrypt ? ch : outChar;
+      runningKeyChars.push(plainChar);
+
+      output += outChar;
+      keyPos++;
+
+      alignment.push({ textChar: ch, keyChar: kChar, outChar, isSpace: false, isAuto });
+
+      const formula = isEncrypt
+        ? `(${inVal} + ${kVal}) mod 26 = ${raw} mod 26 = ${outVal}`
+        : `(${inVal} - ${kVal}) mod 26 = (${raw}) mod 26 = ${outVal}`;
+
+      rows.push({
+        index: i + 1,
+        isSpace: false,
+        inputChar: ch,
+        inputVal: inVal,
+        keyChar: kChar,
+        keyVal: kVal,
+        isAuto,
+        formula,
+        resultVal: outVal,
+        outputChar: outChar,
+      });
+    }
+
+    const usedKeystream = runningKeyChars.slice(0, keyPos).join('');
+
+    return {
+      output,
+      mode,
+      algorithmId: 'autokey',
+      steps: {
+        type: 'autokey',
+        mode,
+        seedKey,
+        keystream: usedKeystream,
+        formulaLatex: isEncrypt ? 'Ci = (Pi + Ki) mod 26' : 'Pi = (Ci - Ki + 26) mod 26',
+        formulaDesc: isEncrypt
+          ? 'نبدأ بالمفتاح الابتدائي ثم نلصق به أحرف النص الأصلي نفسه لتكوين مفتاح ممتد غير متكرر (Running Key)، ثم نجمع mod 26.'
+          : 'نفك تشفير أول أحرف باستخدام المفتاح الابتدائي، وكل حرف أصلي يُستخرج يُضاف فوراً لإكمال سلسلة المفتاح لفك بقية النص.',
+        alignment,
+        rows,
+      },
+    };
+  }
+
+  const autokeyCipher = {
+    id: 'autokey',
+    name: 'شفرة المفتاح الذاتي (Autokey)',
+    englishName: 'Autokey Cipher',
+    category: 'classical',
+    available: true,
+    meta: {
+      summary:
+        'تطوير لشفرة فيجنير (Vigenère Running Key) يقضي على التكرار الدوري للمفتاح عبر لصق النص الأصلي نفسه بعد الكلمة المفتاحية الابتدائية (Key = Keyword + Plaintext)، مما يجعل سلسلة المفتاح بنفس طول الرسالة ودون تكرار.',
+      inputRequirements:
+        'النص: أحرف إنجليزية (A–Z) مع إمكانية المسافات. المفتاح الابتدائي: كلمة إنجليزية (A–Z فقط دون مسافات).',
+      securityLevel: 'أقوى من فيجنير لكنه غير آمن حديثاً',
+      securityBadge: 'warning',
+      vulnerability:
+        'رغم أنها تُبطل اختبار كاسيسكي بسبب عدم تكرار المفتاح، إلا أن جزء المفتاح المشتق من النص الأصلي يحمل نفس الخصائص الإحصائية للغة الإنجليزية، مما يسمح بكسرها عبر تحليل التكرار المترابط وهجوم النص المعروف.',
+    },
+    example: {
+      text: 'wearediscoveredsaveyourself',
+      key: 'deceptive',
+      description: 'مثال المحاضرة (Stallings): wearediscoveredsaveyourself + deceptive → ZICVTWQNGKZEIIGASXSTSLVVWLA',
+    },
+    fields: {
+      textLabel: 'النص (أحرف إنجليزية A–Z)',
+      textPlaceholder: 'مثال: wearediscoveredsaveyourself',
+      textHint: 'يُسمح بالأحرف الإنجليزية (A–Z) والمسافات فقط',
+      textDir: 'ltr',
+      keyLabel: 'المفتاح الابتدائي (Seed Keyword)',
+      keyPlaceholder: 'مثال: deceptive',
+      keyHint: 'أحرف إنجليزية (A–Z) فقط — يُستكمل المفتاح تلقائياً بأحرف النص الأصلي',
+      keyType: 'text',
+      keyDir: 'ltr',
+    },
+    validate(text, key) {
+      const errors = { text: '', key: '' };
+      const trimmedText = (text || '').trim();
+      const trimmedKey = (key || '').trim();
+
+      if (!trimmedText) {
+        errors.text = 'يرجى إدخال النص المراد معالجته.';
+      } else if (!/^[A-Za-z ]+$/.test(text)) {
+        errors.text = 'يُسمح فقط بالأحرف الإنجليزية (A–Z) والمسافات.';
+      } else if (!/[A-Za-z]/.test(text)) {
+        errors.text = 'يجب أن يحتوي النص على حرف إنجليزي واحد على الأقل.';
+      }
+
+      if (!trimmedKey) {
+        errors.key = 'يرجى إدخال الكلمة المفتاحية الابتدائية.';
+      } else if (!/^[A-Za-z]+$/.test(trimmedKey)) {
+        errors.key = 'يجب أن يتكون المفتاح من أحرف إنجليزية (A–Z) فقط دون مسافات أو أرقام.';
+      }
+
+      return {
+        valid: !errors.text && !errors.key,
+        errors,
+      };
+    },
+    encrypt(text, key) {
+      return runAutokey(text, key, 'encrypt');
+    },
+    decrypt(text, key) {
+      return runAutokey(text, key, 'decrypt');
+    },
+  };
+
+  /* =========================================================================
+   * 8C. Row Transposition Cipher (Columnar Matrix — Stallings Ch. 2)
+   * ========================================================================= */
+
+  function parseRowTransKey(keyStr) {
+    const clean = (keyStr || '').trim();
+    if (!clean) return { valid: false, reason: 'يرجى إدخال المفتاح الرقمي (مثل 3421567).' };
+
+    const tokens = /\s/.test(clean) ? clean.split(/\s+/).filter(Boolean) : Array.from(clean);
+    if (tokens.some((t) => !/^\d+$/.test(t))) {
+      return { valid: false, reason: 'يجب أن يتكون المفتاح من أرقام موجبة فقط (مثل 3421567 أو 3 4 2 1 5 6 7).' };
+    }
+
+    const nums = tokens.map((t) => parseInt(t, 10));
+    const n = nums.length;
+    if (n < 2 || n > 9) {
+      return { valid: false, reason: 'يجب أن يكون عدد الأعمدة في المفتاح بين 2 و 9 (مثلاً 3421567).' };
+    }
+
+    const sorted = nums.slice().sort((a, b) => a - b);
+    for (let i = 0; i < n; i++) {
+      if (sorted[i] !== i + 1) {
+        return {
+          valid: false,
+          reason: `المفتاح يجب أن يكون تبديلة كاملة للأرقام من 1 إلى ${n} دون تكرار أو نقص (مثل 3421567).`,
+        };
+      }
+    }
+
+    return { valid: true, keyDigits: nums };
+  }
+
+  function runRowTransposition(text, keyStr, mode) {
+    const isEncrypt = mode === 'encrypt';
+    const { keyDigits } = parseRowTransKey(keyStr);
+    const cols = keyDigits.length;
+    const rawLetters = text.toUpperCase().replace(/[^A-Z]/g, '');
+
+    let paddedCount = 0;
+    let letters = rawLetters;
+    if (isEncrypt && letters.length % cols !== 0) {
+      paddedCount = cols - (letters.length % cols);
+      letters += 'X'.repeat(paddedCount);
+    }
+
+    const rows = Math.ceil(letters.length / cols);
+    const grid = Array.from({ length: rows }, () => Array(cols).fill(''));
+    const columnOrder = [];
+
+    // Order of physical column indices sorted by key number (1..cols)
+    for (let kNum = 1; kNum <= cols; kNum++) {
+      const colIdx = keyDigits.indexOf(kNum);
+      columnOrder.push({ keyNum: kNum, colIdx });
+    }
+
+    let output = '';
+    const columnSlices = [];
+
+    if (isEncrypt) {
+      // Write row by row
+      for (let i = 0; i < letters.length; i++) {
+        grid[Math.floor(i / cols)][i % cols] = letters[i];
+      }
+      // Read column by column in key order (1..cols)
+      for (const { keyNum, colIdx } of columnOrder) {
+        let colStr = '';
+        for (let r = 0; r < rows; r++) {
+          colStr += grid[r][colIdx];
+        }
+        columnSlices.push({ keyNum, colIdx, text: colStr });
+        output += colStr;
+      }
+    } else {
+      // Determine height of each physical column (supports both full and ragged lengths)
+      const fullColsCount = letters.length % cols === 0 ? cols : letters.length % cols;
+      let cursor = 0;
+
+      for (const { keyNum, colIdx } of columnOrder) {
+        const colHeight = colIdx < fullColsCount ? rows : rows - 1;
+        const slice = letters.slice(cursor, cursor + colHeight);
+        cursor += colHeight;
+        columnSlices.push({ keyNum, colIdx, text: slice });
+        for (let r = 0; r < colHeight; r++) {
+          grid[r][colIdx] = slice[r];
+        }
+      }
+
+      // Read row by row
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (grid[r][c]) output += grid[r][c];
+        }
+      }
+    }
+
+    return {
+      output,
+      mode,
+      algorithmId: 'rowtransposition',
+      steps: {
+        type: 'rowtransposition',
+        mode,
+        keyDigits,
+        cols,
+        rows,
+        rawLetters,
+        paddedCount,
+        grid,
+        columnSlices,
+      },
+    };
+  }
+
+  const rowTranspositionCipher = {
+    id: 'rowtransposition',
+    name: 'تبديل الصفوف والأعمدة',
+    englishName: 'Row Transposition',
+    category: 'classical',
+    available: true,
+    meta: {
+      summary:
+        'خوارزمية تبديل مواقع تعتمد على كتابة النص أفقياً صفاً تلو الآخر داخل مصفوفة، ثم قراءة الأعمدة عمودياً بترتيب مفتاح رقمي (مثل 3 4 2 1 5 6 7) بدءاً بالعمود رقم 1 حتى آخر رقم.',
+      inputRequirements:
+        'النص: أحرف إنجليزية (A–Z) وتُزال المسافات تلقائياً (وتُضاف X لإكمال الصف الأخير عند الحاجة). المفتاح: تبديلة أرقام من 1 إلى N (مثل 3421567).',
+      securityLevel: 'ضعيف (تبديل مواقع — أقوى عند التكرار المتعدد)',
+      securityBadge: 'warning',
+      vulnerability:
+        'تُحافظ على تكرار الحروف كما هو دون تغيير لأنها تبديل مواقع فقط، ويمكن كسرها عبر تحليل أنماط الأزواج الحرفية (Anagramming) وتخمين ترتيب الأعمدة، إلا أنها تصبح أقوى عند تطبيقها أكثر من مرة.',
+    },
+    example: {
+      text: 'attackpostponeduntiltwoamxyz',
+      key: '3421567',
+      description: 'مثال المحاضرة (Stallings): attackpostponeduntiltwoamxyz + 3421567 → APTMTTNAAODWTSUOCOIXKNLYPETZ',
+    },
+    fields: {
+      textLabel: 'النص (أحرف إنجليزية A–Z)',
+      textPlaceholder: 'مثال: attackpostponeduntiltwoamxyz',
+      textHint: 'أحرف إنجليزية (A–Z) — تُزال المسافات وتُرتب داخل صفوف الجدول',
+      textDir: 'ltr',
+      keyLabel: 'المفتاح الرقمي للأعمدة (Column Key)',
+      keyPlaceholder: 'مثال: 3421567',
+      keyHint: 'أرقام من 1 إلى N دون تكرار (مثل 3421567 أو 3 4 2 1 5 6 7)',
+      keyType: 'text',
+      keyDir: 'ltr',
+    },
+    validate(text, key) {
+      const errors = { text: '', key: '' };
+      const trimmedText = (text || '').trim();
+      const lettersOnly = trimmedText.replace(/[^A-Za-z]/g, '');
+
+      if (!trimmedText) {
+        errors.text = 'يرجى إدخال النص المراد تشفيره أو فك تشفيره.';
+      } else if (!/^[A-Za-z ]+$/.test(trimmedText)) {
+        errors.text = 'يُسمح فقط بالأحرف الإنجليزية (A–Z) والمسافات.';
+      } else if (lettersOnly.length < 2) {
+        errors.text = 'يجب أن يحتوي النص على حرفين إنجليزيين على الأقل.';
+      }
+
+      const keyCheck = parseRowTransKey(key);
+      if (!keyCheck.valid) {
+        errors.key = keyCheck.reason;
+      }
+
+      return {
+        valid: !errors.text && !errors.key,
+        errors,
+      };
+    },
+    encrypt(text, key) {
+      return runRowTransposition(text, key, 'encrypt');
+    },
+    decrypt(text, key) {
+      return runRowTransposition(text, key, 'decrypt');
     },
   };
 
@@ -2602,7 +2945,17 @@
       id: 'classical',
       title: 'التشفير الكلاسيكي',
       subtitle: 'Classical Ciphers',
-      items: ['caesar', 'monoalphabetic', 'playfair', 'vigenere', 'hill', 'otp', 'railfence'],
+      items: [
+        'caesar',
+        'monoalphabetic',
+        'playfair',
+        'vigenere',
+        'autokey',
+        'hill',
+        'otp',
+        'railfence',
+        'rowtransposition',
+      ],
     },
     {
       id: 'modern',
@@ -2623,9 +2976,11 @@
     monoalphabetic: monoalphabeticCipher,
     playfair: playfairCipher,
     vigenere: vigenereCipher,
+    autokey: autokeyCipher,
     hill: hillCipher,
     otp: otpCipher,
     railfence: railFenceCipher,
+    rowtransposition: rowTranspositionCipher,
     sdes: sdesCipher,
     aes_edu: aesEduCipher,
     rsa: rsaCipher,

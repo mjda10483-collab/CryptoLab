@@ -8,7 +8,7 @@
   'use strict';
 
   const CryptoLab = (global.CryptoLab = global.CryptoLab || {});
-  const { I18n, Ciphers, Vault, Stage, Sound, Game, HomeFX } = CryptoLab;
+  const { I18n, Ciphers, Vault, Stage, Sound, Game, Cryptanalysis, Stego, HomeFX } = CryptoLab;
 
   function tr(key, params, fallback) {
     if (I18n && typeof I18n.t === 'function') {
@@ -23,14 +23,18 @@
    * ========================================================================= */
 
   const state = {
-    mode: 'home', // 'home' | 'academic' | 'vault' | 'game'
+    mode: 'home', // 'home' | 'academic' | 'cryptanalysis' | 'vault'
     activeAlgoId: 'caesar',
     lastOutput: '',
     lastVaultCipher: '',
     vaultTab: 'encrypt', // 'encrypt' | 'decrypt'
+    pvTab: 'messages', // 'messages' | 'stego'
+    hubTab: 'caesar', // 'caesar' | 'frequency' | 'codebreaker'
     stageTab: 'visual', // 'visual' | 'steps'
     presenterMode: false,
+    hubMounted: false,
     gameMounted: false,
+    stegoMounted: false,
     touched: { text: false, key: false },
     opSeq: 0,
     toastTimer: null,
@@ -267,34 +271,107 @@
     }
   }
 
+  function switchHubTab(tab) {
+    state.hubTab = tab;
+    const isCaesar = tab === 'caesar';
+    const isFreq = tab === 'frequency';
+    const isGame = tab === 'codebreaker';
+
+    const pCaesar = $('hubPanelCaesar');
+    const pFreq = $('hubPanelFreq');
+    const pGame = $('hubPanelGame');
+    if (pCaesar) pCaesar.classList.toggle('hidden', !isCaesar);
+    if (pFreq) pFreq.classList.toggle('hidden', !isFreq);
+    if (pGame) pGame.classList.toggle('hidden', !isGame);
+
+    const tCaesar = $('hubTabCaesar');
+    const tFreq = $('hubTabFreq');
+    const tGame = $('hubTabGame');
+    if (tCaesar) {
+      tCaesar.classList.toggle('active', isCaesar);
+      tCaesar.setAttribute('aria-selected', String(isCaesar));
+    }
+    if (tFreq) {
+      tFreq.classList.toggle('active', isFreq);
+      tFreq.setAttribute('aria-selected', String(isFreq));
+    }
+    if (tGame) {
+      tGame.classList.toggle('active', isGame);
+      tGame.setAttribute('aria-selected', String(isGame));
+    }
+
+    if ((isCaesar || isFreq) && !state.hubMounted && Cryptanalysis) {
+      state.hubMounted = true;
+      Cryptanalysis.mount($('hubPanelCaesar'), $('hubPanelFreq'));
+    }
+    if (isGame && !state.gameMounted && Game) {
+      state.gameMounted = true;
+      Game.mount($('gameRoot'));
+    }
+  }
+
+  function switchPrivacyTab(tab) {
+    state.pvTab = tab;
+    const isMsg = tab === 'messages';
+    const isStego = tab === 'stego';
+
+    const pMsg = $('pvPanelMessages');
+    const pStego = $('pvPanelStego');
+    if (pMsg) pMsg.classList.toggle('hidden', !isMsg);
+    if (pStego) pStego.classList.toggle('hidden', !isStego);
+
+    const tMsg = $('pvTabMessages');
+    const tStego = $('pvTabStego');
+    if (tMsg) {
+      tMsg.classList.toggle('active', isMsg);
+      tMsg.setAttribute('aria-selected', String(isMsg));
+    }
+    if (tStego) {
+      tStego.classList.toggle('active', isStego);
+      tStego.setAttribute('aria-selected', String(isStego));
+    }
+
+    if (isStego && !state.stegoMounted && Stego) {
+      state.stegoMounted = true;
+      Stego.mount($('stegoRoot'));
+    }
+  }
+
   function switchMode(mode) {
+    // Support legacy 'game' alias gracefully by opening Cryptanalysis Hub -> Codebreaker tab
+    let openGameTab = false;
+    if (mode === 'game') {
+      mode = 'cryptanalysis';
+      openGameTab = true;
+    }
+
     state.mode = mode;
     const isHome = mode === 'home';
     const isAcademic = mode === 'academic';
+    const isCryptoHub = mode === 'cryptanalysis';
     const isVault = mode === 'vault';
-    const isGame = mode === 'game';
 
     $('homeView').classList.toggle('hidden', !isHome);
     $('academicView').classList.toggle('hidden', !isAcademic);
+    $('cryptanalysisView').classList.toggle('hidden', !isCryptoHub);
     $('vaultView').classList.toggle('hidden', !isVault);
-    $('gameView').classList.toggle('hidden', !isGame);
 
     $('tabAcademic').classList.toggle('active', isAcademic);
     $('tabAcademic').setAttribute('aria-selected', String(isAcademic));
 
+    $('tabCryptanalysis').classList.toggle('active', isCryptoHub);
+    $('tabCryptanalysis').setAttribute('aria-selected', String(isCryptoHub));
+
     $('tabVault').classList.toggle('active', isVault);
     $('tabVault').setAttribute('aria-selected', String(isVault));
 
-    $('tabGame').classList.toggle('active', isGame);
-    $('tabGame').setAttribute('aria-selected', String(isGame));
-
     // Sync mobile dropdown active state & close menu
     const mobAc = $('mobTabAcademic');
+    const mobCa = $('mobTabCryptanalysis');
     const mobVa = $('mobTabVault');
-    const mobGa = $('mobTabGame');
     if (mobAc) mobAc.classList.toggle('active', isAcademic);
+    if (mobCa) mobCa.classList.toggle('active', isCryptoHub);
     if (mobVa) mobVa.classList.toggle('active', isVault);
-    if (mobGa) mobGa.classList.toggle('active', isGame);
     setMobileMenuOpen(false);
 
     // Only show mobile sidebar hamburger & Presenter Mode button in Academic Lab
@@ -305,9 +382,11 @@
       if (state.presenterMode) setPresenterMode(false);
     }
 
-    if (isGame && !state.gameMounted && Game) {
-      state.gameMounted = true;
-      Game.mount($('gameRoot'));
+    if (isCryptoHub) {
+      switchHubTab(openGameTab ? 'codebreaker' : state.hubTab);
+    }
+    if (isVault) {
+      switchPrivacyTab(state.pvTab);
     }
 
     if (HomeFX && typeof HomeFX.setCanvasActive === 'function') {
@@ -870,6 +949,9 @@
         const shouldAutoPlay = !silent;
         Stage.loadResult(res, shouldAutoPlay);
       }
+      if (!silent && HomeFX && typeof HomeFX.triggerLockPulse === 'function') {
+        HomeFX.triggerLockPulse(mode === 'decrypt', $('labResultBox'));
+      }
     } catch (err) {
       if (!silent) {
         if (Sound) Sound.error();
@@ -932,7 +1014,35 @@
 
     if (result.steps.type === 'sha256') {
       bindAvalancheListeners();
+    } else if (result.steps.type === 'vigenere') {
+      bindVigenereTableauListeners(result);
     }
+  }
+
+  function bindVigenereTableauListeners(result) {
+    const host = $('vigStepsTableauHost');
+    const infoEl = $('vigStepsTableauInfo');
+    if (!host || !Stage || typeof Stage.buildVigenereTableauHtml !== 'function') return;
+
+    const isEncrypt = result.steps.mode === 'encrypt';
+    const btns = document.querySelectorAll('.vig-step-pick');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-vig-idx'), 10);
+        const r = result.steps.rows[idx];
+        if (!r || r.isSpace) return;
+        const keyIdx = r.keyVal;
+        const plainIdx = isEncrypt ? r.inputVal : r.resultVal;
+        host.innerHTML = Stage.buildVigenereTableauHtml(keyIdx, plainIdx, result.steps.mode);
+        if (infoEl) {
+          infoEl.textContent = isEncrypt
+            ? `Row K=${r.keyChar} (${r.keyVal}) ∩ Col P=${r.inputChar} (${r.inputVal}) = ${r.outputChar} (${r.resultVal})`
+            : `Row K=${r.keyChar} (${r.keyVal}) → C=${r.inputChar} → Col P=${r.outputChar} (${r.resultVal})`;
+        }
+        btns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        if (Sound) Sound.tick();
+      });
+    });
   }
 
   function renderCaesarSteps(result) {
@@ -1055,6 +1165,45 @@
       })
       .join('');
 
+    const firstLetterIdx = steps.rows.findIndex((r) => !r.isSpace);
+    const firstRow = firstLetterIdx >= 0 ? steps.rows[firstLetterIdx] : null;
+    const initKeyIdx = firstRow ? firstRow.keyVal : -1;
+    const initPlainIdx = firstRow ? (isEncrypt ? firstRow.inputVal : firstRow.resultVal) : -1;
+    const initInfo = firstRow
+      ? isEncrypt
+        ? `Row K=${firstRow.keyChar} (${firstRow.keyVal}) ∩ Col P=${firstRow.inputChar} (${firstRow.inputVal}) = ${firstRow.outputChar} (${firstRow.resultVal})`
+        : `Row K=${firstRow.keyChar} (${firstRow.keyVal}) → C=${firstRow.inputChar} → Col P=${firstRow.outputChar} (${firstRow.resultVal})`
+      : '';
+
+    const pickerBtnsHtml = steps.rows
+      .map((r, i) => {
+        if (r.isSpace) return '';
+        return `<button type="button" class="vig-step-pick ${i === firstLetterIdx ? 'is-active' : ''}" data-vig-idx="${i}" dir="ltr">${escapeHtml(r.inputChar)}/${escapeHtml(r.keyChar)}→${escapeHtml(r.outputChar)}</button>`;
+      })
+      .join('');
+
+    const tableauSectionHtml =
+      Stage && typeof Stage.buildVigenereTableauHtml === 'function'
+        ? `
+          <div class="sdes-stage">
+            <div class="sdes-stage-header">
+              <div class="sdes-stage-title">
+                <span class="stage-num">26</span>
+                <h3>جدول فيجنير التفاعلي (<span dir="ltr">26×26 Vigenère Tableau</span>)</h3>
+              </div>
+              <span id="vigStepsTableauInfo" class="badge badge-info" dir="ltr">${escapeHtml(initInfo)}</span>
+            </div>
+            <div class="vig-picker-strip" dir="ltr">${pickerBtnsHtml}</div>
+            <div id="vigStepsTableauHost">${Stage.buildVigenereTableauHtml(initKeyIdx, initPlainIdx, steps.mode)}</div>
+            <div class="pf-legend" style="margin-top:10px;">
+              <span><span class="vt-legend-dot row"></span>صف المفتاح (Key Row)</span>
+              <span><span class="vt-legend-dot col"></span>عمود النص الأصلي (Plaintext Col)</span>
+              <span><span class="vt-legend-dot hit"></span>نقطة التقاطع (Ciphertext)</span>
+            </div>
+          </div>
+        `
+        : '';
+
     return `
       <div class="formula-banner">
         <p>${escapeHtml(steps.formulaDesc)}</p>
@@ -1065,6 +1214,8 @@
         <div class="strip-title">محاذاة النص مع تكرار الكلمة المفتاحية (الأعلى: الإدخال • الوسط: المفتاح • الأسفل: الناتج):</div>
         <div class="vig-strip">${alignCols}</div>
       </div>
+
+      ${tableauSectionHtml}
 
       <div class="table-wrap">
         <table class="step-table">
@@ -1235,6 +1386,45 @@
     const { keySchedule: ks, tables, ip, round1, sw, round2, ipInv } = steps;
     const isEncrypt = steps.mode === 'encrypt';
 
+    const keyGenRows = [
+      { action: `P10 ${formatTableInline(tables.P10)}`, input: ks.key10, output: `${ks.p10Left} | ${ks.p10Right}` },
+      { action: 'LS-1 (Left Shift 1)', input: `${ks.p10Left} | ${ks.p10Right}`, output: `${ks.ls1Left} | ${ks.ls1Right}` },
+      { action: `P8 → K1 ${formatTableInline(tables.P8)}`, input: ks.ls1Combined, output: ks.k1, highlight: 'row-key-hit' },
+      { action: 'LS-2 (Left Shift 2)', input: `${ks.ls1Left} | ${ks.ls1Right}`, output: `${ks.ls2Left} | ${ks.ls2Right}` },
+      { action: `P8 → K2 ${formatTableInline(tables.P8)}`, input: ks.ls2Combined, output: ks.k2, highlight: 'row-key-hit' },
+    ];
+
+    const traceRows = [
+      { action: `IP ${formatTableInline(tables.IP)}`, input: ip.input, output: `${ip.left} | ${ip.right}` },
+      { action: `E/P (R0) ${formatTableInline(tables.EP)}`, input: round1.inputRight, output: round1.ep },
+      { action: `XOR with ${round1.keyLabel}`, input: `${round1.ep} ⊕ ${round1.subkey}`, output: `${round1.leftForS0} | ${round1.rightForS1}` },
+      { action: `S0 (Row ${round1.s0.rowBits}=${round1.s0.row}, Col ${round1.s0.colBits}=${round1.s0.col})`, input: round1.s0.inputBits, output: `${round1.s0.outBits} (${round1.s0.value})` },
+      { action: `S1 (Row ${round1.s1.rowBits}=${round1.s1.row}, Col ${round1.s1.colBits}=${round1.s1.col})`, input: round1.s1.inputBits, output: `${round1.s1.outBits} (${round1.s1.value})` },
+      { action: `P4 ${formatTableInline(tables.P4)}`, input: round1.sCombined, output: round1.p4 },
+      { action: 'XOR (L0 ⊕ P4)', input: `${round1.inputLeft} ⊕ ${round1.p4}`, output: `${round1.newLeft}  (State: ${round1.newLeft} | ${round1.unchangedRight})` },
+      { action: 'SW (Switch Halves)', input: `${round1.newLeft} | ${round1.unchangedRight}`, output: `${sw.left} | ${sw.right}`, highlight: 'row-sw-hit' },
+      { action: `E/P (R1) ${formatTableInline(tables.EP)}`, input: round2.inputRight, output: round2.ep },
+      { action: `XOR with ${round2.keyLabel}`, input: `${round2.ep} ⊕ ${round2.subkey}`, output: `${round2.leftForS0} | ${round2.rightForS1}` },
+      { action: `S0 (Row ${round2.s0.rowBits}=${round2.s0.row}, Col ${round2.s0.colBits}=${round2.s0.col})`, input: round2.s0.inputBits, output: `${round2.s0.outBits} (${round2.s0.value})` },
+      { action: `S1 (Row ${round2.s1.rowBits}=${round2.s1.row}, Col ${round2.s1.colBits}=${round2.s1.col})`, input: round2.s1.inputBits, output: `${round2.s1.outBits} (${round2.s1.value})` },
+      { action: `P4 ${formatTableInline(tables.P4)}`, input: round2.sCombined, output: round2.p4 },
+      { action: 'XOR (L1 ⊕ P4)', input: `${round2.inputLeft} ⊕ ${round2.p4}`, output: `${round2.newLeft}  (Pre-IP⁻¹: ${ipInv.input})` },
+      { action: `IP⁻¹ ${formatTableInline(tables.IP_INV)}`, input: ipInv.input, output: ipInv.output, highlight: 'row-final-hit' },
+    ];
+
+    const renderExamRows = (rows) =>
+      rows
+        .map(
+          (r) => `
+          <tr class="${r.highlight || ''}">
+            <td class="exam-col-action" dir="ltr"><strong>${escapeHtml(r.action)}</strong></td>
+            <td class="exam-col-mono" dir="ltr"><code>${escapeHtml(r.input)}</code></td>
+            <td class="exam-col-mono exam-col-out" dir="ltr"><code>${escapeHtml(r.output)}</code></td>
+          </tr>
+        `
+        )
+        .join('');
+
     return `
       <div class="formula-banner">
         <p>
@@ -1249,164 +1439,71 @@
         </div>
       </div>
 
-      <!-- Stage 1: Key Schedule -->
+      <!-- Academic Exam Table 1: Key Generation (Action | Input | Output) -->
       <div class="sdes-stage">
         <div class="sdes-stage-header">
           <div class="sdes-stage-title">
             <span class="stage-num">1</span>
-            <h3>توليد المفاتيح الفرعية (<span dir="ltr">Key Generation: K1, K2</span>)</h3>
+            <h3>جدول توليد المفاتيح الأكاديمي (<span dir="ltr">Key Generation: Action | Input | Output</span>)</h3>
           </div>
-          <span class="badge badge-info" dir="ltr">10-bit Key → K1 &amp; K2 (8-bit)</span>
+          <span class="badge badge-warning" dir="ltr">K1=${escapeHtml(ks.k1)} &nbsp;|&nbsp; K2=${escapeHtml(ks.k2)}</span>
         </div>
-
-        <div class="sdes-steps-list">
-          <div class="sdes-row">
-            <div class="sdes-row-label">
-              <strong>المفتاح الأصلي المدخل (10 بت)</strong>
-              <small dir="ltr">Key = [1..10]</small>
-            </div>
-            <div class="bits-group">
-              <span class="bit-pill">${escapeHtml(ks.key10)}</span>
-            </div>
-          </div>
-
-          <div class="sdes-row">
-            <div class="sdes-row-label">
-              <strong>تطبيق التبديل <span dir="ltr">P10</span> والتقسيم إلى نصفين (5 بت + 5 بت)</strong>
-              <small dir="ltr">P10 = ${formatTableInline(tables.P10)}</small>
-            </div>
-            <div class="bits-group">
-              <span class="bit-pill left-half">${escapeHtml(ks.p10Left)}</span>
-              <span class="bit-pill right-half">${escapeHtml(ks.p10Right)}</span>
-            </div>
-          </div>
-
-          <div class="sdes-row">
-            <div class="sdes-row-label">
-              <strong>الإزاحة الدائرية لليسار بمقدار 1 (<span dir="ltr">LS-1</span>) على كل نصف</strong>
-              <small dir="ltr">Left Shift 1 bit</small>
-            </div>
-            <div class="bits-group">
-              <span class="bit-pill left-half">${escapeHtml(ks.ls1Left)}</span>
-              <span class="bit-pill right-half">${escapeHtml(ks.ls1Right)}</span>
-            </div>
-          </div>
-
-          <div class="sdes-row">
-            <div class="sdes-row-label">
-              <strong>استخراج المفتاح الفرعي الأول <span dir="ltr">K1</span> عبر <span dir="ltr">P8</span></strong>
-              <small dir="ltr">P8 = ${formatTableInline(tables.P8)}</small>
-            </div>
-            <div class="bits-group">
-              <span class="bit-op">K1 =</span>
-              <span class="bit-pill subkey-pill">${escapeHtml(ks.k1)}</span>
-            </div>
-          </div>
-
-          <div class="sdes-row">
-            <div class="sdes-row-label">
-              <strong>الإزاحة الدائرية لليسار بمقدار 2 (<span dir="ltr">LS-2</span>) من ناتج <span dir="ltr">LS-1</span></strong>
-              <small dir="ltr">Left Shift 2 bits</small>
-            </div>
-            <div class="bits-group">
-              <span class="bit-pill left-half">${escapeHtml(ks.ls2Left)}</span>
-              <span class="bit-pill right-half">${escapeHtml(ks.ls2Right)}</span>
-            </div>
-          </div>
-
-          <div class="sdes-row">
-            <div class="sdes-row-label">
-              <strong>استخراج المفتاح الفرعي الثاني <span dir="ltr">K2</span> عبر <span dir="ltr">P8</span></strong>
-              <small dir="ltr">P8 = ${formatTableInline(tables.P8)}</small>
-            </div>
-            <div class="bits-group">
-              <span class="bit-op">K2 =</span>
-              <span class="bit-pill subkey-pill">${escapeHtml(ks.k2)}</span>
-            </div>
-          </div>
+        <div class="table-wrap">
+          <table class="step-table sdes-exam-table">
+            <thead>
+              <tr>
+                <th dir="ltr">Action</th>
+                <th dir="ltr">Input</th>
+                <th dir="ltr">Output</th>
+              </tr>
+            </thead>
+            <tbody>${renderExamRows(keyGenRows)}</tbody>
+          </table>
         </div>
       </div>
 
-      <!-- Stage 2: Initial Permutation -->
+      <!-- Academic Exam Table 2: Encryption / Decryption Trace (Action | Input | Output) -->
       <div class="sdes-stage">
         <div class="sdes-stage-header">
           <div class="sdes-stage-title">
             <span class="stage-num">2</span>
-            <h3>التبديل الأولي (<span dir="ltr">Initial Permutation — IP</span>)</h3>
+            <h3>جدول خطوات ${isEncrypt ? 'التشفير' : 'فك التشفير'} الأكاديمي (<span dir="ltr">Action | Input | Output</span>)</h3>
           </div>
-          <span class="badge badge-neutral" dir="ltr">IP = ${formatTableInline(tables.IP)}</span>
+          <span class="badge badge-success" dir="ltr">Output = ${escapeHtml(ipInv.output)}</span>
         </div>
-
-        <div class="sdes-steps-list">
-          <div class="sdes-row">
-            <div class="sdes-row-label">
-              <strong>تطبيق <span dir="ltr">IP</span> على الكتلة المدخلة وتقسيمها إلى <span dir="ltr">L0</span> و <span dir="ltr">R0</span></strong>
-              <small dir="ltr">Input (8-bit) → L0 (4-bit) | R0 (4-bit)</small>
-            </div>
-            <div class="bits-group">
-              <span class="bit-pill">${escapeHtml(ip.input)}</span>
-              <span class="bit-op">→ IP →</span>
-              <span class="bit-pill left-half">${escapeHtml(ip.left)}</span>
-              <span class="bit-pill right-half">${escapeHtml(ip.right)}</span>
-            </div>
-          </div>
+        <div class="table-wrap">
+          <table class="step-table sdes-exam-table">
+            <thead>
+              <tr>
+                <th dir="ltr">Action</th>
+                <th dir="ltr">Input</th>
+                <th dir="ltr">Output</th>
+              </tr>
+            </thead>
+            <tbody>${renderExamRows(traceRows)}</tbody>
+          </table>
         </div>
       </div>
 
-      <!-- Stage 3: Round 1 -->
-      ${renderSDESRoundStage(3, 'الجولة الأولى (Round 1)', round1, tables, 'L0', 'R0')}
-
-      <!-- Stage 4: Switch (SW) -->
+      <!-- Visual S-Box Reference Matrices for Round 1 & Round 2 -->
       <div class="sdes-stage">
         <div class="sdes-stage-header">
           <div class="sdes-stage-title">
-            <span class="stage-num">4</span>
-            <h3>تبديل النصفين (<span dir="ltr">Switch Function — SW</span>)</h3>
+            <span class="stage-num">3</span>
+            <h3>تفصيل استخراج القيم من صناديق التعويض (<span dir="ltr">S0 &amp; S1 Lookups</span>)</h3>
           </div>
-          <span class="badge badge-neutral" dir="ltr">Swap Left ↔ Right</span>
+          <span class="badge badge-info">الجولة 1 والجولة 2</span>
         </div>
-
         <div class="sdes-steps-list">
-          <div class="sdes-row">
-            <div class="sdes-row-label">
-              <strong>تبديل الـ 4 بت اليسرى مع الـ 4 بت اليمنى لإنتاج <span dir="ltr">L1</span> و <span dir="ltr">R1</span></strong>
-              <small dir="ltr">L1 = R0 , R1 = L0 ⊕ F(R0, ${round1.keyLabel})</small>
-            </div>
-            <div class="bits-group">
-              <span class="bit-pill left-half">${escapeHtml(round1.newLeft)}</span>
-              <span class="bit-pill right-half">${escapeHtml(round1.unchangedRight)}</span>
-              <span class="bit-op">→ SW →</span>
-              <span class="bit-pill left-half">${escapeHtml(sw.left)}</span>
-              <span class="bit-pill right-half">${escapeHtml(sw.right)}</span>
-            </div>
+          <div class="strip-title">الجولة الأولى (<span dir="ltr">${escapeHtml(round1.keyLabel)}</span>):</div>
+          <div class="sbox-grid">
+            ${renderSBoxMatrix('S0 (Round 1)', tables.S0, round1.s0)}
+            ${renderSBoxMatrix('S1 (Round 1)', tables.S1, round1.s1)}
           </div>
-        </div>
-      </div>
-
-      <!-- Stage 5: Round 2 -->
-      ${renderSDESRoundStage(5, 'الجولة الثانية (Round 2)', round2, tables, 'L1', 'R1')}
-
-      <!-- Stage 6: Inverse Initial Permutation -->
-      <div class="sdes-stage">
-        <div class="sdes-stage-header">
-          <div class="sdes-stage-title">
-            <span class="stage-num">6</span>
-            <h3>التبديل العكسي النهائي (<span dir="ltr">Inverse Initial Permutation — IP⁻¹</span>)</h3>
-          </div>
-          <span class="badge badge-success" dir="ltr">IP⁻¹ = ${formatTableInline(tables.IP_INV)}</span>
-        </div>
-
-        <div class="sdes-steps-list">
-          <div class="sdes-row">
-            <div class="sdes-row-label">
-              <strong>تطبيق <span dir="ltr">IP⁻¹</span> لإنتاج ${isEncrypt ? 'النص المشفر النهائي (Ciphertext)' : 'النص الأصلي النهائي (Plaintext)'}</strong>
-              <small dir="ltr">Pre-output (8-bit) → Final Output (8-bit)</small>
-            </div>
-            <div class="bits-group">
-              <span class="bit-pill">${escapeHtml(ipInv.input)}</span>
-              <span class="bit-op">→ IP⁻¹ →</span>
-              <span class="bit-pill final-pill">${escapeHtml(ipInv.output)}</span>
-            </div>
+          <div class="strip-title" style="margin-top:12px;">الجولة الثانية (<span dir="ltr">${escapeHtml(round2.keyLabel)}</span>):</div>
+          <div class="sbox-grid">
+            ${renderSBoxMatrix('S0 (Round 2)', tables.S0, round2.s0)}
+            ${renderSBoxMatrix('S1 (Round 2)', tables.S1, round2.s1)}
           </div>
         </div>
       </div>
@@ -1649,12 +1746,12 @@
         <p>
           ${
             isEncrypt
-              ? 'نضرب مصفوفة المفتاح K (بعد اختزالها mod 26) في كل متجه ثنائي P ثم نأخذ باقي القسمة على 26.'
-              : 'لفك التشفير، نجد أولاً المصفوفة العكسية K⁻¹ في mod 26 عبر المعكوس الضربي للمحدد det⁻¹ ثم نضرب K⁻¹ في كل متجه مشفر C.'
+              ? 'نضرب مصفوفة المفتاح K من اليسار (Left Multiplication: K × P) في كل متجه ثنائي عمودي P ثم نأخذ باقي القسمة على 26.'
+              : 'لفك التشفير، نجد أولاً المصفوفة العكسية K⁻¹ في mod 26 عبر المعكوس الضربي للمحدد det⁻¹ ثم نضرب K⁻¹ من اليسار (K⁻¹ × C) في كل متجه مشفر C.'
           }
           ${padded ? ' (تمت إضافة الحرف X في النهاية لإكمال الزوج الأخير).' : ''}
         </p>
-        <div class="formula-pill" dir="ltr">${isEncrypt ? 'C = (K · P) mod 26' : 'P = (K⁻¹ · C) mod 26'}</div>
+        <div class="formula-pill" dir="ltr">${isEncrypt ? 'C = (K × P) mod 26' : 'P = (K⁻¹ × C) mod 26'}</div>
       </div>
 
       <div class="hill-math-grid">
@@ -1822,17 +1919,65 @@
       })
       .join('');
 
+    let midpointShortcutHtml = '';
+    if (steps.midpointSplit) {
+      const mp = steps.midpointSplit;
+      const colsCount = mp.topHalf.length;
+      let topCells = '';
+      let arrowCells = '';
+      let botCells = '';
+      for (let i = 0; i < colsCount; i++) {
+        const tCh = mp.topHalf[i] || '';
+        const bCh = mp.bottomHalf[i] || '';
+        topCells += `<td class="rail-cell is-filled rail-c0">${escapeHtml(tCh)}</td>`;
+        arrowCells += `<td class="rf-mp-arrow">${bCh ? '↓' : '·'}</td>`;
+        botCells += bCh
+          ? `<td class="rail-cell is-filled rail-c1">${escapeHtml(bCh)}</td>`
+          : `<td class="rail-cell is-empty">—</td>`;
+      }
+
+      midpointShortcutHtml = `
+        <div class="sdes-stage rf-midpoint-card">
+          <div class="sdes-stage-header">
+            <div class="sdes-stage-title">
+              <span class="stage-num">½</span>
+              <h3>طريقة الحل المختصرة للعمق 2 (<span dir="ltr">Midpoint Split — Depth = 2</span>)</h3>
+            </div>
+            <span class="badge badge-success" dir="ltr">L = ${len} → Mid = ⌈${len}/2⌉ = ${mp.mid}</span>
+          </div>
+          <div class="sdes-steps-list">
+            <p class="field-hint" style="margin-bottom:8px;">
+              نقسم النص المشفر من المنتصف إلى جزأين: النصف الأول (<strong dir="ltr">${mp.topHalf.length}</strong> حرفاً) في الصف العلوي، والنصف الثاني (<strong dir="ltr">${mp.bottomHalf.length}</strong> حرفاً) تحته مباشرة، ثم نقرأ عمودياً (فوق ← تحت) لاستعادة النص الأصلي فوراً:
+            </p>
+            <div class="rf-midpoint-grid-wrap" dir="ltr">
+              <table class="rail-table rf-midpoint-table">
+                <tbody>
+                  <tr><th class="rail-row-label">النصف 1</th>${topCells}</tr>
+                  <tr><th class="rail-row-label">القراءة</th>${arrowCells}</tr>
+                  <tr><th class="rail-row-label">النصف 2</th>${botCells}</tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     return `
       <div class="formula-banner">
         <p>
           ${
             isEncrypt
               ? `تُكتب حروف النص قطرياً على شكل مسار متعرج (Zig-Zag) عبر ${steps.rails} صفوف، ثم نجمع الحروف أفقياً من الصف 1 حتى الصف ${steps.rails}.`
+              : steps.midpointSplit
+              ? `عند فك التشفير بعمق 2، نستخدم طريقة الامتحان المختصرة: نقسم النص المشفر من المنتصف (⌈L/2⌉) إلى جزأين متساويين ونضعهما فوق بعضهما ثم نقرأ عمودياً.`
               : `نحسب عدد الخانات في كل صف وفق المسار المتعرج، ثم نوزع النص المشفر أفقياً على الصفوف، وأخيراً نقرأ الحروف قطرياً على طول المسار المتعرج لاستعادة النص الأصلي.`
           }
         </p>
-        <div class="formula-pill" dir="ltr">Rails = ${steps.rails} &nbsp;|&nbsp; Length = ${len}</div>
+        <div class="formula-pill" dir="ltr">Depth = ${steps.rails} &nbsp;|&nbsp; Length = ${len}</div>
       </div>
+
+      ${midpointShortcutHtml}
 
       <div class="rail-grid-wrap">
         <div class="strip-title">الشكل البصري للمسار المتعرج (Zig-Zag Grid):</div>
@@ -1854,6 +1999,163 @@
             <h3>${isEncrypt ? 'قراءة الصفوف أفقياً وتجميع النص المشفر' : 'توزيع مقاطع النص المشفر على الصفوف قبل القراءة المتعرجة'}</h3>
           </div>
           <span class="badge badge-info">${steps.rails} صفوف</span>
+        </div>
+        <div class="rail-slices-list">${slicesHtml}</div>
+      </div>
+    `;
+  }
+
+  function renderAutokeySteps(result) {
+    const { steps } = result;
+    const isEncrypt = steps.mode === 'encrypt';
+
+    const alignCols = steps.alignment
+      .map(
+        (col) => `
+        <div class="vig-col ${col.isSpace ? 'is-space' : ''}">
+          <span class="vig-p" title="النص">${escapeHtml(col.textChar)}</span>
+          <span class="vig-k ${col.isAuto ? 'is-auto-key' : ''}" title="${col.isAuto ? 'مفتاح ذاتي من النص الأصلي' : 'المفتاح الابتدائي'}">${escapeHtml(col.keyChar)}</span>
+          <span class="vig-c" title="الناتج">${escapeHtml(col.outChar)}</span>
+        </div>
+      `
+      )
+      .join('');
+
+    const rowsHtml = steps.rows
+      .map((r) => {
+        if (r.isSpace) {
+          return `
+            <tr class="row-space">
+              <td>${r.index}</td>
+              <td>مسافة</td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+              <td>${escapeHtml(r.formula)}</td>
+              <td>—</td>
+              <td>مسافة</td>
+            </tr>
+          `;
+        }
+        return `
+          <tr>
+            <td>${r.index}</td>
+            <td><span class="cell-char">${escapeHtml(r.inputChar)}</span></td>
+            <td dir="ltr"><code>${r.inputVal}</code></td>
+            <td>
+              <span class="cell-char ${r.isAuto ? 'char-autokey' : 'char-key'}">${escapeHtml(r.keyChar)}</span>
+              <small class="field-hint">${r.isAuto ? 'ذاتي' : 'ابتدائي'}</small>
+            </td>
+            <td dir="ltr"><code>${r.keyVal}</code></td>
+            <td class="cell-formula" dir="ltr">${escapeHtml(r.formula)}</td>
+            <td dir="ltr"><code>${r.resultVal}</code></td>
+            <td><span class="cell-char char-out">${escapeHtml(r.outputChar)}</span></td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    return `
+      <div class="formula-banner">
+        <p>${escapeHtml(steps.formulaDesc)}</p>
+        <div class="formula-pill" dir="ltr">${escapeHtml(steps.formulaLatex)} &nbsp;|&nbsp; Seed = ${escapeHtml(steps.seedKey)}</div>
+      </div>
+
+      <div class="strip-box">
+        <div class="strip-title">سلسلة المفتاح الذاتي الممتد (<span dir="ltr">Running Key = Seed + Plaintext</span>):</div>
+        <div class="vig-strip">${alignCols}</div>
+        <div class="pf-legend" style="margin-top:8px;">
+          <span><span class="vt-legend-dot seed"></span>المفتاح الابتدائي (${escapeHtml(steps.seedKey)})</span>
+          <span><span class="vt-legend-dot auto"></span>المفتاح الذاتي الملحق من النص الأصلي</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="step-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>${isEncrypt ? 'حرف النص (Pi)' : 'المشفر (Ci)'}</th>
+              <th>القيمة</th>
+              <th>حرف المفتاح (Ki)</th>
+              <th>قيمة Ki</th>
+              <th>المعادلة الحسابية (mod 26)</th>
+              <th>الناتج الرقمي</th>
+              <th>${isEncrypt ? 'المشفر (Ci)' : 'الأصلي (Pi)'}</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderRowTranspositionSteps(result) {
+    const { steps } = result;
+    const isEncrypt = steps.mode === 'encrypt';
+
+    const keyHeaders = steps.keyDigits
+      .map((kNum) => `<th class="rt-key-head">${kNum}</th>`)
+      .join('');
+
+    const gridRowsHtml = steps.grid
+      .map((rowArr, rIdx) => {
+        const tds = rowArr
+          .map((ch) => `<td class="rt-cell">${escapeHtml(ch || '·')}</td>`)
+          .join('');
+        return `<tr><th class="rail-row-label">الصف ${rIdx + 1}</th>${tds}</tr>`;
+      })
+      .join('');
+
+    const slicesHtml = steps.columnSlices
+      .map(
+        (sl) => `
+        <div class="rail-slice-item">
+          <div class="sdes-row-label">
+            <strong>العمود رقم ${sl.keyNum} (الموقع #${sl.colIdx + 1} في الجدول)</strong>
+            <small>${isEncrypt ? 'يُقرأ عمودياً من الأعلى للأسفل حسب ترتيب المفتاح' : 'يُعبّأ عمودياً من النص المشفر في موقعه الصحيح'}</small>
+          </div>
+          <span class="bit-pill final-pill" dir="ltr">${escapeHtml(sl.text)}</span>
+        </div>
+      `
+      )
+      .join('');
+
+    return `
+      <div class="formula-banner">
+        <p>
+          ${
+            isEncrypt
+              ? `نكتب النص أفقياً داخل مصفوفة من ${steps.rows} صفوف و ${steps.cols} أعمدة، ثم نقرأ الأعمدة عمودياً بترتيب أرقام المفتاح من 1 إلى ${steps.cols}.`
+              : `نوزّع مقاطع النص المشفر عمودياً داخل الأعمدة بترتيب أرقام المفتاح من 1 إلى ${steps.cols}، ثم نقرأ الصفوف أفقياً لاستعادة النص الأصلي.`
+          }
+          ${steps.paddedCount ? ` (تمت إضافة ${steps.paddedCount} حرف X لإكمال الصف الأخير).` : ''}
+        </p>
+        <div class="formula-pill" dir="ltr">Key = [${steps.keyDigits.join(' ')}] &nbsp;|&nbsp; ${steps.rows}×${steps.cols}</div>
+      </div>
+
+      <div class="rail-grid-wrap">
+        <div class="strip-title">مصفوفة تبديل الصفوف والأعمدة (<span dir="ltr">Row Transposition Grid</span>):</div>
+        <div class="rt-stage-wrap" dir="ltr">
+          <table class="rt-table">
+            <thead>
+              <tr>
+                <th class="rt-corner">Key</th>
+                ${keyHeaders}
+              </tr>
+            </thead>
+            <tbody>${gridRowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sdes-stage">
+        <div class="sdes-stage-header">
+          <div class="sdes-stage-title">
+            <span class="stage-num">↓</span>
+            <h3>${isEncrypt ? 'ترتيب قراءة الأعمدة لتشكيل النص المشفر' : 'ترتيب توزيع مقاطع النص المشفر على الأعمدة'}</h3>
+          </div>
+          <span class="badge badge-info">${steps.cols} أعمدة</span>
         </div>
         <div class="rail-slices-list">${slicesHtml}</div>
       </div>
@@ -2285,9 +2587,11 @@
     monoalphabetic: renderMonoalphabeticSteps,
     playfair: renderPlayfairSteps,
     vigenere: renderVigenereSteps,
+    autokey: renderAutokeySteps,
     hill: renderHillSteps,
     otp: renderOTPSteps,
     railfence: renderRailFenceSteps,
+    rowtransposition: renderRowTranspositionSteps,
     sdes: renderSDESSteps,
     aes_edu: renderAESSteps,
     rsa: renderRSASteps,
@@ -2373,6 +2677,9 @@
       } else {
         $('vaultEncOutput').textContent = base64;
       }
+      if (HomeFX && typeof HomeFX.triggerLockPulse === 'function') {
+        HomeFX.triggerLockPulse(false, resBox);
+      }
       showToast('تم تشفير الرسالة بنجاح عبر AES-256-GCM ✓');
     } catch (err) {
       resBox.classList.add('hidden');
@@ -2415,6 +2722,9 @@
       } else {
         $('vaultDecOutput').textContent = plaintext;
       }
+      if (HomeFX && typeof HomeFX.triggerLockPulse === 'function') {
+        HomeFX.triggerLockPulse(true, resBox);
+      }
       showToast('تم فك التشفير والتحقق من سلامة الرسالة ✓');
     } catch (err) {
       resBox.classList.add('hidden');
@@ -2452,18 +2762,40 @@
       });
     });
 
-    // Topbar Mode Tabs
+    // Topbar Mode Tabs (3 Unified Sections)
     $('tabAcademic').addEventListener('click', () => {
       switchMode('academic');
+      if (Sound) Sound.tick();
+    });
+    $('tabCryptanalysis').addEventListener('click', () => {
+      switchMode('cryptanalysis');
       if (Sound) Sound.tick();
     });
     $('tabVault').addEventListener('click', () => {
       switchMode('vault');
       if (Sound) Sound.tick();
     });
-    $('tabGame').addEventListener('click', () => {
-      switchMode('game');
-      if (Sound) Sound.tick();
+
+    // Cryptanalysis Hub 3 Inner Tabs
+    document.querySelectorAll('[data-hub-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.getAttribute('data-hub-tab');
+        if (t) {
+          switchHubTab(t);
+          if (Sound) Sound.tick();
+        }
+      });
+    });
+
+    // Privacy Vault 2 Inner Tabs (Message Vault vs Image Steganography)
+    document.querySelectorAll('[data-pv-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.getAttribute('data-pv-tab');
+        if (t) {
+          switchPrivacyTab(t);
+          if (Sound) Sound.tick();
+        }
+      });
     });
 
     // Mobile Hamburger Dropdown Menu (< 768px)
@@ -2562,6 +2894,12 @@
         if (curAlgo) applyAlgoLocalizedTexts(curAlgo);
         if (Stage && typeof Stage.refresh === 'function') Stage.refresh();
         if (Game && typeof Game.refreshLanguage === 'function') Game.refreshLanguage();
+        if (Cryptanalysis && typeof Cryptanalysis.refreshLanguage === 'function') {
+          Cryptanalysis.refreshLanguage();
+        }
+        if (Stego && typeof Stego.refreshLanguage === 'function') {
+          Stego.refreshLanguage();
+        }
         updatePlainStats();
       });
     }
@@ -2858,6 +3196,7 @@
     if (!decoded) return false;
 
     switchMode('vault');
+    switchPrivacyTab('messages');
     switchVaultTab('decrypt');
     $('vaultCipherInput').value = decoded;
     $('vaultDecPassInput').value = '';
