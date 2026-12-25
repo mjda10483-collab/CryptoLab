@@ -32,15 +32,15 @@
     const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
     return isDark
       ? {
-          primary: '58, 163, 174',    // #3AA3AE Data Tide Accent
-          secondary: '148, 214, 218', // #94D6DA Data Tide Glow
-          amber: '237, 248, 248',     // #EDF8F8 Ice Highlight
-          textAlpha: 0.44,
-          lineAlpha: 0.22,
+          primary: '225, 29, 72',     // #E11D48 Crimson Obsidian Accent
+          secondary: '148, 214, 218', // #94D6DA Shared Digital Cyan Link
+          amber: '185, 28, 28',       // #B91C1C Deep Crimson Glow
+          textAlpha: 0.42,
+          lineAlpha: 0.2,
         }
       : {
-          primary: '27, 107, 120',    // #1B6B78 Deep Teal Glass
-          secondary: '58, 163, 174',  // #3AA3AE Accent
+          primary: '27, 107, 120',    // #1B6B78 Data Tide Deep Teal
+          secondary: '58, 163, 174',  // #3AA3AE Data Tide Accent
           amber: '15, 59, 68',        // #0F3B44 Abyss Contrast
           textAlpha: 0.34,
           lineAlpha: 0.16,
@@ -712,7 +712,14 @@
       const amp = 22 + r * 8;
       const freq = 0.0042 + r * 0.0011;
       const speed = wavesState.phase * (1 + r * 0.22);
-      const colorRgb = r % 2 === 0 ? (isDark ? '58, 163, 174' : '27, 107, 120') : (isDark ? '148, 214, 218' : '58, 163, 174');
+      const colorRgb =
+        r % 2 === 0
+          ? isDark
+            ? '225, 29, 72'
+            : '27, 107, 120'
+          : isDark
+          ? '148, 214, 218'
+          : '58, 163, 174';
 
       // Subtle connecting wave strand
       ctx.beginPath();
@@ -924,12 +931,143 @@
   }
 
   /* =========================================================================
+   * 8. Subtle Winter Snow Engine (60fps Falling Flakes + Snow Caps Toggle)
+   * ========================================================================= */
+
+  const WINTER_KEY = 'cryptolab-winter';
+  const snowState = {
+    enabled: true,
+    canvas: null,
+    ctx: null,
+    width: 0,
+    height: 0,
+    dpr: 1,
+    flakes: [],
+    rafId: null,
+    active: false,
+  };
+
+  function createFlakes(count, w, h) {
+    const arr = [];
+    for (let i = 0; i < count; i++) {
+      arr.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.0 + Math.random() * 2.1,
+        vy: 0.28 + Math.random() * 0.55,
+        vx: (Math.random() - 0.5) * 0.22,
+        phase: Math.random() * Math.PI * 2,
+        sway: 0.25 + Math.random() * 0.45,
+        alpha: 0.28 + Math.random() * 0.52,
+      });
+    }
+    return arr;
+  }
+
+  function resizeSnowCanvas() {
+    if (!snowState.canvas) return;
+    snowState.dpr = Math.min(global.devicePixelRatio || 1, 2);
+    snowState.width = Math.max(320, global.innerWidth || 1280);
+    snowState.height = Math.max(320, global.innerHeight || 720);
+    snowState.canvas.width = Math.round(snowState.width * snowState.dpr);
+    snowState.canvas.height = Math.round(snowState.height * snowState.dpr);
+    snowState.ctx.setTransform(snowState.dpr, 0, 0, snowState.dpr, 0, 0);
+
+    const target = snowState.width < 640 ? 34 : 58;
+    if (snowState.flakes.length !== target) {
+      snowState.flakes = createFlakes(target, snowState.width, snowState.height);
+    }
+  }
+
+  function tickWinterSnow() {
+    if (!snowState.active || !snowState.ctx) return;
+    const { ctx, width: w, height: h, flakes } = snowState;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    ctx.clearRect(0, 0, w, h);
+
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      f.phase += 0.012;
+      f.y += f.vy;
+      f.x += f.vx + Math.sin(f.phase) * f.sway;
+
+      if (f.y > h + 6) {
+        f.y = -6;
+        f.x = Math.random() * w;
+      }
+      if (f.x < -8) f.x = w + 8;
+      else if (f.x > w + 8) f.x = -8;
+
+      const a = isLight ? f.alpha * 0.85 : f.alpha * 0.72;
+      ctx.fillStyle = isLight
+        ? `rgba(255, 255, 255, ${a.toFixed(3)})`
+        : `rgba(237, 248, 248, ${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    snowState.rafId = requestAnimationFrame(tickWinterSnow);
+  }
+
+  function setWinterEnabled(flag) {
+    snowState.enabled = Boolean(flag);
+    try {
+      localStorage.setItem(WINTER_KEY, snowState.enabled ? 'on' : 'off');
+    } catch (_) {}
+
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('winter-active', snowState.enabled);
+    }
+
+    if (snowState.canvas) {
+      snowState.canvas.style.display = snowState.enabled ? 'block' : 'none';
+    }
+
+    if (snowState.enabled && !prefersReducedMotion() && snowState.canvas && snowState.ctx) {
+      if (!snowState.active) {
+        snowState.active = true;
+        resizeSnowCanvas();
+        snowState.rafId = requestAnimationFrame(tickWinterSnow);
+      }
+    } else {
+      snowState.active = false;
+      if (snowState.rafId) {
+        cancelAnimationFrame(snowState.rafId);
+        snowState.rafId = null;
+      }
+      if (snowState.ctx) {
+        snowState.ctx.clearRect(0, 0, snowState.width, snowState.height);
+      }
+    }
+  }
+
+  function initWinterSnow() {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(WINTER_KEY);
+    } catch (_) {}
+    snowState.enabled = saved === 'off' ? false : true;
+
+    const canvas = document.getElementById('winterSnowCanvas');
+    if (canvas && canvas.getContext) {
+      snowState.canvas = canvas;
+      snowState.ctx = canvas.getContext('2d');
+      global.addEventListener('resize', () => {
+        if (snowState.active) resizeSnowCanvas();
+      }, { passive: true });
+    }
+    setWinterEnabled(snowState.enabled);
+  }
+
+  /* =========================================================================
    * Public API
    * ========================================================================= */
 
   CryptoLab.HomeFX = {
     init() {
       initQuietWaves();
+      initWinterSnow();
       initCanvas();
       initCustomCursor();
       initPortalCardTilt();
@@ -944,5 +1082,13 @@
     prefersReducedMotion,
     showPointCloudLoader,
     hidePointCloudLoader,
+    isWinterEnabled() {
+      return snowState.enabled;
+    },
+    setWinterEnabled,
+    toggleWinter() {
+      setWinterEnabled(!snowState.enabled);
+      return snowState.enabled;
+    },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

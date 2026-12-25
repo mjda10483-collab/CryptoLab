@@ -10203,3 +10203,428 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   CryptoLab v2.3 — Dual-Theme Identity + Winter Snow & Frosted Caps
+   • Dark Mode:  Crimson Obsidian (#06070A + #B91C1C / #E11D48 + Shared Cyan #3AA3AE/#94D6DA)
+   • Light Mode: Data Tide (#EDF8F8 + #3AA3AE / #94D6DA)
+   • Winter FX:  Subtle 60fps Falling Snow + Sculpted Frosted Snow Caps
+   ========================================================================== */
+
+/* 1. Crimson Obsidian Dark Mode Tokens & Ambient Glowing Red-Crimson Orbs */
+[data-theme="dark"] {
+  --bg-app: #06070A;
+  --accent-primary: #E11D48;
+  --accent-primary-hover: #FB7185;
+  --accent-primary-soft: rgba(225, 29, 72, 0.22);
+  /* Shared digital cyan bridge across both themes */
+  --accent-secondary: #94D6DA;
+  --accent-secondary-soft: rgba(58, 163, 174, 0.2);
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(225, 29, 72, 0.42);
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --shadow-focus: 0 0 0 3px rgba(225, 29, 72, 0.34);
+}
+
+[data-theme="dark"],
+[data-theme="dark"] body {
+  background: #06070A !important;
+}
+
+[data-theme="dark"] .ambient-mesh-bg {
+  background: radial-gradient(circle at 50% 45%, #12070B 0%, #06070A 72%);
+}
+
+[data-theme="dark"] .mesh-orb-1 {
+  background: radial-gradient(circle, rgba(185, 28, 28, 0.78) 0%, rgba(225, 29, 72, 0.34) 50%, transparent 74%);
+}
+
+[data-theme="dark"] .mesh-orb-2 {
+  background: radial-gradient(circle, rgba(225, 29, 72, 0.66) 0%, rgba(185, 28, 28, 0.28) 48%, transparent 74%);
+}
+
+[data-theme="dark"] .mesh-orb-3 {
+  background: radial-gradient(circle, rgba(185, 28, 28, 0.56) 0%, rgba(58, 163, 174, 0.18) 54%, transparent 76%);
+}
+
+[data-theme="dark"] .mesh-orb-4 {
+  background: radial-gradient(circle, rgba(58, 163, 174, 0.24) 0%, rgba(148, 214, 218, 0.1) 46%, transparent 72%);
+}
+
+/* Crimson Obsidian Brand, Active Tabs, Primary Buttons & Welcome Hero */
+[data-theme="dark"] .brand-logo {
+  background: linear-gradient(135deg, #B91C1C, #E11D48);
+  box-shadow: 0 6px 20px rgba(225, 29, 72, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.38);
+}
+
+[data-theme="dark"] .profile-trigger-btn {
+  border-color: rgba(225, 29, 72, 0.52);
+  background: linear-gradient(145deg, rgba(185, 28, 28, 0.42), rgba(15, 10, 14, 0.72));
+  color: #94D6DA;
+  box-shadow: 0 4px 16px rgba(225, 29, 72, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.34);
+}
+
+[data-theme="dark"] .topbar.topbar-minimal .mode-tab.active {
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.42), rgba(185, 28, 28, 0.22)) !important;
+  border-color: rgba(251, 113, 133, 0.46) !important;
+  color: #F8FAFC !important;
+}
+
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-accent,
+[data-theme="dark"] .lab-tab-btn.active,
+[data-theme="dark"] .hub-tab-btn.active,
+[data-theme="dark"] .pv-tab-btn.active,
+[data-theme="dark"] .vault-tab.active {
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.78), rgba(185, 28, 28, 0.64)) !important;
+  border: 1px solid rgba(251, 113, 133, 0.58) !important;
+  color: #F8FAFC !important;
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.5),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+    0 12px 28px rgba(225, 29, 72, 0.36) !important;
+}
+
+[data-theme="dark"] .btn-primary:hover,
+[data-theme="dark"] .btn-accent:hover {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.85), rgba(185, 28, 28, 0.72)) !important;
+}
+
+[data-theme="dark"] .home-ambient-glow {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(225, 29, 72, 0.28), transparent 48%),
+    radial-gradient(circle at 50% 68%, rgba(58, 163, 174, 0.14), transparent 54%);
+}
+
+[data-theme="dark"] .welcome-emblem {
+  color: #94D6DA;
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.28), rgba(185, 28, 28, 0.14));
+  border-color: rgba(251, 113, 133, 0.42);
+  box-shadow: 0 14px 36px -10px rgba(225, 29, 72, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.36);
+}
+
+[data-theme="dark"] .welcome-portal .home-giant-logo {
+  background: linear-gradient(115deg, #F8FAFC 0%, #FDA4AF 32%, #E11D48 64%, #94D6DA 100%);
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 28px rgba(225, 29, 72, 0.44));
+}
+
+[data-theme="dark"] .welcome-card:hover,
+[data-theme="dark"] .quick-algo-card:hover {
+  border-color: rgba(251, 113, 133, 0.54) !important;
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.48),
+    0 24px 48px -14px rgba(225, 29, 72, 0.34) !important;
+}
+
+[data-theme="dark"] .welcome-card-icon {
+  background: rgba(225, 29, 72, 0.2);
+  color: #FDA4AF;
+  border-color: rgba(251, 113, 133, 0.34);
+}
+
+[data-theme="dark"] .tb-peeker {
+  --tb-fill: #0B0B10;
+  --tb-paw-fill: #181116;
+  --tb-stroke: #94D6DA;
+  --tb-eye: #F8FAFC;
+}
+
+/* 2. Full-Screen Profile: Crimson Obsidian Dark Mode (Robot + Glowing Red Backdrop + Cyan Visor Bridge) */
+[data-theme="dark"] .profile-fullscreen-overlay {
+  background: #06070A !important;
+}
+
+[data-theme="dark"] .profile-fs-backdrop {
+  background:
+    radial-gradient(circle at 26% 48%, rgba(185, 28, 28, 0.58), transparent 52%),
+    radial-gradient(circle at 74% 38%, rgba(225, 29, 72, 0.44), transparent 48%),
+    radial-gradient(circle at 52% 92%, rgba(58, 163, 174, 0.2), transparent 50%),
+    linear-gradient(155deg, #040507 0%, #06070A 50%, #12060A 100%) !important;
+}
+
+[data-theme="dark"] .pfs-orb-1 {
+  background: radial-gradient(circle, rgba(225, 29, 72, 0.54), transparent 72%);
+}
+
+[data-theme="dark"] .pfs-orb-2 {
+  background: radial-gradient(circle, rgba(185, 28, 28, 0.48), rgba(225, 29, 72, 0.24) 50%, transparent 74%);
+}
+
+[data-theme="dark"] .pfs-orb-3 {
+  background: radial-gradient(circle, rgba(58, 163, 174, 0.28), transparent 74%);
+}
+
+[data-theme="dark"] .profile-fullscreen-stage .robot-aura-glow {
+  background: radial-gradient(circle, rgba(225, 29, 72, 0.52) 0%, rgba(185, 28, 28, 0.22) 44%, transparent 72%);
+}
+
+[data-theme="dark"] .profile-fullscreen-stage .profile-robot-img {
+  filter: drop-shadow(0 24px 48px rgba(225, 29, 72, 0.42));
+}
+
+/* Graceful CSS crimson fallback if robot-crimson.png ever fails to load */
+.profile-robot-img.is-crimson-fallback {
+  filter: hue-rotate(155deg) saturate(1.85) contrast(1.08) drop-shadow(0 24px 48px rgba(225, 29, 72, 0.5)) !important;
+}
+
+/* Shared Cyan Digital Visor HUD & Live Optical Eye-Tracking Dots */
+.visor-eye-track {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 3px;
+  transition: transform 90ms linear;
+}
+
+.visor-eye-dot {
+  width: 6px;
+  height: 4px;
+  border-radius: 999px;
+  background: #EDF8F8;
+  box-shadow: 0 0 8px #94D6DA, 0 0 14px #3AA3AE;
+}
+
+[data-theme="dark"] .profile-fullscreen-stage .profile-avatar-opt.is-selected,
+[data-theme="dark"] .profile-fullscreen-stage .profile-badge-chip.is-unlocked {
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.54), rgba(185, 28, 28, 0.3)) !important;
+  border-color: rgba(251, 113, 133, 0.64) !important;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.45), 0 0 18px rgba(225, 29, 72, 0.38);
+}
+
+[data-theme="dark"] .profile-fullscreen-stage .profile-rank-bar-fill {
+  background: linear-gradient(90deg, #B91C1C, #E11D48, #94D6DA);
+}
+
+[data-theme="dark"] .pendant-shade {
+  background: linear-gradient(180deg, #991B1B, #450A0A);
+  border-color: rgba(251, 113, 133, 0.45);
+}
+
+[data-theme="dark"] .lamp-cord-knob {
+  fill: #E11D48;
+  stroke: #F8FAFC;
+  filter: drop-shadow(0 2px 8px rgba(225, 29, 72, 0.65));
+}
+
+/* 3. Winter Snow & Sculpted Frosted Caps (Active when html.winter-active is set) */
+.winter-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1;
+  display: block;
+}
+
+html:not(.winter-active) .winter-snow-canvas {
+  display: none !important;
+}
+
+/* Subtle, realistic sculpted frosted snow caps resting along top rims (zero text obstruction) */
+html.winter-active .welcome-card,
+html.winter-active .btn-primary,
+html.winter-active .story-banner,
+html.winter-active .profile-fullscreen-stage .profile-identity-panel.liquid-glass-panel {
+  position: relative;
+}
+
+html.winter-active .topbar.topbar-minimal::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 26px;
+  right: 26px;
+  height: 9px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 4;
+  background:
+    radial-gradient(ellipse 18% 100% at 14% 0%, rgba(255, 255, 255, 0.88) 0%, rgba(237, 248, 248, 0.32) 60%, transparent 100%),
+    radial-gradient(ellipse 22% 100% at 48% 0%, rgba(255, 255, 255, 0.92) 0%, rgba(237, 248, 248, 0.36) 62%, transparent 100%),
+    radial-gradient(ellipse 19% 100% at 84% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(237, 248, 248, 0.3) 60%, transparent 100%);
+  filter: drop-shadow(0 2px 5px rgba(255, 255, 255, 0.38));
+}
+
+html.winter-active .welcome-card::after,
+html.winter-active .story-banner::after,
+html.winter-active .profile-fullscreen-stage .profile-identity-panel.liquid-glass-panel::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 16px;
+  right: 16px;
+  height: 11px;
+  border-radius: 14px 14px 50% 50%;
+  pointer-events: none;
+  z-index: 5;
+  background:
+    radial-gradient(ellipse 28% 95% at 20% 0%, rgba(255, 255, 255, 0.86) 0%, rgba(237, 248, 248, 0.28) 65%, transparent 100%),
+    radial-gradient(ellipse 32% 100% at 58% 0%, rgba(255, 255, 255, 0.9) 0%, rgba(237, 248, 248, 0.32) 65%, transparent 100%),
+    radial-gradient(ellipse 24% 85% at 88% 0%, rgba(255, 255, 255, 0.82) 0%, rgba(237, 248, 248, 0.24) 62%, transparent 100%);
+  filter: drop-shadow(0 2px 6px rgba(255, 255, 255, 0.32));
+}
+
+html.winter-active .btn-primary::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 14px;
+  right: 14px;
+  height: 6px;
+  border-radius: 999px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 35% 100% at 28% 0%, rgba(255, 255, 255, 0.88) 0%, rgba(237, 248, 248, 0.28) 70%, transparent 100%),
+    radial-gradient(ellipse 32% 100% at 74% 0%, rgba(255, 255, 255, 0.84) 0%, rgba(237, 248, 248, 0.24) 70%, transparent 100%);
+}
+
+[data-theme="light"] .topbar.topbar-minimal::before,
+[data-theme="light"] .welcome-card::after,
+[data-theme="light"] .story-banner::after,
+[data-theme="light"] .profile-fullscreen-stage .profile-identity-panel.liquid-glass-panel::after {
+  filter: drop-shadow(0 2px 5px rgba(58, 163, 174, 0.25));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-snow-canvas {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   CryptoLab v2.3.1 — Stacking Context, High-Legibility Dropdowns & Safe Top Padding
+   ========================================================================== */
+
+/* 1. Pin Floating Pill Navbar at Viewport Top with Highest Z-Index (9999) */
+.topbar.topbar-minimal {
+  position: fixed !important;
+  top: 12px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: calc(100% - 24px) !important;
+  max-width: 1320px !important;
+  margin: 0 !important;
+  z-index: 9999 !important;
+}
+
+/* 2. High-Contrast, Opaque-Enough Frosted Glass for Settings & Mobile Dropdowns */
+.settings-popover {
+  z-index: 9999 !important;
+  background: rgba(10, 22, 26, 0.88) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.6),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.28) !important;
+  color: #F8FAFC !important;
+}
+
+.settings-popover .settings-pop-row,
+.settings-popover .settings-pop-head,
+.settings-popover .settings-pop-sublabel {
+  color: #F8FAFC;
+}
+
+.settings-popover .settings-pop-head,
+.settings-popover .settings-pop-sublabel {
+  color: rgba(226, 232, 240, 0.72);
+}
+
+.settings-popover .settings-row-pill {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #EDF8F8;
+}
+
+[data-theme="light"] .settings-popover {
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border: 1px solid rgba(15, 59, 68, 0.14) !important;
+  box-shadow:
+    0 20px 50px rgba(7, 26, 30, 0.22),
+    inset 0 1px 1px #ffffff !important;
+  color: #071A1E !important;
+}
+
+[data-theme="light"] .settings-popover .settings-pop-row {
+  color: #071A1E;
+}
+
+[data-theme="light"] .settings-popover .settings-pop-head,
+[data-theme="light"] .settings-popover .settings-pop-sublabel {
+  color: #2F5C66;
+}
+
+[data-theme="light"] .settings-popover .settings-row-pill {
+  background: rgba(15, 59, 68, 0.08);
+  border-color: rgba(15, 59, 68, 0.14);
+  color: #0F3B44;
+}
+
+.mobile-nav-dropdown {
+  z-index: 9998 !important;
+  background: rgba(10, 22, 26, 0.92) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6) !important;
+}
+
+[data-theme="light"] .mobile-nav-dropdown {
+  background: rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 20px 50px rgba(7, 26, 30, 0.22) !important;
+}
+
+/* Keep full-screen overlays (Profile Modal, About Dev Modal, Loader) above fixed navbar when open */
+.profile-fullscreen-overlay,
+.dev-modal-overlay,
+.point-cloud-loader {
+  z-index: 10050 !important;
+}
+
+/* 3. Safe Top Clearance (96px) beneath Fixed Floating Navbar across ALL Views */
+.view-container {
+  padding-top: 96px !important;
+  box-sizing: border-box;
+}
+
+.welcome-portal {
+  padding-top: 96px !important;
+}
+
+.academic-layout .sidebar {
+  margin-top: 0 !important;
+  height: calc(100% - 14px) !important;
+}
+
+.workspace-inner,
+.academic-picker-view {
+  padding-top: 8px !important;
+}
+
+/* Presenter mode hides navbar nicely or keeps clean top padding */
+.presenter-mode .view-container {
+  padding-top: 92px !important;
+}
+
+@media (max-width: 767px) {
+  .topbar.topbar-minimal {
+    top: 8px !important;
+    width: calc(100% - 16px) !important;
+  }
+  .view-container,
+  .welcome-portal {
+    padding-top: 82px !important;
+  }
+}

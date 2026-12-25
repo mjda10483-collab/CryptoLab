@@ -158,6 +158,19 @@
     if (label) label.textContent = isOn ? tr('soundOn', null, 'الصوت') : tr('soundOff', null, 'صامت');
   }
 
+  function syncWinterUI() {
+    const isOn = HomeFX && typeof HomeFX.isWinterEnabled === 'function' ? HomeFX.isWinterEnabled() : true;
+    const btn = $('winterToggleBtn');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(isOn));
+      btn.classList.toggle('is-active', isOn);
+    }
+    const label = $('winterLabel');
+    if (label) {
+      label.textContent = isOn ? tr('winterOn', null, 'مفعّل') : tr('winterOff', null, 'متوقف');
+    }
+  }
+
   function setPresenterMode(enabled) {
     state.presenterMode = Boolean(enabled);
     $('appShell').classList.toggle('presenter-mode', state.presenterMode);
@@ -3157,6 +3170,18 @@
       }
     });
 
+    // Winter Snow & Frost Toggle (Settings Popover)
+    const winterBtn = $('winterToggleBtn');
+    if (winterBtn) {
+      winterBtn.addEventListener('click', () => {
+        if (HomeFX && typeof HomeFX.toggleWinter === 'function') {
+          HomeFX.toggleWinter();
+          syncWinterUI();
+          if (Sound) Sound.tick();
+        }
+      });
+    }
+
     // Academic Details Expand / Collapse Toggle
     $('toggleDetailsBtn').addEventListener('click', () => {
       const card = $('infoCardCollapsible');
@@ -3192,6 +3217,7 @@
       I18n.onChange(() => {
         applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
         syncSoundUI();
+        syncWinterUI();
         setPresenterMode(state.presenterMode);
         renderSidebar();
         renderQuickAlgorithmGrids();
@@ -3633,6 +3659,7 @@
     }
     if (HomeFX) {
       HomeFX.init();
+      syncWinterUI();
     }
     if (Profile) {
       Profile.init();

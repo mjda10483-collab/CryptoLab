@@ -102,7 +102,8 @@
   }
 
   let data = getDefaultData();
-  let robot3d = null;
+  let visorStreamTimer = null;
+  let visorGrantTimer = null;
   let isOpen = false;
   let initialized = false;
 
@@ -279,6 +280,29 @@
     }
   }
 
+  function syncRobotThemeAsset() {
+    const img = document.getElementById('profileRobotImg');
+    if (!img) return;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const targetSrc = isLight
+      ? './assets/robot-datatide.png?v=2.3.0'
+      : './assets/robot-crimson.png?v=2.3.0';
+
+    img.classList.remove('is-crimson-fallback');
+    img.onerror = () => {
+      // Graceful fallback to turquoise robot + crimson filter if robot-crimson.png is unavailable
+      if (!isLight && !img.dataset.fallbackApplied) {
+        img.dataset.fallbackApplied = '1';
+        img.src = './assets/robot-datatide.png?v=2.3.0';
+        img.classList.add('is-crimson-fallback');
+      }
+    };
+    img.dataset.fallbackApplied = '';
+    if (img.getAttribute('src') !== targetSrc) {
+      img.setAttribute('src', targetSrc);
+    }
+  }
+
   function syncLampVisualState() {
     const modal = document.getElementById('profileModal');
     const card = document.getElementById('profileIdentityPanel');
@@ -289,20 +313,21 @@
     if (card) {
       card.classList.toggle('lamp-is-on', isLight);
     }
+    syncRobotThemeAsset();
     const hint = document.getElementById('lampStatusText');
     if (hint) {
       const l = lang();
       hint.textContent = isLight
         ? l === 'en'
-          ? 'Light ON — Pull to Dim'
+          ? 'Data Tide Light — Pull for Crimson Dark'
           : l === 'fr'
-          ? 'Clair — Tirez'
-          : 'نهاري — اسحب للإطفاء'
+          ? 'Clair Data Tide — Tirez pour Sombre'
+          : 'نهاري فيروزي — اسحب للوضع الليلي'
         : l === 'en'
-        ? 'Pull for Light'
+        ? 'Crimson Dark — Pull for Light'
         : l === 'fr'
-        ? 'Tirez pour éclairer'
-        : 'اسحب للإضاءة';
+        ? 'Sombre Carmin — Tirez pour Clair'
+        : 'ليلي قرمزي — اسحب للنهاري';
     }
   }
 
@@ -320,38 +345,104 @@
   }
 
   /* =========================================================================
-   * Real-Time 3D Robot Controller Bridge (Mouse Eye/Head Tracking + Visor HUD)
+   * Dual-Theme Interactive Robot: 3D Mouse Tilt + Optical Eye Tracking + Visor HUD
    * ========================================================================= */
 
-  function ensureRobot3D() {
-    if (robot3d) return robot3d;
-    const canvas = document.getElementById('robot3dCanvas');
-    if (canvas && CryptoLab.Robot3D && typeof CryptoLab.Robot3D.create === 'function') {
-      robot3d = CryptoLab.Robot3D.create(canvas);
-    }
-    return robot3d;
+  function syncVisorIdentity(nameStr) {
+    const idEl = document.getElementById('robotVisorId');
+    if (!idEl) return;
+    const clean = (nameStr || '').trim().toUpperCase();
+    idEl.textContent = clean ? `ID: ${clean}` : 'ID: ANONYMOUS';
   }
 
-  function syncVisorIdentity(nameStr) {
-    const r = ensureRobot3D();
-    if (r) r.setUserId(nameStr);
+  function randomCipherStream() {
+    const chars = '01A7F9C3E5⊕#X';
+    let s = '';
+    for (let i = 0; i < 14; i++) {
+      s += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return s;
   }
 
   function activateVisorReveal(isGranted) {
-    const r = ensureRobot3D();
+    const visor = document.getElementById('robotVisorOverlay');
+    const streamEl = document.getElementById('robotVisorStream');
+    const grantEl = document.getElementById('robotVisorGranted');
+    if (!visor) return;
+
+    visor.classList.add('is-revealed');
+    visor.classList.remove('is-scanning');
+    void visor.offsetWidth;
+    visor.classList.add('is-scanning');
+
     const nameInput = document.getElementById('profileNameInput');
-    if (r) {
-      r.setUserId(nameInput ? nameInput.value : data.name);
-      r.triggerScan(Boolean(isGranted));
+    syncVisorIdentity(nameInput ? nameInput.value : data.name);
+
+    clearInterval(visorStreamTimer);
+    if (streamEl) {
+      streamEl.textContent = randomCipherStream();
+      visorStreamTimer = setInterval(() => {
+        if (!isOpen) {
+          clearInterval(visorStreamTimer);
+          return;
+        }
+        streamEl.textContent = randomCipherStream();
+      }, 150);
+    }
+
+    if (isGranted && grantEl) {
+      visor.classList.add('is-granted');
+      clearTimeout(visorGrantTimer);
+      visorGrantTimer = setTimeout(() => {
+        visor.classList.remove('is-granted');
+      }, 1900);
     }
   }
 
   function deactivateVisorReveal() {
-    if (robot3d) robot3d.clearVisor();
+    const visor = document.getElementById('robotVisorOverlay');
+    if (!visor) return;
+    if (visor.classList.contains('is-granted')) return;
+    clearInterval(visorStreamTimer);
+    visor.classList.remove('is-revealed', 'is-scanning');
   }
 
   function initRobot25DTilt() {
-    ensureRobot3D();
+    const rig = document.getElementById('profileRobotRig');
+    const eyes = document.getElementById('visorEyeTrack');
+    if (!rig) return;
+
+    const reduced =
+      CryptoLab.HomeFX &&
+      typeof CryptoLab.HomeFX.prefersReducedMotion === 'function' &&
+      CryptoLab.HomeFX.prefersReducedMotion();
+    if (reduced) return;
+
+    // Global mouse tracking while profile is open so the robot smoothly turns & eyes track cursor!
+    global.addEventListener(
+      'pointermove',
+      (e) => {
+        if (!isOpen || e.pointerType === 'touch') return;
+        const rect = rig.getBoundingClientRect();
+        if (!rect.width) return;
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.45;
+        const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / Math.max(260, global.innerWidth * 0.45)));
+        const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / Math.max(220, global.innerHeight * 0.45)));
+        const rotY = nx * 18;
+        const rotX = -ny * 13;
+        rig.style.transform = `perspective(960px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translate3d(${(nx * 6).toFixed(1)}px, ${(ny * 4).toFixed(1)}px, 14px)`;
+        if (eyes) {
+          eyes.style.transform = `translate3d(${(nx * 7).toFixed(1)}px, ${(ny * 5).toFixed(1)}px, 0)`;
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('mouseleave', () => {
+      rig.style.transform = '';
+      if (eyes) eyes.style.transform = '';
+    });
   }
 
   /* =========================================================================
@@ -499,17 +590,12 @@
     isOpen = Boolean(flag);
     modal.classList.toggle('hidden', !isOpen);
     modal.style.display = isOpen ? 'block' : 'none';
-    const r = ensureRobot3D();
     if (isOpen) {
       modal.scrollTop = 0;
       renderAll();
-      if (r) {
-        r.start();
-        r.setUserId(data.name);
-        r.triggerScan(false);
-      }
+      activateVisorReveal(false);
     } else {
-      if (r) r.stop();
+      clearInterval(visorStreamTimer);
       deactivateVisorReveal();
     }
   }
