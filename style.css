@@ -7942,33 +7942,51 @@ button.ribbon-chip.is-clickable:hover {
    (#071A1E / #0F3B44 / #1B6B78 / #3AA3AE / #94D6DA / #EDF8F8)
    ========================================================================== */
 
-/* 1. Global Quiet Waves of Data Canvas (Layered behind 3D Liquid Glass) */
-.app-shell {
-  position: relative;
+/* 1. Global Quiet Waves of Data Canvas (Fixed behind entire app, z-index: -1, never pushes layout) */
+html,
+body {
   background:
     radial-gradient(circle at 16% 12%, rgba(58, 163, 174, 0.14), transparent 44%),
     radial-gradient(circle at 86% 84%, rgba(27, 107, 120, 0.2), transparent 48%),
     linear-gradient(165deg, #071A1E 0%, #0A252B 52%, #0F3B44 100%);
+  background-attachment: fixed;
 }
 
-[data-theme="light"] .app-shell {
+[data-theme="light"],
+[data-theme="light"] body {
   background:
     radial-gradient(circle at 18% 12%, rgba(148, 214, 218, 0.36), transparent 46%),
     radial-gradient(circle at 84% 86%, rgba(58, 163, 174, 0.16), transparent 48%),
     linear-gradient(165deg, #EDF8F8 0%, #E2F2F3 55%, #D7ECEE 100%);
+  background-attachment: fixed;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  padding-top: 0;
+  margin-top: 0;
 }
 
 .data-waves-canvas {
   position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;
   opacity: 0.92;
+  display: block;
 }
 
-.topbar,
+.topbar {
+  position: sticky;
+  top: 0;
+  margin-top: 0;
+  z-index: 60;
+}
+
 .view-container,
 .app-footer {
   position: relative;
@@ -8220,8 +8238,52 @@ button.ribbon-chip.is-clickable:hover {
   height: 100%;
 }
 
-/* 4. Split-Screen Local Profile Liquid Glass Modal */
+/* 4. Split-Screen Local Profile Liquid Glass Modal (Fixed overlay, hidden by default) */
+.glass-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 6100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.glass-modal.hidden {
+  display: none !important;
+}
+
+.glass-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 14, 17, 0.66);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(7, 26, 30, 0.56);
+  border: 1px solid rgba(148, 214, 218, 0.28);
+  color: #EDF8F8;
+  font-size: 0.95rem;
+}
+
+[data-theme="light"] .modal-close-btn {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(15, 59, 68, 0.16);
+  color: #071A1E;
+}
+
 .profile-modal-card {
+  position: relative;
+  z-index: 2;
   width: min(940px, calc(100vw - 28px));
   max-height: calc(100vh - 34px);
   overflow-y: auto;
@@ -8827,11 +8889,11 @@ button.ribbon-chip.is-clickable:hover {
   color: var(--danger);
 }
 
-/* 5. 3D Particle Point Cloud Loader Overlay */
+/* 5. 3D Particle Point Cloud Loader Overlay (Fixed overlay, hidden by default) */
 .point-cloud-loader {
   position: fixed;
   inset: 0;
-  z-index: 2200;
+  z-index: 6200;
   display: grid;
   place-items: center;
   background: rgba(7, 26, 30, 0.54);
@@ -8840,6 +8902,10 @@ button.ribbon-chip.is-clickable:hover {
   pointer-events: none;
   opacity: 1;
   transition: opacity 240ms ease;
+}
+
+.point-cloud-loader.hidden {
+  display: none !important;
 }
 
 .point-cloud-loader.is-fading {

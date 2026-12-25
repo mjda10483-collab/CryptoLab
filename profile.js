@@ -535,6 +535,7 @@
     if (!modal) return;
     isOpen = Boolean(flag);
     modal.classList.toggle('hidden', !isOpen);
+    modal.style.display = isOpen ? 'flex' : 'none';
     if (isOpen) {
       renderAll();
       // Brief welcome visor scan on open

@@ -851,54 +851,76 @@
   }
 
   function showPointCloudLoader(labelText, durationMs) {
-    if (prefersReducedMotion()) return;
-    if (!pcState.overlay) {
-      pcState.overlay = document.getElementById('pointCloudLoader');
-      pcState.canvas = document.getElementById('pointCloudCanvas');
-      pcState.labelEl = document.getElementById('pointCloudLabel');
-      if (pcState.canvas && pcState.canvas.getContext) {
-        const dpr = Math.min(global.devicePixelRatio || 1, 2);
-        pcState.canvas.width = 220 * dpr;
-        pcState.canvas.height = 220 * dpr;
-        pcState.ctx = pcState.canvas.getContext('2d');
-        pcState.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        pcState.points = buildSpherePoints(130);
+    if (prefersReducedMotion()) {
+      hidePointCloudLoader(true);
+      return;
+    }
+    try {
+      if (!pcState.overlay) {
+        pcState.overlay = document.getElementById('pointCloudLoader');
+        pcState.canvas = document.getElementById('pointCloudCanvas');
+        pcState.labelEl = document.getElementById('pointCloudLabel');
+        if (pcState.canvas && pcState.canvas.getContext) {
+          const dpr = Math.min(global.devicePixelRatio || 1, 2);
+          pcState.canvas.width = 220 * dpr;
+          pcState.canvas.height = 220 * dpr;
+          pcState.ctx = pcState.canvas.getContext('2d');
+          pcState.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          pcState.points = buildSpherePoints(130);
+        }
       }
-    }
-    if (!pcState.overlay || !pcState.ctx) return;
+      if (!pcState.overlay || !pcState.ctx) {
+        hidePointCloudLoader(true);
+        return;
+      }
 
-    if (pcState.labelEl && labelText) {
-      pcState.labelEl.textContent = labelText;
-    }
+      if (pcState.labelEl && labelText) {
+        pcState.labelEl.textContent = labelText;
+      }
 
-    clearTimeout(pcState.hideTimer);
-    pcState.overlay.classList.remove('hidden', 'is-fading');
-    if (!pcState.active) {
-      pcState.active = true;
-      pcState.rafId = requestAnimationFrame(tickPointCloud);
-    }
+      clearTimeout(pcState.hideTimer);
+      clearTimeout(pcState.fadeTimer);
+      pcState.overlay.style.display = 'grid';
+      pcState.overlay.classList.remove('hidden', 'is-fading');
+      if (!pcState.active) {
+        pcState.active = true;
+        pcState.rafId = requestAnimationFrame(tickPointCloud);
+      }
 
-    const ms = typeof durationMs === 'number' ? durationMs : 580;
-    pcState.hideTimer = setTimeout(() => {
-      hidePointCloudLoader();
-    }, ms);
+      const ms = Math.min(1200, Math.max(220, typeof durationMs === 'number' ? durationMs : 520));
+      pcState.hideTimer = setTimeout(() => {
+        hidePointCloudLoader(false);
+      }, ms);
+    } catch (_) {
+      hidePointCloudLoader(true);
+    }
   }
 
-  function hidePointCloudLoader() {
-    if (!pcState.overlay) return;
+  function hidePointCloudLoader(immediate) {
+    const overlay = pcState.overlay || document.getElementById('pointCloudLoader');
     clearTimeout(pcState.hideTimer);
-    pcState.overlay.classList.add('is-fading');
-    setTimeout(() => {
+    clearTimeout(pcState.fadeTimer);
+
+    const finalizeHide = () => {
       pcState.active = false;
       if (pcState.rafId) {
         cancelAnimationFrame(pcState.rafId);
         pcState.rafId = null;
       }
-      if (pcState.overlay) {
-        pcState.overlay.classList.add('hidden');
-        pcState.overlay.classList.remove('is-fading');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('is-fading');
+        overlay.style.display = 'none';
       }
-    }, 240);
+    };
+
+    if (!overlay || immediate) {
+      finalizeHide();
+      return;
+    }
+
+    overlay.classList.add('is-fading');
+    pcState.fadeTimer = setTimeout(finalizeHide, 240);
   }
 
   /* =========================================================================
