@@ -6635,3 +6635,412 @@ button.ribbon-chip.is-clickable:hover {
     padding: 3px 8px;
   }
 }
+
+
+/* ==========================================================================
+   Phase 12: Unified 2-Tab Academic Lab, Paper-and-Pencil Manual Guide
+   & Enhanced Save-as-PDF (Live Steps + Manual Formula Summary)
+   ========================================================================== */
+
+.unified-algo-header {
+  gap: 16px;
+}
+
+.unified-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab-two-tabs {
+  margin-bottom: 16px;
+}
+
+.lab-flow-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lab-step-card {
+  width: 100%;
+}
+
+.lab-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lab-section-title h2 {
+  margin: 0;
+  font-size: 1.04rem;
+}
+
+.lab-seq-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--accent-primary);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.lab-seq-badge.is-sm {
+  width: 22px;
+  height: 22px;
+  font-size: 0.74rem;
+}
+
+.inputs-grid-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.playback-bar.inline-playback {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+/* ==================== Paper & Pencil Manual Guide (4 Clean Cards) ==================== */
+.mg-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mg-card-formula,
+.mg-card-cheat {
+  grid-column: span 2;
+}
+
+.mg-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mg-card-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-primary-soft);
+  font-size: 1.08rem;
+  flex-shrink: 0;
+}
+
+.mg-card-head h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  color: var(--text-primary);
+}
+
+.mg-idea-text {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  line-height: 1.7;
+}
+
+.mg-formula-box {
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  border: 1.5px solid var(--accent-primary);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--accent-primary);
+  text-align: center;
+  overflow-x: auto;
+}
+
+.mg-step-list {
+  margin: 0;
+  padding-inline-start: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.91rem;
+  line-height: 1.65;
+}
+
+.mg-step-list li::marker {
+  color: var(--accent-primary);
+  font-weight: 800;
+}
+
+/* Exam Cheat Sheet Reference Blocks */
+.mg-ref-block {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mg-ref-title {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--accent-secondary);
+  letter-spacing: 0.03em;
+}
+
+.mg-ref-note {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.mg-az-strip {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mg-az-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 2px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+}
+
+.mg-az-cell span {
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+
+.mg-az-cell small {
+  font-size: 0.68rem;
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+
+.mg-inv-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mg-inv-chip {
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.mg-inv-chip strong {
+  color: var(--accent-primary);
+}
+
+.mg-rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.mg-rule-item strong {
+  color: var(--text-primary);
+}
+
+.mg-perm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+
+.mg-perm-grid > div {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.mg-sbox-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mg-mini-sbox {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.mg-mini-sbox-title {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--accent-primary);
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.mg-mini-sbox table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-align: center;
+}
+
+.mg-mini-sbox th,
+.mg-mini-sbox td {
+  border: 1px solid var(--border-subtle);
+  padding: 3px;
+}
+
+.mg-mini-sbox th {
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+}
+
+.mg-tips-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mg-tip {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.mg-tip.is-pro {
+  background: var(--success-soft);
+  border: 1px solid rgba(5, 150, 105, 0.28);
+  color: var(--text-primary);
+}
+
+.mg-tip.is-con {
+  background: var(--warning-soft);
+  border: 1px solid rgba(180, 83, 9, 0.28);
+  color: var(--text-primary);
+}
+
+/* Print-Only Manual Formula Summary (Hidden on Screen, Printed in PDF) */
+.print-only-summary {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .inputs-grid-2col,
+  .mg-cards-grid,
+  .mg-sbox-pair,
+  .mg-tips-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .mg-card-formula,
+  .mg-card-cheat {
+    grid-column: auto;
+  }
+
+  .mg-az-strip {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+/* Enhanced Save-as-PDF Layout: Live Steps + Manual Formula Summary */
+@media print {
+  .lab-two-tabs,
+  .unified-header-actions,
+  #stageVisualPanel,
+  #stagePlaybackBar,
+  .actions-bar,
+  .caesar-slider-wrap,
+  #labPanelManual {
+    display: none !important;
+  }
+
+  #labPanelInteractive {
+    display: flex !important;
+  }
+
+  .print-only-summary {
+    display: block !important;
+    margin-top: 18px;
+    padding: 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .pdf-manual-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 6px;
+  }
+
+  .pdf-manual-head h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: #0f172a;
+  }
+
+  .pdf-manual-idea {
+    margin: 0 0 10px;
+    font-size: 0.88rem;
+    color: #334155;
+  }
+
+  .pdf-manual-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    font-size: 0.84rem;
+    margin-bottom: 10px;
+  }
+
+  .pdf-manual-cols ol {
+    margin: 6px 0 0;
+    padding-inline-start: 18px;
+  }
+}

@@ -417,14 +417,14 @@
             </button>
           </div>
 
-          <!-- Historical Story Banner + Header Controls -->
-          <article id="storyBannerCard" class="story-banner">
+          <!-- Unified Algorithm Header: Name + Category Badge + Lecture Example, Presenter, Save PDF -->
+          <article id="storyBannerCard" class="story-banner unified-algo-header">
             <div class="story-main">
               <div id="storyArt" class="story-art" aria-hidden="true"></div>
               <div class="story-body">
                 <div class="algo-breadcrumb">
+                  <span id="algoCategoryLabel" class="badge badge-info">التعويض الكلاسيكي</span>
                   <span id="storyEra" class="story-era-pill">روما القديمة • 58 ق.م</span>
-                  <span id="algoCategoryLabel">التشفير الكلاسيكي</span>
                   <span class="dot">•</span>
                   <span id="algoEnglishName" dir="ltr">Caesar Cipher</span>
                 </div>
@@ -433,12 +433,30 @@
               </div>
             </div>
 
-            <div class="story-actions">
+            <div class="story-actions unified-header-actions">
               <button type="button" id="loadExampleBtn" class="btn btn-accent">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                 </svg>
                 <span data-i18n="loadExample">مثال المحاضرة</span>
+              </button>
+
+              <button type="button" id="algoPresenterBtn" class="btn btn-secondary btn-sm" aria-pressed="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                  <line x1="8" y1="21" x2="16" y2="21"></line>
+                  <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+                <span id="algoPresenterLabel" data-i18n="presenterOff">وضع المحاضرة</span>
+              </button>
+
+              <button type="button" id="printStepsBtn" class="btn btn-ghost btn-sm print-steps-btn" title="Print / Save as PDF">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                  <rect x="6" y="14" width="12" height="8"></rect>
+                </svg>
+                <span data-i18n="btnPrintPdf">حفظ كـ PDF</span>
               </button>
 
               <button
@@ -448,12 +466,12 @@
                 aria-expanded="false"
                 aria-controls="infoCardCollapsible"
               >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="10"></circle>
                   <line x1="12" y1="16" x2="12" y2="12"></line>
                   <line x1="12" y1="8" x2="12.01" y2="8"></line>
                 </svg>
-                <span id="toggleDetailsLabel" data-i18n="showDetails">التفاصيل الأكاديمية والأمان</span>
+                <span id="toggleDetailsLabel" data-i18n="showDetails">التفاصيل والأمان</span>
               </button>
             </div>
           </article>
@@ -502,231 +520,221 @@
             </div>
           </article>
 
-          <!-- ==================== Split-Screen Main Area ==================== -->
-          <div class="lab-split-grid">
-            <!-- Column 1 (Compact): Inputs, Controls & Final Output -->
-            <div class="lab-controls-col">
-              <article class="card lab-panel">
-                <div class="card-header compact-header">
-                  <h2 data-i18n="labControlsTitle">الإدخال والتحكم</h2>
-                  <span id="exampleNotePill" class="example-note hidden"></span>
+          <!-- ==================== Unified 2-Tab Bar (Interactive Lab | Manual Guide) ==================== -->
+          <div class="hub-tabs-bar lab-two-tabs" role="tablist" aria-label="Algorithm Workspace Tabs">
+            <button
+              type="button"
+              id="labTabInteractive"
+              class="hub-tab active"
+              data-lab-tab="interactive"
+              role="tab"
+              aria-selected="true"
+            >
+              <span class="hub-tab-icon" aria-hidden="true">🧪</span>
+              <span data-i18n="labTabInteractive">المختبر التفاعلي</span>
+            </button>
+            <button
+              type="button"
+              id="labTabManual"
+              class="hub-tab"
+              data-lab-tab="manual"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="hub-tab-icon" aria-hidden="true">📝</span>
+              <span data-i18n="labTabManual">طريقة الحل اليدوي (ورقة وقلم)</span>
+            </button>
+          </div>
+
+          <!-- ==================== Tab 1: Interactive Lab (Fixed 1 → 2 → 3 → 4 Flow) ==================== -->
+          <div id="labPanelInteractive" class="lab-flow-stack">
+            <!-- (1) Inputs & Key + (2) Result Box & Copy -->
+            <article class="card lab-panel lab-step-card">
+              <div class="card-header compact-header">
+                <div class="lab-section-title">
+                  <span class="lab-seq-badge">1</span>
+                  <h2 data-i18n="labSeqInputs">المدخلات والمفتاح</h2>
+                </div>
+                <span id="exampleNotePill" class="example-note hidden"></span>
+              </div>
+
+              <div class="inputs-grid-2col">
+                <!-- Text Input -->
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label for="labTextInput" id="labTextLabel">النص</label>
+                    <span id="labTextCounter" class="field-counter" dir="ltr"></span>
+                  </div>
+                  <input
+                    type="text"
+                    id="labTextInput"
+                    class="input-control mono-input"
+                    dir="ltr"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <div class="field-meta-row">
+                    <span id="labTextHint" class="field-hint"></span>
+                  </div>
+                  <div id="labTextError" class="field-error hidden" role="alert"></div>
                 </div>
 
-                <div class="inputs-stack">
-                  <!-- Text Input -->
-                  <div class="field-group">
-                    <div class="field-label-row">
-                      <label for="labTextInput" id="labTextLabel">النص</label>
-                      <span id="labTextCounter" class="field-counter" dir="ltr"></span>
+                <!-- Key Input -->
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label for="labKeyInput" id="labKeyLabel">المفتاح</label>
+                    <div class="field-label-actions">
+                      <button
+                        type="button"
+                        id="labKeyGenBtn"
+                        class="btn btn-gen btn-sm hidden"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="23 4 23 10 17 10"></polyline>
+                          <polyline points="1 20 1 14 7 14"></polyline>
+                          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                        <span id="labKeyGenLabel">توليد مفتاح عشوائي</span>
+                      </button>
+                      <span id="labKeyCounter" class="field-counter" dir="ltr"></span>
+                    </div>
+                  </div>
+
+                  <!-- Standard Key Input -->
+                  <input
+                    type="text"
+                    id="labKeyInput"
+                    class="input-control mono-input"
+                    dir="ltr"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+
+                  <!-- Caesar Interactive Shift Slider -->
+                  <div id="caesarSliderWrap" class="caesar-slider-wrap hidden">
+                    <div class="caesar-slider-head">
+                      <span data-i18n="caesarSliderTitle">تحريك عجلة قيصر تفاعلياً</span>
+                      <span id="caesarSliderValue" class="badge badge-info" dir="ltr">K = 3</span>
                     </div>
                     <input
-                      type="text"
-                      id="labTextInput"
-                      class="input-control mono-input"
-                      dir="ltr"
-                      autocomplete="off"
-                      spellcheck="false"
+                      type="range"
+                      id="caesarShiftSlider"
+                      class="shift-slider"
+                      min="0"
+                      max="25"
+                      value="3"
+                      aria-label="شريط مقدار إزاحة قيصر من 0 إلى 25"
                     />
-                    <div class="field-meta-row">
-                      <span id="labTextHint" class="field-hint"></span>
-                    </div>
-                    <div id="labTextError" class="field-error hidden" role="alert"></div>
                   </div>
 
-                  <!-- Key Input -->
-                  <div class="field-group">
-                    <div class="field-label-row">
-                      <label for="labKeyInput" id="labKeyLabel">المفتاح</label>
-                      <div class="field-label-actions">
-                        <button
-                          type="button"
-                          id="labKeyGenBtn"
-                          class="btn btn-gen btn-sm hidden"
-                        >
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="23 4 23 10 17 10"></polyline>
-                            <polyline points="1 20 1 14 7 14"></polyline>
-                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                          </svg>
-                          <span id="labKeyGenLabel">توليد مفتاح عشوائي</span>
-                        </button>
-                        <span id="labKeyCounter" class="field-counter" dir="ltr"></span>
+                  <!-- 2x2 Matrix Key Input (Hill Cipher) -->
+                  <div id="labMatrixKeyWrap" class="matrix-input-wrap hidden">
+                    <div class="matrix-bracket-box" dir="ltr" aria-label="مصفوفة المفتاح 2 في 2">
+                      <div class="matrix-grid-2x2">
+                        <input type="text" id="hillK00" class="input-control mono-input matrix-cell" inputmode="numeric" placeholder="k11" aria-label="k11" />
+                        <input type="text" id="hillK01" class="input-control mono-input matrix-cell" inputmode="numeric" placeholder="k12" aria-label="k12" />
+                        <input type="text" id="hillK10" class="input-control mono-input matrix-cell" inputmode="numeric" placeholder="k21" aria-label="k21" />
+                        <input type="text" id="hillK11" class="input-control mono-input matrix-cell" inputmode="numeric" placeholder="k22" aria-label="k22" />
                       </div>
                     </div>
+                    <div id="hillMatrixStatus" class="matrix-status hidden"></div>
+                  </div>
 
-                    <!-- Standard Key Input -->
-                    <input
-                      type="text"
-                      id="labKeyInput"
-                      class="input-control mono-input"
-                      dir="ltr"
-                      autocomplete="off"
-                      spellcheck="false"
-                    />
-
-                    <!-- Caesar Interactive Shift Slider -->
-                    <div id="caesarSliderWrap" class="caesar-slider-wrap hidden">
-                      <div class="caesar-slider-head">
-                        <span data-i18n="caesarSliderTitle">تحريك عجلة قيصر تفاعلياً</span>
-                        <span id="caesarSliderValue" class="badge badge-info" dir="ltr">K = 3</span>
+                  <!-- RSA Key Generation Inputs (p, q, optional e) -->
+                  <div id="labRsaKeyWrap" class="rsa-input-wrap hidden">
+                    <div class="rsa-inputs-row" dir="ltr">
+                      <div class="rsa-mini-field">
+                        <label for="rsaP">p (Prime)</label>
+                        <input type="text" id="rsaP" class="input-control mono-input" inputmode="numeric" placeholder="61" autocomplete="off" />
                       </div>
-                      <input
-                        type="range"
-                        id="caesarShiftSlider"
-                        class="shift-slider"
-                        min="0"
-                        max="25"
-                        value="3"
-                        aria-label="شريط مقدار إزاحة قيصر من 0 إلى 25"
-                      />
-                    </div>
-
-                    <!-- 2x2 Matrix Key Input (Hill Cipher) -->
-                    <div id="labMatrixKeyWrap" class="matrix-input-wrap hidden">
-                      <div class="matrix-bracket-box" dir="ltr" aria-label="مصفوفة المفتاح 2 في 2">
-                        <div class="matrix-grid-2x2">
-                          <input type="text" id="hillK00" class="input-control mono-input matrix-cell" inputmode="numeric" placeholder="k11" aria-label="العنصر الأول الصف الأول" />
-                          <input type="text" id="hillK01" class="input-control mono-input matrix-cell" inputmode="numeric" placeholder="k12" aria-label="العنصر الثاني الصف الأول" />
-                          <input type="text" id="hillK10" class="input-control mono-input matrix-cell" inputmode="numeric" placeholder="k21" aria-label="العنصر الأول الصف الثاني" />
-                          <input type="text" id="hillK11" class="input-control mono-input matrix-cell" inputmode="numeric" placeholder="k22" aria-label="العنصر الثاني الصف الثاني" />
-                        </div>
+                      <div class="rsa-mini-field">
+                        <label for="rsaQ">q (Prime)</label>
+                        <input type="text" id="rsaQ" class="input-control mono-input" inputmode="numeric" placeholder="53" autocomplete="off" />
                       </div>
-                      <div id="hillMatrixStatus" class="matrix-status hidden"></div>
-                    </div>
-
-                    <!-- RSA Key Generation Inputs (p, q, optional e) -->
-                    <div id="labRsaKeyWrap" class="rsa-input-wrap hidden">
-                      <div class="rsa-inputs-row" dir="ltr">
-                        <div class="rsa-mini-field">
-                          <label for="rsaP">p (أولي)</label>
-                          <input type="text" id="rsaP" class="input-control mono-input" inputmode="numeric" placeholder="61" autocomplete="off" />
-                        </div>
-                        <div class="rsa-mini-field">
-                          <label for="rsaQ">q (أولي)</label>
-                          <input type="text" id="rsaQ" class="input-control mono-input" inputmode="numeric" placeholder="53" autocomplete="off" />
-                        </div>
-                        <div class="rsa-mini-field">
-                          <label for="rsaE">e (اختياري)</label>
-                          <input type="text" id="rsaE" class="input-control mono-input" inputmode="numeric" placeholder="تلقائي" autocomplete="off" />
-                        </div>
+                      <div class="rsa-mini-field">
+                        <label for="rsaE">e (Opt)</label>
+                        <input type="text" id="rsaE" class="input-control mono-input" inputmode="numeric" placeholder="Auto" autocomplete="off" />
                       </div>
-                      <div id="rsaKeyStatus" class="matrix-status hidden"></div>
                     </div>
-
-                    <div class="field-meta-row">
-                      <span id="labKeyHint" class="field-hint"></span>
-                    </div>
-                    <div id="labKeyError" class="field-error hidden" role="alert"></div>
+                    <div id="rsaKeyStatus" class="matrix-status hidden"></div>
                   </div>
+
+                  <div class="field-meta-row">
+                    <span id="labKeyHint" class="field-hint"></span>
+                  </div>
+                  <div id="labKeyError" class="field-error hidden" role="alert"></div>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="actions-bar compact-actions">
+                <div class="actions-primary">
+                  <button type="button" id="labEncryptBtn" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                      <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <span id="labEncryptBtnLabel">تشفير (Encrypt)</span>
+                  </button>
+                  <button type="button" id="labDecryptBtn" class="btn btn-secondary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                      <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                    </svg>
+                    <span data-i18n="btnDecrypt">فك التشفير</span>
+                  </button>
                 </div>
 
-                <!-- Action Buttons -->
-                <div class="actions-bar compact-actions">
-                  <div class="actions-primary">
-                    <button type="button" id="labEncryptBtn" class="btn btn-primary">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-                        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                      </svg>
-                      <span id="labEncryptBtnLabel">تشفير (Encrypt)</span>
-                    </button>
-                    <button type="button" id="labDecryptBtn" class="btn btn-secondary">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-                        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
-                        <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
-                      </svg>
-                      <span data-i18n="btnDecrypt">فك التشفير</span>
-                    </button>
-                  </div>
+                <div class="actions-utils">
+                  <button
+                    type="button"
+                    id="labUseOutputBtn"
+                    class="btn btn-ghost btn-sm"
+                    disabled
+                    title="Use Output as Input"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="17 1 21 5 17 9"></polyline>
+                      <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                      <polyline points="7 23 3 19 7 15"></polyline>
+                      <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                    </svg>
+                    <span data-i18n="btnUseOutput">عكس الإدخال</span>
+                  </button>
+                  <button type="button" id="labClearBtn" class="btn btn-ghost btn-sm">
+                    <span data-i18n="btnClear">مسح</span>
+                  </button>
+                </div>
+              </div>
 
-                  <div class="actions-utils">
-                    <button
-                      type="button"
-                      id="labUseOutputBtn"
-                      class="btn btn-ghost btn-sm"
-                      disabled
-                      title="Use Output as Input"
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="17 1 21 5 17 9"></polyline>
-                        <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
-                        <polyline points="7 23 3 19 7 15"></polyline>
-                        <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
-                      </svg>
-                      <span data-i18n="btnUseOutput">عكس الإدخال</span>
-                    </button>
-                    <button type="button" id="labClearBtn" class="btn btn-ghost btn-sm">
-                      <span data-i18n="btnClear">مسح</span>
-                    </button>
+              <!-- (2) Final Output Box & Copy -->
+              <div id="labResultBox" class="result-box hidden">
+                <div class="result-header">
+                  <div class="result-title-group">
+                    <span class="lab-seq-badge is-sm">2</span>
+                    <span id="labResultBadge" class="badge badge-success">نتيجة التشفير</span>
                   </div>
+                  <button type="button" id="labCopyBtn" class="btn btn-copy">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span data-i18n="btnCopy">نسخ</span>
+                  </button>
+                </div>
+                <div id="labResultOutput" class="result-value mono-output" dir="ltr"></div>
+              </div>
+            </article>
+
+            <!-- (3) Live Visual Stage -->
+            <article class="card stage-shell-card lab-step-card">
+              <div class="stage-shell-header">
+                <div class="lab-section-title">
+                  <span class="lab-seq-badge">3</span>
+                  <h2 data-i18n="stageTabVisual">المسرح البصري المتحرك</h2>
                 </div>
 
-                <!-- Final Output Box -->
-                <div id="labResultBox" class="result-box hidden">
-                  <div class="result-header">
-                    <div class="result-title-group">
-                      <span id="labResultBadge" class="badge badge-success">نتيجة التشفير</span>
-                    </div>
-                    <button type="button" id="labCopyBtn" class="btn btn-copy">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                      </svg>
-                      <span data-i18n="btnCopy">نسخ</span>
-                    </button>
-                  </div>
-                  <div id="labResultOutput" class="result-value mono-output" dir="ltr"></div>
-                </div>
-              </article>
-            </div>
-
-            <!-- Column 2 (Wide): Live Visual Stage + Detailed Steps Tabs -->
-            <div class="lab-stage-col">
-              <article class="card stage-shell-card">
-                <div class="stage-shell-header">
-                  <div class="stage-view-tabs" role="tablist" aria-label="Stage View">
-                    <button
-                      type="button"
-                      id="stageTabVisual"
-                      class="stage-view-tab active"
-                      data-stage-tab="visual"
-                      role="tab"
-                      aria-selected="true"
-                    >
-                      <span data-i18n="stageTabVisual">المسرح البصري الحي</span>
-                    </button>
-                    <button
-                      type="button"
-                      id="stageTabSteps"
-                      class="stage-view-tab"
-                      data-stage-tab="steps"
-                      role="tab"
-                      aria-selected="false"
-                    >
-                      <span data-i18n="stageTabSteps">خطوات الحل والجداول</span>
-                    </button>
-                  </div>
-
-                  <div class="stage-header-actions">
-                    <span id="visualizerModePill" class="badge badge-neutral hidden"></span>
-                    <button
-                      type="button"
-                      id="printStepsBtn"
-                      class="btn btn-ghost btn-sm print-steps-btn"
-                      title="Print / Save as PDF"
-                    >
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                        <rect x="6" y="14" width="12" height="8"></rect>
-                      </svg>
-                      <span data-i18n="btnPrintPdf">طباعة / PDF</span>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Playback Toolbar (Visible on Visual Stage Tab) -->
-                <div id="stagePlaybackBar" class="playback-bar">
+                <div id="stagePlaybackBar" class="playback-bar inline-playback">
                   <div class="playback-buttons">
                     <button type="button" id="stagePlayPauseBtn" class="btn btn-primary btn-sm" disabled>
                       <span id="stagePlayIcon">▶</span>
@@ -736,7 +744,6 @@
                     <button type="button" id="stageNextBtn" class="btn btn-ghost btn-sm" disabled title="Next Step">⏭</button>
                     <button type="button" id="stageResetBtn" class="btn btn-ghost btn-sm" disabled title="Reset">↺</button>
                   </div>
-
                   <div class="playback-meta">
                     <span id="stageStepCounter" class="badge badge-neutral" dir="ltr">جاهز</span>
                     <label class="speed-control" for="stageSpeedSelect">
@@ -750,29 +757,46 @@
                     </label>
                   </div>
                 </div>
+              </div>
 
-                <!-- Visual Stage Panel -->
-                <div id="stageVisualPanel" class="stage-panel">
-                  <div id="liveStageCanvas" class="live-stage-canvas"></div>
+              <div id="stageVisualPanel" class="stage-panel">
+                <div id="liveStageCanvas" class="live-stage-canvas"></div>
+              </div>
+            </article>
+
+            <!-- (4) Live Step-by-Step Solution for Entered Text -->
+            <article id="stageStepsPanel" class="card stage-shell-card lab-step-card">
+              <div class="stage-shell-header">
+                <div class="lab-section-title">
+                  <span class="lab-seq-badge">4</span>
+                  <h2 data-i18n="stageTabSteps">خطوات الحل الحية للنص المُدخل</h2>
                 </div>
+                <span id="visualizerModePill" class="badge badge-neutral hidden"></span>
+              </div>
 
-                <!-- Detailed Steps & Tables Panel -->
-                <div id="stageStepsPanel" class="stage-panel stage-steps-scroll hidden">
-                  <div id="visualizerEmpty" class="visualizer-empty">
-                    <div class="empty-icon" aria-hidden="true">
-                      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                        <line x1="16" y1="17" x2="8" y2="17"></line>
-                      </svg>
-                    </div>
-                    <p data-i18n="visualizerEmpty">نفّذ عملية التشفير أو اضغط «جرّب مثالاً جاهزاً» لاستعراض جميع الخطوات الحسابية والجداول بالتفصيل.</p>
+              <div class="stage-panel">
+                <div id="visualizerEmpty" class="visualizer-empty">
+                  <div class="empty-icon" aria-hidden="true">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                      <line x1="16" y1="13" x2="8" y2="13"></line>
+                      <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
                   </div>
-                  <div id="visualizerContent" class="visualizer-content hidden"></div>
+                  <p data-i18n="visualizerEmpty">نفّذ عملية التشفير أو اضغط «مثال المحاضرة» لاستعراض جميع الخطوات الحسابية والجداول بالتفصيل.</p>
                 </div>
-              </article>
-            </div>
+                <div id="visualizerContent" class="visualizer-content hidden"></div>
+              </div>
+            </article>
+
+            <!-- Print-Only Manual Formula Summary (Included Automatically in Save as PDF!) -->
+            <section id="printManualSummary" class="print-only-summary"></section>
+          </div>
+
+          <!-- ==================== Tab 2: Paper & Pencil Manual Guide (4 Clean Cards) ==================== -->
+          <div id="labPanelManual" class="lab-manual-panel hidden">
+            <div id="manualGuideHost"></div>
           </div>
         </div>
       </section>
@@ -1178,6 +1202,7 @@
   <script src="i18n.js"></script>
   <script src="sound.js"></script>
   <script src="ciphers.js"></script>
+  <script src="manual_guide.js"></script>
   <script src="vault.js"></script>
   <script src="stage.js"></script>
   <script src="game.js"></script>

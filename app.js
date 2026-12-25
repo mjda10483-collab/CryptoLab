@@ -8,7 +8,7 @@
   'use strict';
 
   const CryptoLab = (global.CryptoLab = global.CryptoLab || {});
-  const { I18n, Ciphers, Vault, Stage, Sound, Game, Cryptanalysis, Stego, HomeFX } = CryptoLab;
+  const { I18n, Ciphers, ManualGuide, Vault, Stage, Sound, Game, Cryptanalysis, Stego, HomeFX } = CryptoLab;
 
   function tr(key, params, fallback) {
     if (I18n && typeof I18n.t === 'function') {
@@ -30,7 +30,7 @@
     vaultTab: 'encrypt', // 'encrypt' | 'decrypt'
     pvTab: 'messages', // 'messages' | 'stego'
     hubTab: 'caesar', // 'caesar' | 'frequency' | 'codebreaker'
-    stageTab: 'visual', // 'visual' | 'steps'
+    labTab: 'interactive', // 'interactive' | 'manual'
     presenterMode: false,
     hubMounted: false,
     gameMounted: false,
@@ -153,35 +153,42 @@
   function setPresenterMode(enabled) {
     state.presenterMode = Boolean(enabled);
     $('appShell').classList.toggle('presenter-mode', state.presenterMode);
-    const btn = $('presenterToggleBtn');
-    if (btn) {
-      btn.classList.toggle('is-active', state.presenterMode);
-      btn.setAttribute('aria-pressed', String(state.presenterMode));
-    }
-    const label = $('presenterLabel');
-    if (label) {
-      label.textContent = state.presenterMode
-        ? tr('presenterOn', null, 'إنهاء العرض')
-        : tr('presenterOff', null, 'وضع المحاضرة');
-    }
+    const presenterText = state.presenterMode
+      ? tr('presenterOn', null, 'إنهاء العرض')
+      : tr('presenterOff', null, 'وضع المحاضرة');
+
+    [$('presenterToggleBtn'), $('algoPresenterBtn')].forEach((btn) => {
+      if (btn) {
+        btn.classList.toggle('is-active', state.presenterMode);
+        btn.setAttribute('aria-pressed', String(state.presenterMode));
+      }
+    });
+    [$('presenterLabel'), $('algoPresenterLabel')].forEach((label) => {
+      if (label) label.textContent = presenterText;
+    });
     if (state.presenterMode) {
       setSidebarOpen(false);
     }
   }
 
-  function switchStageTab(tab) {
-    state.stageTab = tab;
-    const isVisual = tab === 'visual';
-    $('stageVisualPanel').classList.toggle('hidden', !isVisual);
-    $('stageStepsPanel').classList.toggle('hidden', isVisual);
-    $('stageTabVisual').classList.toggle('active', isVisual);
-    $('stageTabVisual').setAttribute('aria-selected', String(isVisual));
-    $('stageTabSteps').classList.toggle('active', !isVisual);
-    $('stageTabSteps').setAttribute('aria-selected', String(!isVisual));
-    $('stagePlaybackBar').classList.toggle(
-      'hidden',
-      !isVisual || state.activeAlgoId === 'sha256'
-    );
+  function switchLabTab(tab) {
+    state.labTab = tab === 'manual' ? 'manual' : 'interactive';
+    const isInteractive = state.labTab === 'interactive';
+    const pInt = $('labPanelInteractive');
+    const pMan = $('labPanelManual');
+    const tInt = $('labTabInteractive');
+    const tMan = $('labTabManual');
+
+    if (pInt) pInt.classList.toggle('hidden', !isInteractive);
+    if (pMan) pMan.classList.toggle('hidden', isInteractive);
+    if (tInt) {
+      tInt.classList.toggle('active', isInteractive);
+      tInt.setAttribute('aria-selected', String(isInteractive));
+    }
+    if (tMan) {
+      tMan.classList.toggle('active', !isInteractive);
+      tMan.setAttribute('aria-selected', String(!isInteractive));
+    }
   }
 
   function updatePlaybackControlsUI(info) {
@@ -211,10 +218,7 @@
       counter.textContent = `${current} / ${info.totalSteps}`;
     }
 
-    $('stagePlaybackBar').classList.toggle(
-      'hidden',
-      state.stageTab !== 'visual' || info.isOneWay
-    );
+    $('stagePlaybackBar').classList.toggle('hidden', Boolean(info.isOneWay));
   }
 
   function initTheme() {
@@ -637,11 +641,15 @@
     $('labDecryptBtn').classList.toggle('hidden', isOneWay);
     $('labUseOutputBtn').classList.toggle('hidden', isOneWay);
 
-    // Reset feedback, result, live stage, and visualizer
+    // Reset feedback, result, live stage, manual guide, and visualizer
     $('exampleNotePill').classList.add('hidden');
     clearResultAndVisualizer();
     if (Stage) Stage.setAlgorithm(algoId);
-    switchStageTab('visual');
+    if (ManualGuide) {
+      ManualGuide.render(algoId, $('manualGuideHost'));
+      ManualGuide.renderPrintSummary(algoId, $('printManualSummary'));
+    }
+    switchLabTab('interactive');
     updateFieldCounters();
     clearValidationUI();
   }
@@ -744,6 +752,78 @@
     $('rsaKeyStatus').classList.add('hidden');
   }
 
+  function localizeValidationError(algoId, field, rawMsg) {
+    if (!rawMsg) return '';
+    const lang = I18n && typeof I18n.getLang === 'function' ? I18n.getLang() : 'ar';
+    if (lang === 'ar') return rawMsg;
+
+    const isFr = lang === 'fr';
+    // Algorithm-specific smart translated alerts for EN & FR
+    if (algoId === 'sdes') {
+      if (field === 'text') {
+        return isFr
+          ? 'Bloc invalide : saisissez exactement 8 bits binaires (0 et 1 uniquement).'
+          : 'Invalid block: enter exactly 8 binary bits (0 and 1 only).';
+      }
+      return isFr
+        ? 'Clé invalide : saisissez exactement 10 bits binaires (0 et 1 uniquement).'
+        : 'Invalid key: enter exactly 10 binary bits (0 and 1 only).';
+    }
+    if (algoId === 'aes_edu') {
+      return isFr
+        ? 'Format Hex invalide : saisissez exactement 32 caractères hexadécimaux (0–9, A–F).'
+        : 'Invalid Hex input: enter exactly 32 hexadecimal characters (0–9, A–F).';
+    }
+    if (algoId === 'hill' && field === 'key') {
+      return isFr
+        ? 'Matrice 2×2 non inversible mod 26 : assurez-vous que les 4 entiers donnent gcd(det(K), 26) = 1.'
+        : 'Matrix is not invertible mod 26: enter 4 integers such that gcd(det(K), 26) = 1.';
+    }
+    if (algoId === 'rsa' && field === 'key') {
+      return isFr
+        ? 'Clés RSA invalides : p et q doivent être deux nombres premiers distincts (et gcd(e, φ(n)) = 1).'
+        : 'Invalid RSA keys: p and q must be two distinct prime numbers (with gcd(e, φ(n)) = 1).';
+    }
+    if (algoId === 'rsa' && field === 'text') {
+      return isFr
+        ? 'Message RSA invalide : saisissez un entier positif < n ou un court texte.'
+        : 'Invalid RSA message: enter a non-negative integer < n or a short text.';
+    }
+    if (algoId === 'monoalphabetic' && field === 'key') {
+      return isFr
+        ? 'Clé invalide : saisissez exactement 26 lettres anglaises uniques sans répétition.'
+        : 'Invalid key: enter exactly 26 unique English letters (A–Z) with no duplicates.';
+    }
+    if (algoId === 'otp' && field === 'key') {
+      return isFr
+        ? 'Clé OTP invalide : la clé doit contenir des lettres A–Z de la même longueur exacte que le texte.'
+        : 'Invalid OTP key: key must contain English letters (A–Z) matching the exact letter count of the text.';
+    }
+    if (algoId === 'caesar' && field === 'key') {
+      return isFr
+        ? 'Clé de décalage invalide : saisissez un entier entre 0 et 25.'
+        : 'Invalid shift key: enter an integer between 0 and 25.';
+    }
+    if (algoId === 'railfence' && field === 'key') {
+      return isFr
+        ? 'Profondeur invalide : choisissez un entier entre 2 et 10 inférieur à la longueur du texte.'
+        : 'Invalid depth: enter an integer between 2 and 10 (strictly less than text length).';
+    }
+    if (algoId === 'rowtransposition' && field === 'key') {
+      return isFr
+        ? 'Clé de colonnes invalide : saisissez une permutation complète de 1..N sans doublon (ex. 3421567).'
+        : 'Invalid column key: enter a complete permutation of digits 1..N with no duplicates (e.g. 3421567).';
+    }
+    if (field === 'key') {
+      return isFr
+        ? 'Clé invalide : saisissez uniquement des lettres anglaises (A–Z).'
+        : 'Invalid key: enter English letters (A–Z) only.';
+    }
+    return isFr
+      ? 'Texte invalide : vérifiez les caractères autorisés et la longueur requise.'
+      : 'Invalid text input: please use valid English letters (A–Z) and check required length.';
+  }
+
   function runValidation(forceShowAll, mode) {
     const algo = Ciphers.get(state.activeAlgoId);
     const textVal = $('labTextInput').value;
@@ -755,14 +835,17 @@
     const showText = forceShowAll || state.touched.text;
     const showKey = forceShowAll || state.touched.key;
 
-    applyFieldValidation($('labTextInput'), $('labTextError'), result.errors.text, showText, textVal);
+    const locTextErr = localizeValidationError(algo.id, 'text', result.errors.text);
+    const locKeyErr = localizeValidationError(algo.id, 'key', result.errors.key);
+
+    applyFieldValidation($('labTextInput'), $('labTextError'), locTextErr, showText, textVal);
 
     if (isMatrixKeyMode(algo)) {
-      applyMatrixValidation(result.errors.key, result.matrixCheck, showKey);
+      applyMatrixValidation(locKeyErr, result.matrixCheck, showKey);
     } else if (isRsaKeyMode(algo)) {
-      applyRsaValidation(result.errors.key, result.rsaCheck, showKey);
+      applyRsaValidation(locKeyErr, result.rsaCheck, showKey);
     } else {
-      applyFieldValidation($('labKeyInput'), $('labKeyError'), result.errors.key, showKey, keyVal);
+      applyFieldValidation($('labKeyInput'), $('labKeyError'), locKeyErr, showKey, keyVal);
     }
 
     return result;
@@ -843,10 +926,10 @@
       }
       if (matrixCheck && matrixCheck.detMod !== undefined) {
         statusEl.className = 'matrix-status is-invalid';
-        statusEl.innerHTML = `غير قابلة للعكس ✕<br><span dir="ltr">det mod 26 = ${matrixCheck.detMod} &nbsp;|&nbsp; gcd(${matrixCheck.detMod}, 26) = ${matrixCheck.gcdVal}</span>`;
+        statusEl.innerHTML = `${tr('hillNotInvertible', null, 'غير قابلة للعكس ✕')}<br><span dir="ltr">det mod 26 = ${matrixCheck.detMod} &nbsp;|&nbsp; gcd(${matrixCheck.detMod}, 26) = ${matrixCheck.gcdVal}</span>`;
       } else {
         statusEl.className = 'matrix-status is-invalid';
-        statusEl.textContent = 'أكمل إدخال الأعداد الصحيحة الأربعة للمصفوفة.';
+        statusEl.textContent = tr('hillIncomplete', null, 'أكمل إدخال الأعداد الصحيحة الأربعة للمصفوفة.');
       }
     }
   }
@@ -905,7 +988,7 @@
           }
         }
         if (Sound) Sound.error();
-        showToast('يرجى تصحيح الأخطاء في الحقول قبل المتابعة.');
+        showToast(tr('toastFixErrors', null, 'يرجى تصحيح الأخطاء في الحقول قبل المتابعة.'));
       }
       return;
     }
@@ -964,6 +1047,7 @@
     const algo = Ciphers.get(state.activeAlgoId);
     if (!algo || !algo.example) return;
 
+    switchLabTab('interactive');
     $('labTextInput').value = algo.example.text;
     setActiveKeyValue(algo.example.key);
     if (algo.id === 'caesar') {
@@ -980,8 +1064,8 @@
     await executeLabOperation('encrypt');
     showToast(
       algo.isOneWay
-        ? 'تم تحميل المثال وحساب بصمة SHA-256 وتأثير الانهيار ✓'
-        : 'تم تحميل المثال الموثق وتشغيل المسرح البصري ✓'
+        ? tr('toastExampleHashLoaded', null, 'تم تحميل المثال وحساب بصمة SHA-256 وتأثير الانهيار ✓')
+        : tr('toastExampleLoaded', null, 'تم تحميل المثال الموثق وتشغيل المسرح البصري ✓')
     );
   }
 
@@ -2893,6 +2977,10 @@
         const curAlgo = Ciphers.get(state.activeAlgoId);
         if (curAlgo) applyAlgoLocalizedTexts(curAlgo);
         if (Stage && typeof Stage.refresh === 'function') Stage.refresh();
+        if (ManualGuide) {
+          ManualGuide.render(state.activeAlgoId, $('manualGuideHost'));
+          ManualGuide.renderPrintSummary(state.activeAlgoId, $('printManualSummary'));
+        }
         if (Game && typeof Game.refreshLanguage === 'function') Game.refreshLanguage();
         if (Cryptanalysis && typeof Cryptanalysis.refreshLanguage === 'function') {
           Cryptanalysis.refreshLanguage();
@@ -2904,9 +2992,25 @@
       });
     }
 
-    // Live Stage View Switcher (Visual Stage vs Detailed Steps)
-    $('stageTabVisual').addEventListener('click', () => switchStageTab('visual'));
-    $('stageTabSteps').addEventListener('click', () => switchStageTab('steps'));
+    // Unified Algorithm Header Presenter Button
+    const algoPresBtn = $('algoPresenterBtn');
+    if (algoPresBtn) {
+      algoPresBtn.addEventListener('click', () => {
+        setPresenterMode(!state.presenterMode);
+        if (Sound) Sound.tick();
+      });
+    }
+
+    // Unified 2-Tab Bar (Interactive Lab vs Manual Guide)
+    document.querySelectorAll('[data-lab-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.getAttribute('data-lab-tab');
+        if (t) {
+          switchLabTab(t);
+          if (Sound) Sound.tick();
+        }
+      });
+    });
 
     // Stage Playback Controls
     $('stagePlayPauseBtn').addEventListener('click', () => Stage && Stage.togglePlay());
@@ -3148,13 +3252,10 @@
       showToast('تم نقل النص المشفر — أدخل كلمة السر لتجربة فك التشفير.');
     });
 
-    // Print / Save as PDF for Academic Lab Steps
+    // Print / Save as PDF (Live Steps + Manual Guide Formula Summary)
     $('printStepsBtn').addEventListener('click', () => {
-      const hasSteps = !$('visualizerContent').classList.contains('hidden');
-      if (!hasSteps) {
-        if (Sound) Sound.error();
-        showToast('نفّذ عملية التشفير أو اضغط «جرّب مثالاً جاهزاً» أولاً لطباعة خطوات الحل.');
-        return;
+      if (ManualGuide) {
+        ManualGuide.renderPrintSummary(state.activeAlgoId, $('printManualSummary'));
       }
       if (Sound) Sound.tick();
       global.print();

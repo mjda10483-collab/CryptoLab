@@ -2942,20 +2942,24 @@
 
   const categories = [
     {
-      id: 'classical',
-      title: 'التشفير الكلاسيكي',
-      subtitle: 'Classical Ciphers',
+      id: 'substitution',
+      title: 'التعويض الكلاسيكي',
+      subtitle: 'Substitution',
       items: [
         'caesar',
         'monoalphabetic',
         'playfair',
+        'hill',
         'vigenere',
         'autokey',
-        'hill',
         'otp',
-        'railfence',
-        'rowtransposition',
       ],
+    },
+    {
+      id: 'transposition',
+      title: 'التبديل',
+      subtitle: 'Transposition',
+      items: ['railfence', 'rowtransposition'],
     },
     {
       id: 'modern',
@@ -2965,8 +2969,8 @@
     },
     {
       id: 'asymmetric',
-      title: 'التشفير غير المتماثل والتجزئة',
-      subtitle: 'Asymmetric & Hashing',
+      title: 'المفتاح العام والتجزئة',
+      subtitle: 'Asymmetric & Hash',
       items: ['rsa', 'sha256'],
     },
   ];
@@ -2975,9 +2979,9 @@
     caesar: caesarCipher,
     monoalphabetic: monoalphabeticCipher,
     playfair: playfairCipher,
+    hill: hillCipher,
     vigenere: vigenereCipher,
     autokey: autokeyCipher,
-    hill: hillCipher,
     otp: otpCipher,
     railfence: railFenceCipher,
     rowtransposition: rowTranspositionCipher,
@@ -2986,6 +2990,13 @@
     rsa: rsaCipher,
     sha256: sha256Cipher,
   };
+
+  // Sync each algorithm's category field with the 4-category sidebar hierarchy
+  categories.forEach((cat) => {
+    cat.items.forEach((id) => {
+      if (algorithms[id]) algorithms[id].category = cat.id;
+    });
+  });
 
   /**
    * Public registration helper for seamlessly plugging in future algorithms.
