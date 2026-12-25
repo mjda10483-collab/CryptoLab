@@ -49,7 +49,7 @@ Installable directly on **iOS, Android, and Desktop** as a standalone app with S
 
 | ☀️ Data Tide (Day Mode & Welcome Portal) | 🌙 Crimson Obsidian (Night Mode & 3D Profile) |
 | :---: | :---: |
-| ![CryptoLab Day Mode](./screenshots/day-mode.png) | ![CryptoLab Night Mode](./screenshots/night-mode.png) |
+| ![CryptoLab Day Mode](./screenshots/Screenshot%202026-12-24%20210730.png) | ![CryptoLab Night Mode](./screenshots/Screenshot%202026-12-24%20210635.png) |
 
 ---
 
