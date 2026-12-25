@@ -281,8 +281,12 @@
   }
 
   function syncLampVisualState() {
+    const modal = document.getElementById('profileModal');
     const card = document.getElementById('profileIdentityPanel');
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    if (modal) {
+      modal.classList.toggle('lamp-is-on', isLight);
+    }
     if (card) {
       card.classList.toggle('lamp-is-on', isLight);
     }
@@ -291,15 +295,15 @@
       const l = lang();
       hint.textContent = isLight
         ? l === 'en'
-          ? 'Light Mode ON — Pull to Dim'
+          ? 'Light ON — Pull to Dim'
           : l === 'fr'
-          ? 'Mode Clair — Tirez pour assombrir'
-          : 'الوضع النهاري مُضاء — اسحب للإطفاء'
+          ? 'Clair — Tirez'
+          : 'نهاري — اسحب للإطفاء'
         : l === 'en'
-        ? 'Dark Mode — Pull Cord for Light'
+        ? 'Pull for Light'
         : l === 'fr'
-        ? 'Mode Sombre — Tirez le cordon'
-        : 'الوضع الليلي — اسحب الحبل للإضاءة';
+        ? 'Tirez pour éclairer'
+        : 'اسحب للإضاءة';
     }
   }
 
@@ -416,9 +420,9 @@
     const hitBtn = document.getElementById('lampPullTrigger');
     if (!cordSvg || !cordPath || !cordKnob || !hitBtn) return;
 
-    const REST_Y = 48;
-    const MAX_PULL = 44;
-    const TRIGGER_PULL = 22;
+    const REST_Y = 44;
+    const MAX_PULL = 38;
+    const TRIGGER_PULL = 18;
 
     let dragging = false;
     let startY = 0;

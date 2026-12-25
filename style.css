@@ -9051,3 +9051,753 @@ body {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   CryptoLab v2.1 — TRUE APPLE iOS / visionOS LIQUID GLASS SYSTEM
+   + Luminous Ambient Mesh Orbs + Floating Pill Navbar + Full-Screen Profile
+   ========================================================================== */
+
+:root {
+  --lg-bg-dark: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+  --lg-bg-light: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.22));
+  --lg-blur: blur(32px) saturate(200%);
+  --lg-border-dark: 1px solid rgba(255, 255, 255, 0.22);
+  --lg-border-light: 1px solid rgba(255, 255, 255, 0.62);
+  --lg-shadow-dark:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.5),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.1),
+    0 20px 40px rgba(0, 0, 0, 0.35);
+  --lg-shadow-light:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.25),
+    0 20px 40px rgba(7, 26, 30, 0.12);
+}
+
+/* 1. Luminous Ambient Mesh Gradient Orbs behind ALL Liquid Glass */
+html,
+body {
+  background: #071A1E !important;
+}
+
+[data-theme="light"],
+[data-theme="light"] body {
+  background: linear-gradient(145deg, #D2ECEF 0%, #E6F5F6 48%, #CBE8EC 100%) !important;
+}
+
+.ambient-mesh-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, #0B262D 0%, #071A1E 74%);
+}
+
+[data-theme="light"] .ambient-mesh-bg {
+  background: linear-gradient(145deg, #CBE8EC 0%, #EDF8F8 52%, #C3E5E9 100%);
+}
+
+.mesh-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(88px);
+  will-change: transform;
+  opacity: 0.82;
+}
+
+.mesh-orb-1 {
+  width: 52vw;
+  height: 52vw;
+  max-width: 720px;
+  max-height: 720px;
+  top: -14%;
+  left: -10%;
+  background: radial-gradient(circle, rgba(27, 107, 120, 0.85) 0%, rgba(58, 163, 174, 0.35) 52%, transparent 74%);
+  animation: meshDriftA 22s ease-in-out infinite alternate;
+}
+
+.mesh-orb-2 {
+  width: 46vw;
+  height: 46vw;
+  max-width: 640px;
+  max-height: 640px;
+  top: 24%;
+  right: -8%;
+  background: radial-gradient(circle, rgba(58, 163, 174, 0.72) 0%, rgba(148, 214, 218, 0.32) 48%, transparent 74%);
+  animation: meshDriftB 26s ease-in-out infinite alternate;
+}
+
+.mesh-orb-3 {
+  width: 44vw;
+  height: 44vw;
+  max-width: 600px;
+  max-height: 600px;
+  bottom: -16%;
+  left: 26%;
+  background: radial-gradient(circle, rgba(148, 214, 218, 0.45) 0%, rgba(27, 107, 120, 0.42) 50%, transparent 74%);
+  animation: meshDriftC 28s ease-in-out infinite alternate;
+}
+
+.mesh-orb-4 {
+  width: 30vw;
+  height: 30vw;
+  max-width: 420px;
+  max-height: 420px;
+  top: 44%;
+  left: 12%;
+  background: radial-gradient(circle, rgba(148, 214, 218, 0.38) 0%, transparent 72%);
+  animation: meshDriftB 20s ease-in-out infinite alternate-reverse;
+}
+
+[data-theme="light"] .mesh-orb-1 {
+  background: radial-gradient(circle, rgba(58, 163, 174, 0.46) 0%, rgba(148, 214, 218, 0.25) 55%, transparent 76%);
+}
+
+[data-theme="light"] .mesh-orb-2 {
+  background: radial-gradient(circle, rgba(27, 107, 120, 0.34) 0%, rgba(148, 214, 218, 0.32) 52%, transparent 76%);
+}
+
+[data-theme="light"] .mesh-orb-3 {
+  background: radial-gradient(circle, rgba(148, 214, 218, 0.65) 0%, rgba(58, 163, 174, 0.28) 54%, transparent 76%);
+}
+
+@keyframes meshDriftA {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(6%, 8%, 0) scale(1.12); }
+}
+
+@keyframes meshDriftB {
+  0%   { transform: translate3d(0, 0, 0) scale(1.04); }
+  100% { transform: translate3d(-7%, -6%, 0) scale(0.94); }
+}
+
+@keyframes meshDriftC {
+  0%   { transform: translate3d(0, 0, 0) scale(0.98); }
+  100% { transform: translate3d(5%, -7%, 0) scale(1.1); }
+}
+
+/* 2. Floating Glass Pill Navbar (Apple visionOS Style) */
+.topbar.topbar-minimal {
+  position: sticky;
+  top: 12px;
+  margin: 12px 20px 6px;
+  min-height: 60px;
+  height: auto;
+  padding: 8px 20px;
+  border-radius: 999px !important;
+  background: var(--lg-bg-dark) !important;
+  backdrop-filter: var(--lg-blur) !important;
+  -webkit-backdrop-filter: var(--lg-blur) !important;
+  border: var(--lg-border-dark) !important;
+  box-shadow: var(--lg-shadow-dark) !important;
+  z-index: 60;
+}
+
+[data-theme="light"] .topbar.topbar-minimal {
+  background: var(--lg-bg-light) !important;
+  border: var(--lg-border-light) !important;
+  box-shadow: var(--lg-shadow-light) !important;
+}
+
+.topbar.topbar-minimal .mode-switcher {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(18px);
+  border-radius: 999px;
+}
+
+[data-theme="light"] .topbar.topbar-minimal .mode-switcher {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.topbar.topbar-minimal .mode-tab {
+  border-radius: 999px !important;
+  color: var(--text-secondary);
+}
+
+.topbar.topbar-minimal .mode-tab.active {
+  background: linear-gradient(135deg, rgba(148, 214, 218, 0.28), rgba(58, 163, 174, 0.16)) !important;
+  color: #EDF8F8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.45), 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="light"] .topbar.topbar-minimal .mode-tab.active {
+  background: linear-gradient(135deg, rgba(58, 163, 174, 0.28), rgba(255, 255, 255, 0.45)) !important;
+  color: #071A1E !important;
+  border-color: rgba(255, 255, 255, 0.72);
+}
+
+/* 3. Global Apple Liquid Glass across ALL Cards, Sidebars, Popovers, Boxes & Modals */
+.card,
+.story-banner,
+.stage-panel-card,
+.sidebar,
+.settings-popover,
+.vault-card,
+.hub-panel-card,
+.welcome-card,
+.dev-modal-card,
+.mobile-nav-dropdown,
+.manual-card,
+.professor-guide-card,
+.result-box,
+.info-card-collapsible,
+.crack-meter-wrap,
+.stego-result-card,
+.stego-explainer,
+.stego-dropzone,
+.stego-empty-state,
+.game-card,
+.ca-winner-spotlight,
+.fa-preview-box,
+.app-footer {
+  background: var(--lg-bg-dark) !important;
+  backdrop-filter: var(--lg-blur) !important;
+  -webkit-backdrop-filter: var(--lg-blur) !important;
+  border: var(--lg-border-dark) !important;
+  box-shadow: var(--lg-shadow-dark) !important;
+  border-radius: 24px !important;
+}
+
+.sidebar {
+  margin: 8px 12px 12px;
+  height: calc(100% - 20px);
+}
+
+.app-footer {
+  margin: 0 20px 10px;
+  border-radius: 999px !important;
+  padding: 8px 20px;
+}
+
+[data-theme="light"] .card,
+[data-theme="light"] .story-banner,
+[data-theme="light"] .stage-panel-card,
+[data-theme="light"] .sidebar,
+[data-theme="light"] .settings-popover,
+[data-theme="light"] .vault-card,
+[data-theme="light"] .hub-panel-card,
+[data-theme="light"] .welcome-card,
+[data-theme="light"] .dev-modal-card,
+[data-theme="light"] .mobile-nav-dropdown,
+[data-theme="light"] .manual-card,
+[data-theme="light"] .professor-guide-card,
+[data-theme="light"] .result-box,
+[data-theme="light"] .info-card-collapsible,
+[data-theme="light"] .crack-meter-wrap,
+[data-theme="light"] .stego-result-card,
+[data-theme="light"] .stego-explainer,
+[data-theme="light"] .stego-dropzone,
+[data-theme="light"] .stego-empty-state,
+[data-theme="light"] .game-card,
+[data-theme="light"] .ca-winner-spotlight,
+[data-theme="light"] .fa-preview-box,
+[data-theme="light"] .app-footer {
+  background: var(--lg-bg-light) !important;
+  backdrop-filter: var(--lg-blur) !important;
+  -webkit-backdrop-filter: var(--lg-blur) !important;
+  border: var(--lg-border-light) !important;
+  box-shadow: var(--lg-shadow-light) !important;
+}
+
+/* Remove any leftover flat solid backgrounds inside tables, bars & inner boxes */
+.fa-chart-bars,
+.fa-sub-cell,
+.visualizer-empty,
+.stage-canvas-box,
+.stage-active-callout,
+.step-table-wrap,
+.lab-tabs-bar,
+.hub-tabs-bar,
+.pv-tabs-bar,
+.vault-tabs {
+  background: rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 18px;
+}
+
+[data-theme="light"] .fa-chart-bars,
+[data-theme="light"] .fa-sub-cell,
+[data-theme="light"] .visualizer-empty,
+[data-theme="light"] .stage-canvas-box,
+[data-theme="light"] .stage-active-callout,
+[data-theme="light"] .step-table-wrap,
+[data-theme="light"] .lab-tabs-bar,
+[data-theme="light"] .hub-tabs-bar,
+[data-theme="light"] .pv-tabs-bar,
+[data-theme="light"] .vault-tabs {
+  background: rgba(255, 255, 255, 0.34) !important;
+  border-color: rgba(255, 255, 255, 0.56) !important;
+}
+
+/* 4. Liquid Glass Pills for ALL Buttons & Translucent Inputs (Zero flat solid boxes) */
+.btn,
+.icon-btn,
+.lab-tab-btn,
+.hub-tab-btn,
+.pv-tab-btn,
+.vault-tab,
+.password-toggle,
+.entropy-ticker {
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05)) !important;
+  backdrop-filter: blur(24px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+    0 10px 24px rgba(0, 0, 0, 0.22) !important;
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .btn,
+[data-theme="light"] .icon-btn,
+[data-theme="light"] .lab-tab-btn,
+[data-theme="light"] .hub-tab-btn,
+[data-theme="light"] .pv-tab-btn,
+[data-theme="light"] .vault-tab,
+[data-theme="light"] .password-toggle,
+[data-theme="light"] .entropy-ticker {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.24)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.85),
+    0 8px 20px rgba(7, 26, 30, 0.09) !important;
+  color: #071A1E;
+}
+
+.btn-primary,
+.btn-accent,
+.lab-tab-btn.active,
+.hub-tab-btn.active,
+.pv-tab-btn.active,
+.vault-tab.active {
+  background: linear-gradient(135deg, rgba(58, 163, 174, 0.68), rgba(27, 107, 120, 0.56)) !important;
+  border: 1px solid rgba(148, 214, 218, 0.55) !important;
+  color: #EDF8F8 !important;
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+    0 12px 28px rgba(58, 163, 174, 0.34) !important;
+}
+
+.btn-primary:hover,
+.btn-accent:hover {
+  background: linear-gradient(135deg, rgba(148, 214, 218, 0.52), rgba(58, 163, 174, 0.62)) !important;
+  transform: translateY(-1px);
+}
+
+.input-control,
+.textarea-control,
+.select-control,
+.matrix-cell,
+.rsa-cell,
+.fa-sub-input {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.26), 0 8px 20px rgba(0, 0, 0, 0.18) !important;
+  border-radius: 16px !important;
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .input-control,
+[data-theme="light"] .textarea-control,
+[data-theme="light"] .select-control,
+[data-theme="light"] .matrix-cell,
+[data-theme="light"] .rsa-cell,
+[data-theme="light"] .fa-sub-input {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.22)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.68) !important;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.85), 0 6px 16px rgba(7, 26, 30, 0.07) !important;
+  color: #071A1E;
+}
+
+.input-control:focus,
+.textarea-control:focus {
+  border-color: rgba(148, 214, 218, 0.72) !important;
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.45),
+    0 0 0 3px rgba(58, 163, 174, 0.28) !important;
+}
+
+/* ==========================================================================
+   5. FULL-SCREEN DARK LOCAL PROFILE EXPERIENCE
+      (Deep #071A1E Backdrop + Huge Free-Floating Robot + Single Liquid Glass Card)
+   ========================================================================== */
+
+.profile-fullscreen-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 6100 !important;
+  padding: 0 !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #071A1E;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 214, 218, 0.18) transparent;
+}
+
+.profile-fullscreen-overlay::-webkit-scrollbar {
+  width: 4px;
+}
+
+.profile-fullscreen-overlay::-webkit-scrollbar-thumb {
+  background: rgba(148, 214, 218, 0.2);
+  border-radius: 999px;
+}
+
+.profile-fs-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 24% 48%, rgba(27, 107, 120, 0.52), transparent 52%),
+    radial-gradient(circle at 76% 42%, rgba(58, 163, 174, 0.42), transparent 48%),
+    radial-gradient(circle at 52% 92%, rgba(148, 214, 218, 0.22), transparent 52%),
+    linear-gradient(155deg, #051316 0%, #071A1E 48%, #0B272E 100%);
+}
+
+.pfs-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+}
+
+.pfs-orb-1 {
+  width: 48vw;
+  height: 48vw;
+  max-width: 640px;
+  max-height: 640px;
+  top: 10%;
+  inset-inline-start: 4%;
+  background: radial-gradient(circle, rgba(58, 163, 174, 0.44), transparent 72%);
+}
+
+.pfs-orb-2 {
+  width: 42vw;
+  height: 42vw;
+  max-width: 560px;
+  max-height: 560px;
+  top: 14%;
+  inset-inline-end: 6%;
+  background: radial-gradient(circle, rgba(148, 214, 218, 0.34), rgba(27, 107, 120, 0.32) 50%, transparent 74%);
+}
+
+.pfs-orb-3 {
+  width: 34vw;
+  height: 34vw;
+  max-width: 460px;
+  max-height: 460px;
+  bottom: -6%;
+  left: 42%;
+  background: radial-gradient(circle, rgba(58, 163, 174, 0.34), transparent 74%);
+}
+
+/* Compact Top-of-Screen Pendant Lamp & Pull-Cord (Never crowds the glass card title) */
+.profile-top-lamp {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.profile-top-lamp .pendant-wire {
+  height: 10px;
+  background: rgba(148, 214, 218, 0.45);
+}
+
+.profile-top-lamp .pendant-shade {
+  width: 36px;
+  height: 12px;
+}
+
+.profile-top-lamp .pendant-bulb {
+  width: 11px;
+  height: 6px;
+}
+
+.profile-fullscreen-overlay.lamp-is-on .profile-top-lamp .pendant-bulb {
+  background: #fef08a;
+  box-shadow: 0 0 18px #fde047, 0 4px 24px rgba(250, 204, 21, 0.78);
+}
+
+.profile-top-lamp .pendant-cord-wrap {
+  width: 44px;
+  height: 52px;
+}
+
+.profile-top-lamp .lamp-pull-hit {
+  top: 26px;
+}
+
+.profile-top-lamp .lamp-status-text {
+  font-size: 0.68rem;
+  color: rgba(148, 214, 218, 0.82);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+/* Floating Liquid Glass Close Button */
+.profile-fs-close {
+  position: fixed !important;
+  top: 20px !important;
+  inset-inline-end: 24px !important;
+  z-index: 30 !important;
+  width: 42px !important;
+  height: 42px !important;
+  color: #EDF8F8 !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: var(--lg-shadow-dark) !important;
+}
+
+/* Two-Side Full-Screen Stage (Huge Free Robot + Single Floating Liquid Glass Card) */
+.profile-fullscreen-stage {
+  position: relative;
+  z-index: 5;
+  width: min(1200px, 100%);
+  min-height: 100vh;
+  padding: 86px 36px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 5vw, 72px);
+}
+
+/* Side 1: HUGE Free-Floating Cyber Robot (~45% viewport width, ZERO frame/box) */
+.profile-fullscreen-stage .profile-robot-stage {
+  flex: 0 1 46%;
+  min-width: 280px;
+  padding: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible;
+}
+
+.profile-fullscreen-stage .robot-aura-glow {
+  width: min(460px, 44vw);
+  height: min(460px, 44vw);
+  background: radial-gradient(circle, rgba(58, 163, 174, 0.42) 0%, rgba(148, 214, 218, 0.14) 44%, transparent 72%);
+  filter: blur(42px);
+}
+
+.profile-fullscreen-stage .profile-robot-rig {
+  width: min(500px, 44vw);
+  max-width: 100%;
+}
+
+.profile-fullscreen-stage .robot-frame-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  overflow: visible;
+}
+
+.profile-fullscreen-stage .profile-robot-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 18%);
+  mask-image: linear-gradient(to top, transparent 0%, black 18%);
+  filter: drop-shadow(0 24px 44px rgba(58, 163, 174, 0.34));
+}
+
+/* Mirror side-profile robot in RTL so it ALWAYS looks toward the floating Apple Liquid Glass card */
+[dir="rtl"] .profile-fullscreen-stage .profile-robot-img {
+  transform: scaleX(-1);
+}
+
+/* Precision Visor HUD aligned to the side-profile cyber robot's curved glass visor */
+.profile-fullscreen-stage .robot-visor-overlay {
+  top: 31%;
+  left: 52%;
+  width: 25%;
+  height: 24%;
+  border-radius: 28% 58% 48% 36% / 36% 42% 52% 36%;
+  transform: rotate(6deg);
+}
+
+[dir="rtl"] .profile-fullscreen-stage .robot-visor-overlay {
+  left: 23%;
+  border-radius: 58% 28% 36% 48% / 42% 36% 36% 52%;
+  transform: rotate(-6deg);
+}
+
+.profile-fullscreen-stage .robot-stage-caption {
+  margin-top: 8px;
+  color: #94D6DA;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(20px);
+}
+
+/* Side 2: Single Floating Apple iOS / visionOS Liquid Glass Card */
+.profile-fullscreen-stage .profile-identity-panel.liquid-glass-panel {
+  flex: 0 1 460px;
+  width: 100%;
+  padding: 30px 28px 26px;
+  border-radius: 28px !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)) !important;
+  backdrop-filter: blur(32px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.5),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.1),
+    0 24px 52px rgba(0, 0, 0, 0.45) !important;
+  color: #EDF8F8;
+  gap: 15px;
+}
+
+.profile-fullscreen-stage .profile-title {
+  color: #EDF8F8;
+  font-size: 1.38rem;
+}
+
+.profile-fullscreen-stage .profile-sub,
+.profile-fullscreen-stage .profile-label {
+  color: #C6E8EA;
+}
+
+.profile-fullscreen-stage .profile-name-row .input-control {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+  color: #EDF8F8 !important;
+  border-radius: 999px !important;
+  padding-inline: 16px;
+}
+
+.profile-fullscreen-stage .profile-name-row .input-control::placeholder {
+  color: rgba(237, 248, 248, 0.56);
+}
+
+/* 6 Transparent Liquid Glass Avatar Buttons (Zero white squares) */
+.profile-fullscreen-stage .profile-avatar-opt {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.32);
+  color: #C6E8EA;
+  border-radius: 16px;
+}
+
+.profile-fullscreen-stage .profile-avatar-opt:hover {
+  background: linear-gradient(135deg, rgba(148, 214, 218, 0.22), rgba(255, 255, 255, 0.08)) !important;
+  color: #EDF8F8;
+}
+
+.profile-fullscreen-stage .profile-avatar-opt.is-selected {
+  background: linear-gradient(135deg, rgba(58, 163, 174, 0.52), rgba(148, 214, 218, 0.24)) !important;
+  border-color: rgba(148, 214, 218, 0.65) !important;
+  color: #EDF8F8;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.5), 0 0 18px rgba(58, 163, 174, 0.42);
+}
+
+/* Compact Integrated Stats & Badges inside the Dark Full-Screen Glass Card */
+.profile-fullscreen-stage .profile-rank-box {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24);
+  border-radius: 20px;
+}
+
+.profile-fullscreen-stage .profile-rank-title {
+  color: #EDF8F8;
+}
+
+.profile-fullscreen-stage .profile-stat-card {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 14px;
+}
+
+.profile-fullscreen-stage .profile-stat-val {
+  color: #94D6DA !important;
+}
+
+.profile-fullscreen-stage .profile-stat-lbl,
+.profile-fullscreen-stage .profile-privacy-note {
+  color: rgba(237, 248, 248, 0.68);
+}
+
+.profile-fullscreen-stage .profile-badge-chip {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: rgba(237, 248, 248, 0.72);
+}
+
+.profile-fullscreen-stage .profile-badge-chip.is-unlocked {
+  background: linear-gradient(135deg, rgba(58, 163, 174, 0.44), rgba(148, 214, 218, 0.2)) !important;
+  border-color: rgba(148, 214, 218, 0.58) !important;
+  color: #EDF8F8 !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 0 16px rgba(148, 214, 218, 0.28);
+}
+
+/* Responsive Mobile Polish for Floating Pill Navbar & Full-Screen Profile */
+@media (max-width: 900px) {
+  .profile-fullscreen-stage {
+    flex-direction: column;
+    padding: 94px 18px 34px;
+    gap: 20px;
+    justify-content: flex-start;
+  }
+  .profile-fullscreen-stage .profile-robot-stage {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  .profile-fullscreen-stage .profile-robot-rig {
+    width: min(280px, 68vw);
+  }
+  .profile-fullscreen-stage .profile-identity-panel.liquid-glass-panel {
+    flex: 0 0 auto;
+    max-width: 100%;
+    padding: 22px 18px 20px;
+  }
+  .profile-fullscreen-stage .profile-avatar-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .topbar.topbar-minimal {
+    top: 8px;
+    margin: 8px 10px 4px;
+    padding: 6px 12px;
+  }
+  .app-footer {
+    margin: 0 10px 8px;
+    border-radius: 20px !important;
+  }
+  .sidebar {
+    margin: 0;
+    height: 100%;
+    border-radius: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-mesh-bg .mesh-orb {
+    animation: none !important;
+  }
+}

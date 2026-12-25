@@ -52,9 +52,22 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23090e1a'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='17' y='29' width='30' height='21' rx='5' fill='url(%23g)'/%3E%3Cpath d='M23 29v-6a9 9 0 0 1 18 0v6' fill='none' stroke='%2322d3ee' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='39.5' r='3' fill='%23090e1a'/%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="style.css?v=2.0.2" />
+  <link rel="stylesheet" href="style.css?v=2.1.0" />
 </head>
 <body>
+  <!-- Ambient Animated Liquid Mesh Gradients (Provides real light refraction behind Apple Liquid Glass) -->
+  <div
+    id="ambientMeshBg"
+    class="ambient-mesh-bg"
+    style="position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;"
+    aria-hidden="true"
+  >
+    <span class="mesh-orb mesh-orb-1"></span>
+    <span class="mesh-orb mesh-orb-2"></span>
+    <span class="mesh-orb mesh-orb-3"></span>
+    <span class="mesh-orb mesh-orb-4"></span>
+  </div>
+
   <!-- Global Quiet Waves of Data Ambient Canvas (Fixed behind entire app, never in flex flow) -->
   <canvas
     id="dataWavesCanvas"
@@ -1284,143 +1297,146 @@
     </svg>
   </div>
 
-  <!-- Local Profile Split-Screen Liquid Glass Modal (2.5D Robot Visor + Pull-Cord Lamp) -->
-  <div id="profileModal" class="glass-modal profile-modal hidden" style="display:none" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
-    <div id="profileBackdrop" class="glass-modal-backdrop"></div>
-    <div class="glass-modal-card profile-modal-card">
-      <button type="button" id="profileCloseBtn" class="icon-btn modal-close-btn" aria-label="Close">✕</button>
+  <!-- Full-Screen Dark Data Tide Local Profile Experience (Free-Floating 2.5D Robot + Single Apple Liquid Glass Card) -->
+  <div id="profileModal" class="glass-modal profile-modal profile-fullscreen-overlay hidden" style="display:none" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <!-- Full-Screen Data Tide Ambient Glows -->
+    <div id="profileBackdrop" class="profile-fs-backdrop" aria-hidden="true">
+      <span class="pfs-orb pfs-orb-1"></span>
+      <span class="pfs-orb pfs-orb-2"></span>
+      <span class="pfs-orb pfs-orb-3"></span>
+    </div>
 
-      <div class="profile-split-grid">
-        <!-- Left / First Panel: Interactive 2.5D Data Tide Robot & Holographic Visor Reveal -->
-        <section id="profileRobotStage" class="profile-robot-stage" aria-label="Interactive Data Tide Assistant">
-          <div class="robot-aura-glow" aria-hidden="true"></div>
-          <div id="profileRobotRig" class="profile-robot-rig">
-            <div class="robot-frame-wrap">
-              <img
-                src="assets/robot-datatide.png"
-                alt="CryptoLab Data Tide 3D Robot"
-                class="profile-robot-img"
-                draggable="false"
-              />
-              <!-- Precision Holographic Visor Reveal Overlay aligned to glossy glass visor -->
-              <div id="robotVisorOverlay" class="robot-visor-overlay" dir="ltr" aria-hidden="true">
-                <div class="visor-scanline"></div>
-                <div class="visor-grid-bg"></div>
-                <div class="visor-hud-content">
-                  <span id="robotVisorStream" class="visor-cipher-stream">01A7F9C3E5⊕#X</span>
-                  <span id="robotVisorId" class="visor-user-id">ID: ANONYMOUS</span>
-                </div>
-                <div id="robotVisorGranted" class="visor-granted-flash">ACCESS GRANTED</div>
+    <!-- Compact Pendant Lamp & Spring Pull-Cord hanging neatly from top of screen (clear of card title) -->
+    <div id="profileLampBar" class="profile-top-lamp" aria-label="Theme Pull-Cord Lamp">
+      <div class="pendant-fixture" aria-hidden="true">
+        <span class="pendant-wire"></span>
+        <span class="pendant-shade"></span>
+        <span class="pendant-bulb"></span>
+      </div>
+      <div class="pendant-cord-wrap">
+        <svg id="lampCordSvg" class="lamp-cord-svg" width="44" height="84" viewBox="0 0 48 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path id="lampCordPath" class="lamp-cord-path" d="M24 0 Q24 22 24 44" />
+          <circle id="lampCordKnob" class="lamp-cord-knob" cx="24" cy="44" r="5" />
+        </svg>
+        <button
+          type="button"
+          id="lampPullTrigger"
+          class="lamp-pull-hit"
+          aria-label="Pull Lamp Cord to Toggle Dark/Light Mode"
+          data-i18n-title="profileLampHint"
+          title="اسحب الحبل للتبديل بين الوضع الليلي والنهاري"
+        ></button>
+      </div>
+      <span id="lampStatusText" class="lamp-status-text">اسحب للإضاءة</span>
+    </div>
+
+    <!-- Floating Liquid Glass Close Button -->
+    <button type="button" id="profileCloseBtn" class="icon-btn modal-close-btn profile-fs-close" aria-label="Close">✕</button>
+
+    <!-- Full-Screen Two-Side Stage: Huge Free-Floating Robot + Single Floating Apple Liquid Glass Card -->
+    <div class="profile-fullscreen-stage">
+      <!-- Side 1: Free-Floating Frameless Cyber Robot (~45% viewport width, zero box/border) -->
+      <section id="profileRobotStage" class="profile-robot-stage" aria-label="Interactive Data Tide Assistant">
+        <div class="robot-aura-glow" aria-hidden="true"></div>
+        <div id="profileRobotRig" class="profile-robot-rig">
+          <div class="robot-frame-wrap">
+            <img
+              src="./assets/robot-datatide.png?v=2.1.0"
+              alt="CryptoLab Data Tide 3D Robot"
+              class="profile-robot-img"
+              draggable="false"
+            />
+            <!-- Holographic Visor Reveal Overlay aligned to side-profile glossy visor -->
+            <div id="robotVisorOverlay" class="robot-visor-overlay" dir="ltr" aria-hidden="true">
+              <div class="visor-scanline"></div>
+              <div class="visor-grid-bg"></div>
+              <div class="visor-hud-content">
+                <span id="robotVisorStream" class="visor-cipher-stream">01A7F9C3E5⊕#X</span>
+                <span id="robotVisorId" class="visor-user-id">ID: ANONYMOUS</span>
               </div>
+              <div id="robotVisorGranted" class="visor-granted-flash">ACCESS GRANTED</div>
             </div>
           </div>
-          <div class="robot-stage-caption">
-            <span class="robot-status-dot" aria-hidden="true"></span>
-            <span data-i18n="profileRobotHint">حرّك الماوس أو اكتب اسمك لتفعيل الهولوغرام</span>
-          </div>
-        </section>
+        </div>
+        <div class="robot-stage-caption">
+          <span class="robot-status-dot" aria-hidden="true"></span>
+          <span data-i18n="profileRobotHint">حرّك الماوس أو اكتب اسمك لتفعيل الهولوغرام</span>
+        </div>
+      </section>
 
-        <!-- Right / Second Panel: Identity Card + Interactive Pendant Lamp Pull-Cord -->
-        <section id="profileIdentityPanel" class="profile-identity-panel">
-          <!-- Volumetric Lamp Cone of Light (illuminates card in Light Mode / Lamp ON) -->
-          <div class="lamp-light-cone" aria-hidden="true"></div>
+      <!-- Side 2: Single Floating Apple iOS / visionOS Liquid Glass Card -->
+      <section id="profileIdentityPanel" class="profile-identity-panel liquid-glass-panel">
+        <div class="lamp-light-cone" aria-hidden="true"></div>
 
-          <!-- Pendant Lamp & Spring-Physics Pull-Cord SVG -->
-          <div class="pendant-lamp-zone">
-            <div class="pendant-fixture" aria-hidden="true">
-              <span class="pendant-wire"></span>
-              <span class="pendant-shade"></span>
-              <span class="pendant-bulb"></span>
-            </div>
-            <div class="pendant-cord-wrap">
-              <svg id="lampCordSvg" class="lamp-cord-svg" width="48" height="104" viewBox="0 0 48 104" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path id="lampCordPath" class="lamp-cord-path" d="M24 0 Q24 25 24 48" />
-                <circle id="lampCordKnob" class="lamp-cord-knob" cx="24" cy="48" r="5.5" />
-              </svg>
-              <button
-                type="button"
-                id="lampPullTrigger"
-                class="lamp-pull-hit"
-                aria-label="Pull Lamp Cord to Toggle Dark/Light Mode"
-                data-i18n-title="profileLampHint"
-                title="اسحب الحبل للتبديل بين الوضع الليلي والنهاري"
-              ></button>
-            </div>
-            <span id="lampStatusText" class="lamp-status-text">الوضع الليلي — اسحب الحبل للإضاءة</span>
-          </div>
+        <div class="profile-head-row">
+          <h2 id="profileModalTitle" class="profile-title" data-i18n="profileTitle">هويتك المحلية وتقدّمك</h2>
+          <p class="profile-sub" data-i18n="profileSubtitle">ملف محلي بالكامل لحفظ اسمك وتتبّع إنجازاتك داخل المختبر.</p>
+        </div>
 
-          <div class="profile-head-row">
-            <div>
-              <h2 id="profileModalTitle" class="profile-title" data-i18n="profileTitle">هويتك المحلية وتقدّمك</h2>
-              <p class="profile-sub" data-i18n="profileSubtitle">ملف محلي بالكامل لحفظ اسمك وتتبّع إنجازاتك داخل المختبر.</p>
-            </div>
-          </div>
-
-          <!-- Nickname Input + Save -->
-          <div class="profile-field-block">
-            <label for="profileNameInput" class="profile-label" data-i18n="profileNameLabel">الاسم المستعار (اختياري)</label>
-            <div class="profile-name-row">
-              <input
-                type="text"
-                id="profileNameInput"
-                class="input-control"
-                maxlength="28"
-                autocomplete="off"
-                data-i18n-placeholder="profileNamePlaceholder"
-                placeholder="مثال: CyberExplorer"
-              />
-              <button type="button" id="profileSaveBtn" class="btn btn-primary profile-save-btn">
-                <span data-i18n="profileSaveBtn">حفظ الهوية</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- 6 Tech Avatar Icons -->
-          <div class="profile-field-block">
-            <span class="profile-label" data-i18n="profileAvatarLabel">اختر أيقونتك التقنية</span>
-            <div id="profileAvatarGrid" class="profile-avatar-grid" role="group" aria-label="Tech Avatars"></div>
-          </div>
-
-          <!-- Automatic Rank & Progress Stats -->
-          <div class="profile-rank-box">
-            <div class="profile-rank-head">
-              <span id="profRankTitle" class="profile-rank-title">مستكشف التشفير</span>
-              <span id="profRankPct" class="badge badge-info" dir="ltr">0 XP</span>
-            </div>
-            <div class="profile-rank-bar">
-              <div id="profRankBarFill" class="profile-rank-bar-fill" style="width: 0%"></div>
-            </div>
-            <div class="profile-stats-grid">
-              <div class="profile-stat-card">
-                <span id="profStatAlgos" class="profile-stat-val" dir="ltr">0 / 13</span>
-                <span class="profile-stat-lbl" data-i18n="profileStatAlgos">خوارزميات مُجرّبة</span>
-              </div>
-              <div class="profile-stat-card">
-                <span id="profStatChallenges" class="profile-stat-val" dir="ltr">0</span>
-                <span class="profile-stat-lbl" data-i18n="profileStatChallenges">تحديات محلولة</span>
-              </div>
-              <div class="profile-stat-card">
-                <span id="profStatVault" class="profile-stat-val" dir="ltr">0</span>
-                <span class="profile-stat-lbl" data-i18n="profileStatVault">عمليات الخزنة</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 5 Unlockable Badges -->
-          <div class="profile-field-block">
-            <span class="profile-label" data-i18n="profileBadgesLabel">الأوسمة والإنجازات</span>
-            <div id="profileBadgesGrid" class="profile-badges-grid"></div>
-          </div>
-
-          <!-- Local Privacy Footer + Reset Progress -->
-          <div class="profile-footer-bar">
-            <span class="profile-privacy-note" data-i18n="profilePrivacyNote">🔒 يُحفظ كل شيء محلياً في متصفحك (localStorage) فقط.</span>
-            <button type="button" id="profileResetBtn" class="btn btn-ghost btn-sm profile-reset-btn">
-              <span data-i18n="profileResetBtn">إعادة ضبط التقدم</span>
+        <!-- Nickname Input + Liquid Glass Save Pill -->
+        <div class="profile-field-block">
+          <label for="profileNameInput" class="profile-label" data-i18n="profileNameLabel">الاسم المستعار (اختياري)</label>
+          <div class="profile-name-row">
+            <input
+              type="text"
+              id="profileNameInput"
+              class="input-control liquid-input"
+              maxlength="28"
+              autocomplete="off"
+              data-i18n-placeholder="profileNamePlaceholder"
+              placeholder="مثال: CyberExplorer"
+            />
+            <button type="button" id="profileSaveBtn" class="btn btn-primary profile-save-btn liquid-btn-primary">
+              <span data-i18n="profileSaveBtn">حفظ الهوية</span>
             </button>
           </div>
-        </section>
-      </div>
+        </div>
+
+        <!-- 6 Transparent Liquid Glass Tech Avatar Buttons -->
+        <div class="profile-field-block">
+          <span class="profile-label" data-i18n="profileAvatarLabel">اختر أيقونتك التقنية</span>
+          <div id="profileAvatarGrid" class="profile-avatar-grid" role="group" aria-label="Tech Avatars"></div>
+        </div>
+
+        <!-- Compact Integrated Stats & Unlockable Badges -->
+        <div class="profile-rank-box">
+          <div class="profile-rank-head">
+            <span id="profRankTitle" class="profile-rank-title">مستكشف التشفير</span>
+            <span id="profRankPct" class="badge badge-info" dir="ltr">0 XP</span>
+          </div>
+          <div class="profile-rank-bar">
+            <div id="profRankBarFill" class="profile-rank-bar-fill" style="width: 0%"></div>
+          </div>
+          <div class="profile-stats-grid">
+            <div class="profile-stat-card">
+              <span id="profStatAlgos" class="profile-stat-val" dir="ltr">0 / 13</span>
+              <span class="profile-stat-lbl" data-i18n="profileStatAlgos">خوارزميات مُجرّبة</span>
+            </div>
+            <div class="profile-stat-card">
+              <span id="profStatChallenges" class="profile-stat-val" dir="ltr">0</span>
+              <span class="profile-stat-lbl" data-i18n="profileStatChallenges">تحديات محلولة</span>
+            </div>
+            <div class="profile-stat-card">
+              <span id="profStatVault" class="profile-stat-val" dir="ltr">0</span>
+              <span class="profile-stat-lbl" data-i18n="profileStatVault">عمليات الخزنة</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Unlockable Badges -->
+        <div class="profile-field-block">
+          <span class="profile-label" data-i18n="profileBadgesLabel">الأوسمة والإنجازات</span>
+          <div id="profileBadgesGrid" class="profile-badges-grid"></div>
+        </div>
+
+        <!-- Local Privacy Note + Reset Progress -->
+        <div class="profile-footer-bar">
+          <span class="profile-privacy-note" data-i18n="profilePrivacyNote">🔒 يُحفظ كل شيء محلياً في متصفحك (localStorage) فقط.</span>
+          <button type="button" id="profileResetBtn" class="btn btn-ghost btn-sm profile-reset-btn">
+            <span data-i18n="profileResetBtn">إعادة ضبط التقدم</span>
+          </button>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -1436,18 +1452,18 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <!-- Scripts loaded in order (zero external libraries, works offline & on file://) -->
-  <script src="i18n.js?v=2.0.1"></script>
-  <script src="sound.js?v=2.0.1"></script>
-  <script src="ciphers.js?v=2.0.1"></script>
-  <script src="manual_guide.js?v=2.0.1"></script>
-  <script src="vault.js?v=2.0.1"></script>
-  <script src="stage.js?v=2.0.1"></script>
-  <script src="game.js?v=2.0.1"></script>
-  <script src="cryptanalysis.js?v=2.0.1"></script>
-  <script src="stego.js?v=2.0.1"></script>
-  <script src="home_fx.js?v=2.0.1"></script>
-  <script src="companion.js?v=2.0.1"></script>
-  <script src="profile.js?v=2.0.1"></script>
-  <script src="app.js?v=2.0.1"></script>
+  <script src="i18n.js?v=2.1.0"></script>
+  <script src="sound.js?v=2.1.0"></script>
+  <script src="ciphers.js?v=2.1.0"></script>
+  <script src="manual_guide.js?v=2.1.0"></script>
+  <script src="vault.js?v=2.1.0"></script>
+  <script src="stage.js?v=2.1.0"></script>
+  <script src="game.js?v=2.1.0"></script>
+  <script src="cryptanalysis.js?v=2.1.0"></script>
+  <script src="stego.js?v=2.1.0"></script>
+  <script src="home_fx.js?v=2.1.0"></script>
+  <script src="companion.js?v=2.1.0"></script>
+  <script src="profile.js?v=2.1.0"></script>
+  <script src="app.js?v=2.1.0"></script>
 </body>
 </html>
