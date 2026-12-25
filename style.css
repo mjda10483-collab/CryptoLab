@@ -9801,3 +9801,405 @@ body {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   CryptoLab v2.2 — Navbar Fit Polish, Full-Screen Profile & Lamp Light Fix,
+   Real-Time 3D Robot Stage & Categorized Quick Algorithm Picker Grid
+   ========================================================================== */
+
+/* 1. Fix Floating Pill Navbar Clipping & Clean Brand Pill (Screenshot 1 Fix) */
+.topbar.topbar-minimal {
+  position: sticky;
+  top: 10px;
+  width: calc(100% - 24px);
+  max-width: 1320px;
+  margin: 10px auto 6px;
+  padding: 6px 14px;
+  gap: 10px;
+  min-height: 56px;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.topbar.topbar-minimal .topbar-right,
+.topbar.topbar-minimal .topbar-left {
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.topbar.topbar-minimal .brand-btn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 2px 6px !important;
+  border-radius: 999px !important;
+}
+
+.topbar.topbar-minimal .brand-btn:focus-visible {
+  outline: 2px solid var(--accent-secondary);
+  outline-offset: 2px;
+}
+
+.topbar.topbar-minimal .mode-switcher {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 3px;
+  gap: 4px;
+}
+
+.topbar.topbar-minimal .mode-tab {
+  padding: 7px 13px;
+  font-size: 0.84rem;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* Prevent Welcome Portal Logo from ever clipping beneath the floating navbar */
+.welcome-portal {
+  align-items: flex-start !important;
+  justify-content: center;
+  overflow-y: auto !important;
+  padding: 22px 18px 44px !important;
+}
+
+.welcome-portal-inner {
+  padding: 12px 6px 32px !important;
+  gap: 34px !important;
+  margin: 0 auto;
+}
+
+/* 2. Categorized Quick Algorithm Liquid Glass Grid (Welcome Portal & Lab Picker) */
+.home-quick-algos {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.quick-algos-header {
+  text-align: center;
+}
+
+.quick-algos-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.academic-picker-view {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 22px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.academic-picker-view.hidden {
+  display: none !important;
+}
+
+.picker-hero-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.picker-hero-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.picker-hero-sub {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  max-width: 620px;
+}
+
+.quick-algos-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.quick-algo-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quick-algo-group-title {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--accent-secondary);
+  letter-spacing: 0.02em;
+  padding-inline-start: 4px;
+}
+
+[data-theme="light"] .quick-algo-group-title {
+  color: #0F3B44;
+}
+
+.quick-algo-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.quick-algo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: start;
+  gap: 4px;
+  padding: 13px 15px;
+  border-radius: 18px;
+  background: var(--lg-bg-dark);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: var(--lg-border-dark);
+  box-shadow:
+    inset 0 1px 1.2px rgba(255, 255, 255, 0.36),
+    0 12px 26px rgba(0, 0, 0, 0.22);
+  color: var(--text-primary);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.quick-algo-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(148, 214, 218, 0.62);
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.5),
+    0 16px 32px rgba(58, 163, 174, 0.28);
+}
+
+[data-theme="light"] .quick-algo-card {
+  background: var(--lg-bg-light);
+  border: var(--lg-border-light);
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.85),
+    0 10px 22px rgba(7, 26, 30, 0.09);
+  color: #071A1E;
+}
+
+[data-theme="light"] .quick-algo-card:hover {
+  border-color: rgba(27, 107, 120, 0.48);
+  box-shadow:
+    inset 0 1px 1.5px #ffffff,
+    0 14px 28px rgba(27, 107, 120, 0.16);
+}
+
+.quick-algo-name {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.quick-algo-en {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.back-picker-btn {
+  padding: 4px 11px !important;
+  font-size: 0.76rem !important;
+  min-height: 28px !important;
+}
+
+/* 3. Fix Full-Screen Profile Clipping + Corner Pendant Lamp + True Dark/Light Switch (Screenshot 2 Fix) */
+.profile-fullscreen-overlay {
+  display: block;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  background: #071A1E !important;
+  transition: background 320ms ease;
+}
+
+.profile-fullscreen-overlay.hidden {
+  display: none !important;
+}
+
+.profile-fullscreen-stage {
+  display: grid !important;
+  grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  justify-items: center;
+  gap: clamp(20px, 3.6vw, 48px);
+  width: 100%;
+  max-width: 1120px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 84px 28px 44px !important;
+  box-sizing: border-box;
+}
+
+.profile-fullscreen-stage .profile-robot-stage {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-fullscreen-stage .robot-3d-rig {
+  width: min(420px, 100%);
+  animation: none !important;
+}
+
+.robot-3d-canvas {
+  display: block;
+  width: min(420px, 100%);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+}
+
+.profile-fullscreen-stage .profile-identity-panel.liquid-glass-panel {
+  width: 100%;
+  max-width: 490px;
+  box-sizing: border-box;
+}
+
+/* Clean Top-Corner Pendant Lamp beside Close Button — ZERO overlap with glass card! */
+.profile-top-lamp {
+  position: fixed !important;
+  top: 0 !important;
+  left: auto !important;
+  inset-inline-end: 84px !important;
+  transform: none !important;
+  z-index: 35 !important;
+  cursor: grab;
+  padding: 0 8px 6px;
+  user-select: none;
+  touch-action: none;
+}
+
+.profile-top-lamp:active {
+  cursor: grabbing;
+}
+
+/* TRUE LIGHT MODE TRANSFORMATION inside Full-Screen Profile when Lamp Cord is Pulled! */
+[data-theme="light"] .profile-fullscreen-overlay {
+  background: #DCF0F2 !important;
+}
+
+[data-theme="light"] .profile-fs-backdrop {
+  background:
+    radial-gradient(circle at 75% 8%, rgba(254, 240, 138, 0.52), transparent 44%),
+    radial-gradient(circle at 22% 48%, rgba(58, 163, 174, 0.28), transparent 54%),
+    radial-gradient(circle at 78% 70%, rgba(148, 214, 218, 0.44), transparent 52%),
+    linear-gradient(155deg, #D2ECEF 0%, #EDF8F8 52%, #C9E7EB 100%) !important;
+}
+
+[data-theme="light"] .profile-top-lamp .lamp-status-text {
+  color: #0F3B44 !important;
+}
+
+[data-theme="light"] .profile-fs-close {
+  color: #071A1E !important;
+  background: var(--lg-bg-light) !important;
+  border: var(--lg-border-light) !important;
+  box-shadow: var(--lg-shadow-light) !important;
+}
+
+[data-theme="light"] .profile-fullscreen-stage .profile-identity-panel.liquid-glass-panel {
+  background: var(--lg-bg-light) !important;
+  border: var(--lg-border-light) !important;
+  box-shadow: var(--lg-shadow-light) !important;
+  color: #071A1E !important;
+}
+
+[data-theme="light"] .profile-fullscreen-stage .profile-title {
+  color: #071A1E !important;
+}
+
+[data-theme="light"] .profile-fullscreen-stage .profile-sub,
+[data-theme="light"] .profile-fullscreen-stage .profile-label,
+[data-theme="light"] .profile-fullscreen-stage .profile-rank-title {
+  color: #0F3B44 !important;
+}
+
+[data-theme="light"] .profile-fullscreen-stage .profile-name-row .input-control {
+  background: rgba(255, 255, 255, 0.54) !important;
+  border: 1px solid rgba(15, 59, 68, 0.18) !important;
+  color: #071A1E !important;
+}
+
+[data-theme="light"] .profile-fullscreen-stage .profile-name-row .input-control::placeholder {
+  color: rgba(15, 59, 68, 0.55) !important;
+}
+
+[data-theme="light"] .profile-fullscreen-stage .profile-avatar-opt,
+[data-theme="light"] .profile-fullscreen-stage .profile-rank-box,
+[data-theme="light"] .profile-fullscreen-stage .profile-stat-card,
+[data-theme="light"] .profile-fullscreen-stage .profile-badge-chip {
+  background: rgba(255, 255, 255, 0.42) !important;
+  border: 1px solid rgba(255, 255, 255, 0.68) !important;
+  color: #0F3B44 !important;
+}
+
+[data-theme="light"] .profile-fullscreen-stage .profile-avatar-opt.is-selected,
+[data-theme="light"] .profile-fullscreen-stage .profile-badge-chip.is-unlocked {
+  background: rgba(58, 163, 174, 0.26) !important;
+  border-color: rgba(27, 107, 120, 0.48) !important;
+  color: #071A1E !important;
+}
+
+[data-theme="light"] .profile-fullscreen-stage .profile-stat-val {
+  color: #0F3B44 !important;
+}
+
+[data-theme="light"] .profile-fullscreen-stage .profile-stat-lbl,
+[data-theme="light"] .profile-fullscreen-stage .profile-privacy-note {
+  color: #2F5C66 !important;
+}
+
+[data-theme="light"] .profile-fullscreen-stage .robot-stage-caption {
+  color: #0F3B44 !important;
+  background: rgba(255, 255, 255, 0.45) !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
+}
+
+/* Mobile / Tablet Responsive Overrides */
+@media (max-width: 960px) {
+  .topbar.topbar-minimal .mode-tab {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+  .profile-fullscreen-stage {
+    grid-template-columns: 1fr !important;
+    padding: 90px 16px 36px !important;
+    gap: 18px !important;
+  }
+  .robot-3d-canvas {
+    width: min(300px, 76vw);
+  }
+}
+
+@media (max-width: 767px) {
+  .topbar.topbar-minimal {
+    width: calc(100% - 16px);
+    margin: 8px auto 4px;
+    padding: 6px 10px;
+  }
+  .profile-top-lamp {
+    inset-inline-end: 72px !important;
+  }
+  .quick-algo-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -52,7 +52,7 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23090e1a'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='17' y='29' width='30' height='21' rx='5' fill='url(%23g)'/%3E%3Cpath d='M23 29v-6a9 9 0 0 1 18 0v6' fill='none' stroke='%2322d3ee' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='39.5' r='3' fill='%23090e1a'/%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="style.css?v=2.1.0" />
+  <link rel="stylesheet" href="style.css?v=2.2.0" />
 </head>
 <body>
   <!-- Ambient Animated Liquid Mesh Gradients (Provides real light refraction behind Apple Liquid Glass) -->
@@ -429,6 +429,14 @@
             <p class="welcome-card-desc" data-i18n="portalHideDesc">شفّر رسالتك وأخفِها داخل صورة بـ AES-256.</p>
           </button>
         </nav>
+
+        <!-- Quick Categorized Algorithm Explorer Grid on Welcome Portal -->
+        <section id="homeQuickAlgos" class="home-quick-algos" aria-label="Quick Algorithm Explorer">
+          <div class="quick-algos-header">
+            <h2 class="quick-algos-title" data-i18n="quickAlgosTitle">أو اختر خوارزمية مباشرةً من المختبر (13 خوارزمية)</h2>
+          </div>
+          <div id="homeAlgoGridHost" class="quick-algos-groups"></div>
+        </section>
       </div>
     </main>
 
@@ -468,9 +476,18 @@
         </div>
       </aside>
 
-      <!-- Main Academic Workspace (Split-Screen Ready) -->
+      <!-- Main Academic Workspace (Algorithm Picker Grid OR Split-Screen Active Lab) -->
       <section class="workspace" aria-live="polite">
-        <div class="workspace-inner split-workspace">
+        <!-- Categorized Algorithm Picker (Shown when opening Academic Lab before choosing an algorithm) -->
+        <div id="academicPickerView" class="academic-picker-view hidden">
+          <div class="picker-hero-head">
+            <h1 class="picker-hero-title" data-i18n="labPickerTitle">اختر خوارزمية لبدء التجربة التفاعلية</h1>
+            <p class="picker-hero-sub" data-i18n="labPickerSub">استعرض الخوارزميات الـ 13 المصنفة بين الكلاسيكية والحديثة والتشفير غير المتماثل والتجزئة.</p>
+          </div>
+          <div id="academicPickerHost" class="quick-algos-groups"></div>
+        </div>
+
+        <div id="academicAlgoWorkspace" class="workspace-inner split-workspace">
           <!-- Mobile Algorithm Switcher Bar (< 768px) -->
           <div id="mobileAlgoBar" class="mobile-algo-bar">
             <button type="button" id="mobileAlgoPickerBtn" class="btn btn-secondary btn-sm mobile-algo-btn">
@@ -483,12 +500,15 @@
             </button>
           </div>
 
-          <!-- Unified Algorithm Header: Name + Category Badge + Lecture Example, Presenter, Save PDF -->
+          <!-- Unified Algorithm Header: Name + Category Badge + Back to Picker + Lecture Example + Save PDF -->
           <article id="storyBannerCard" class="story-banner unified-algo-header">
             <div class="story-main">
               <div id="storyArt" class="story-art" aria-hidden="true"></div>
               <div class="story-body">
                 <div class="algo-breadcrumb">
+                  <button type="button" id="backToAlgoPickerBtn" class="btn btn-ghost btn-xs back-picker-btn">
+                    <span data-i18n="backToAlgoPicker">← كل الخوارزميات</span>
+                  </button>
                   <span id="algoCategoryLabel" class="badge badge-info">التعويض الكلاسيكي</span>
                   <span id="storyEra" class="story-era-pill">روما القديمة • 58 ق.م</span>
                   <span class="dot">•</span>
@@ -1335,32 +1355,15 @@
 
     <!-- Full-Screen Two-Side Stage: Huge Free-Floating Robot + Single Floating Apple Liquid Glass Card -->
     <div class="profile-fullscreen-stage">
-      <!-- Side 1: Free-Floating Frameless Cyber Robot (~45% viewport width, zero box/border) -->
-      <section id="profileRobotStage" class="profile-robot-stage" aria-label="Interactive Data Tide Assistant">
+      <!-- Side 1: Real-Time 3D Interactive Cyber Robot (Physically turns & looks at mouse cursor!) -->
+      <section id="profileRobotStage" class="profile-robot-stage" aria-label="Interactive 3D Data Tide Robot">
         <div class="robot-aura-glow" aria-hidden="true"></div>
-        <div id="profileRobotRig" class="profile-robot-rig">
-          <div class="robot-frame-wrap">
-            <img
-              src="./assets/robot-datatide.png?v=2.1.0"
-              alt="CryptoLab Data Tide 3D Robot"
-              class="profile-robot-img"
-              draggable="false"
-            />
-            <!-- Holographic Visor Reveal Overlay aligned to side-profile glossy visor -->
-            <div id="robotVisorOverlay" class="robot-visor-overlay" dir="ltr" aria-hidden="true">
-              <div class="visor-scanline"></div>
-              <div class="visor-grid-bg"></div>
-              <div class="visor-hud-content">
-                <span id="robotVisorStream" class="visor-cipher-stream">01A7F9C3E5⊕#X</span>
-                <span id="robotVisorId" class="visor-user-id">ID: ANONYMOUS</span>
-              </div>
-              <div id="robotVisorGranted" class="visor-granted-flash">ACCESS GRANTED</div>
-            </div>
-          </div>
+        <div id="profileRobotRig" class="profile-robot-rig robot-3d-rig">
+          <canvas id="robot3dCanvas" class="robot-3d-canvas" width="440" height="440" aria-label="3D Interactive Data Tide Robot"></canvas>
         </div>
         <div class="robot-stage-caption">
           <span class="robot-status-dot" aria-hidden="true"></span>
-          <span data-i18n="profileRobotHint">حرّك الماوس أو اكتب اسمك لتفعيل الهولوغرام</span>
+          <span data-i18n="profileRobotHint">حرّك الماوس في أي مكان وسيتابعك الروبوت ثلاثي الأبعاد</span>
         </div>
       </section>
 
@@ -1452,18 +1455,19 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <!-- Scripts loaded in order (zero external libraries, works offline & on file://) -->
-  <script src="i18n.js?v=2.1.0"></script>
-  <script src="sound.js?v=2.1.0"></script>
-  <script src="ciphers.js?v=2.1.0"></script>
-  <script src="manual_guide.js?v=2.1.0"></script>
-  <script src="vault.js?v=2.1.0"></script>
-  <script src="stage.js?v=2.1.0"></script>
-  <script src="game.js?v=2.1.0"></script>
-  <script src="cryptanalysis.js?v=2.1.0"></script>
-  <script src="stego.js?v=2.1.0"></script>
-  <script src="home_fx.js?v=2.1.0"></script>
-  <script src="companion.js?v=2.1.0"></script>
-  <script src="profile.js?v=2.1.0"></script>
-  <script src="app.js?v=2.1.0"></script>
+  <script src="i18n.js?v=2.2.0"></script>
+  <script src="sound.js?v=2.2.0"></script>
+  <script src="ciphers.js?v=2.2.0"></script>
+  <script src="manual_guide.js?v=2.2.0"></script>
+  <script src="vault.js?v=2.2.0"></script>
+  <script src="stage.js?v=2.2.0"></script>
+  <script src="game.js?v=2.2.0"></script>
+  <script src="cryptanalysis.js?v=2.2.0"></script>
+  <script src="stego.js?v=2.2.0"></script>
+  <script src="home_fx.js?v=2.2.0"></script>
+  <script src="companion.js?v=2.2.0"></script>
+  <script src="robot3d.js?v=2.2.0"></script>
+  <script src="profile.js?v=2.2.0"></script>
+  <script src="app.js?v=2.2.0"></script>
 </body>
 </html>

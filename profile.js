@@ -102,8 +102,7 @@
   }
 
   let data = getDefaultData();
-  let visorStreamTimer = null;
-  let visorGrantTimer = null;
+  let robot3d = null;
   let isOpen = false;
   let initialized = false;
 
@@ -321,92 +320,38 @@
   }
 
   /* =========================================================================
-   * 2.5D Mouse-Tracking Robot Tilt + Holographic Visor Reveal
+   * Real-Time 3D Robot Controller Bridge (Mouse Eye/Head Tracking + Visor HUD)
    * ========================================================================= */
 
-  function syncVisorIdentity(nameStr) {
-    const idEl = document.getElementById('robotVisorId');
-    if (!idEl) return;
-    const clean = (nameStr || '').trim().toUpperCase();
-    idEl.textContent = clean ? `ID: ${clean}` : 'ID: ANONYMOUS';
+  function ensureRobot3D() {
+    if (robot3d) return robot3d;
+    const canvas = document.getElementById('robot3dCanvas');
+    if (canvas && CryptoLab.Robot3D && typeof CryptoLab.Robot3D.create === 'function') {
+      robot3d = CryptoLab.Robot3D.create(canvas);
+    }
+    return robot3d;
   }
 
-  function randomCipherStream() {
-    const chars = '01A7F9C3E5⊕#X';
-    let s = '';
-    for (let i = 0; i < 14; i++) {
-      s += chars[Math.floor(Math.random() * chars.length)];
-    }
-    return s;
+  function syncVisorIdentity(nameStr) {
+    const r = ensureRobot3D();
+    if (r) r.setUserId(nameStr);
   }
 
   function activateVisorReveal(isGranted) {
-    const visor = document.getElementById('robotVisorOverlay');
-    const streamEl = document.getElementById('robotVisorStream');
-    const grantEl = document.getElementById('robotVisorGranted');
-    if (!visor) return;
-
-    visor.classList.add('is-revealed');
-    visor.classList.remove('is-scanning');
-    void visor.offsetWidth;
-    visor.classList.add('is-scanning');
-
+    const r = ensureRobot3D();
     const nameInput = document.getElementById('profileNameInput');
-    syncVisorIdentity(nameInput ? nameInput.value : data.name);
-
-    clearInterval(visorStreamTimer);
-    if (streamEl) {
-      streamEl.textContent = randomCipherStream();
-      visorStreamTimer = setInterval(() => {
-        if (!isOpen) {
-          clearInterval(visorStreamTimer);
-          return;
-        }
-        streamEl.textContent = randomCipherStream();
-      }, 150);
-    }
-
-    if (isGranted && grantEl) {
-      visor.classList.add('is-granted');
-      clearTimeout(visorGrantTimer);
-      visorGrantTimer = setTimeout(() => {
-        visor.classList.remove('is-granted');
-      }, 1900);
+    if (r) {
+      r.setUserId(nameInput ? nameInput.value : data.name);
+      r.triggerScan(Boolean(isGranted));
     }
   }
 
   function deactivateVisorReveal() {
-    const visor = document.getElementById('robotVisorOverlay');
-    if (!visor) return;
-    if (visor.classList.contains('is-granted')) return;
-    clearInterval(visorStreamTimer);
-    visor.classList.remove('is-revealed', 'is-scanning');
+    if (robot3d) robot3d.clearVisor();
   }
 
   function initRobot25DTilt() {
-    const stage = document.getElementById('profileRobotStage');
-    const rig = document.getElementById('profileRobotRig');
-    if (!stage || !rig) return;
-
-    const reduced =
-      CryptoLab.HomeFX &&
-      typeof CryptoLab.HomeFX.prefersReducedMotion === 'function' &&
-      CryptoLab.HomeFX.prefersReducedMotion();
-    if (reduced) return;
-
-    stage.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch') return;
-      const rect = stage.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-      const rotY = nx * 13;
-      const rotX = -ny * 10;
-      rig.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translate3d(${(nx * 5).toFixed(1)}px, ${(ny * 4).toFixed(1)}px, 12px)`;
-    });
-
-    stage.addEventListener('pointerleave', () => {
-      rig.style.transform = '';
-    });
+    ensureRobot3D();
   }
 
   /* =========================================================================
@@ -414,6 +359,7 @@
    * ========================================================================= */
 
   function initPendantLampCord() {
+    const lampZone = document.getElementById('profileLampBar');
     const cordSvg = document.getElementById('lampCordSvg');
     const cordPath = document.getElementById('lampCordPath');
     const cordKnob = document.getElementById('lampCordKnob');
@@ -422,13 +368,14 @@
 
     const REST_Y = 44;
     const MAX_PULL = 38;
-    const TRIGGER_PULL = 18;
+    const TRIGGER_PULL = 16;
 
     let dragging = false;
     let startY = 0;
     let currentDy = 0;
     let velocity = 0;
     let springRaf = null;
+    let lastToggleAt = 0;
 
     function drawCord(dy, swayX) {
       const endY = REST_Y + dy;
@@ -462,61 +409,73 @@
     }
 
     function toggleThemeFromLamp() {
+      const now = Date.now();
+      if (now - lastToggleAt < 180) return;
+      lastToggleAt = now;
+
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = cur === 'dark' ? 'light' : 'dark';
       const themeBtn = document.getElementById('themeToggleBtn');
       if (themeBtn) {
         themeBtn.click();
       } else {
-        const cur = document.documentElement.getAttribute('data-theme');
-        document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('cryptolab-theme', next);
+        } catch (_) {}
       }
       syncLampVisualState();
       if (CryptoLab.Sound) CryptoLab.Sound.tick();
     }
 
-    hitBtn.addEventListener('pointerdown', (e) => {
+    function beginDrag(e) {
       e.preventDefault();
+      e.stopPropagation();
       cancelAnimationFrame(springRaf);
       dragging = true;
       startY = e.clientY;
       currentDy = 0;
-      if (hitBtn.setPointerCapture) {
+      if (e.currentTarget && e.currentTarget.setPointerCapture) {
         try {
-          hitBtn.setPointerCapture(e.pointerId);
+          e.currentTarget.setPointerCapture(e.pointerId);
         } catch (_) {}
       }
-    });
+    }
 
-    hitBtn.addEventListener('pointermove', (e) => {
+    function moveDrag(e) {
       if (!dragging) return;
       const rawDy = Math.max(0, e.clientY - startY);
-      // Soft elastic resistance past trigger
-      currentDy = Math.min(MAX_PULL, rawDy * 0.78);
+      currentDy = Math.min(MAX_PULL, rawDy * 0.82);
       drawCord(currentDy, 0);
-    });
+    }
 
     function finishPull(e) {
       if (!dragging) return;
       dragging = false;
       const pulledEnough = currentDy >= TRIGGER_PULL;
-      const wasClick = currentDy < 6;
+      const wasClick = currentDy < 8;
       if (pulledEnough || wasClick) {
         if (wasClick) {
-          // Give a tactile downward bounce on simple click
           currentDy = 24;
           drawCord(currentDy, 0);
         }
         toggleThemeFromLamp();
       }
       runSpringBack();
-      if (e && hitBtn.releasePointerCapture) {
+      if (e && e.currentTarget && e.currentTarget.releasePointerCapture) {
         try {
-          hitBtn.releasePointerCapture(e.pointerId);
+          e.currentTarget.releasePointerCapture(e.pointerId);
         } catch (_) {}
       }
     }
 
-    hitBtn.addEventListener('pointerup', finishPull);
-    hitBtn.addEventListener('pointercancel', finishPull);
+    // Bind drag & tap on BOTH the cord knob button AND the entire lamp zone so pulling/tapping ALWAYS works!
+    const dragTarget = lampZone || hitBtn;
+    dragTarget.addEventListener('pointerdown', beginDrag);
+    dragTarget.addEventListener('pointermove', moveDrag);
+    dragTarget.addEventListener('pointerup', finishPull);
+    dragTarget.addEventListener('pointercancel', finishPull);
+
     hitBtn.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -539,13 +498,18 @@
     if (!modal) return;
     isOpen = Boolean(flag);
     modal.classList.toggle('hidden', !isOpen);
-    modal.style.display = isOpen ? 'flex' : 'none';
+    modal.style.display = isOpen ? 'block' : 'none';
+    const r = ensureRobot3D();
     if (isOpen) {
+      modal.scrollTop = 0;
       renderAll();
-      // Brief welcome visor scan on open
-      activateVisorReveal(false);
+      if (r) {
+        r.start();
+        r.setUserId(data.name);
+        r.triggerScan(false);
+      }
     } else {
-      clearInterval(visorStreamTimer);
+      if (r) r.stop();
       deactivateVisorReveal();
     }
   }

@@ -25,6 +25,7 @@
   const state = {
     mode: 'home', // 'home' | 'academic' | 'cryptanalysis' | 'vault'
     activeAlgoId: 'caesar',
+    algoChosen: false,
     lastOutput: '',
     lastVaultCipher: '',
     lastVaultPlain: '',
@@ -456,6 +457,9 @@
       if (state.presenterMode) setPresenterMode(false);
     }
 
+    if (isAcademic) {
+      showAcademicPicker(!state.algoChosen);
+    }
     if (isCryptoHub) {
       switchHubTab(openGameTab ? 'codebreaker' : state.hubTab);
     }
@@ -474,6 +478,77 @@
   /* =========================================================================
    * Academic Lab: Sidebar & Algorithm Selection
    * ========================================================================= */
+
+  function showAcademicPicker(showPicker) {
+    const pickerEl = $('academicPickerView');
+    const wsEl = $('academicAlgoWorkspace');
+    if (pickerEl) pickerEl.classList.toggle('hidden', !showPicker);
+    if (wsEl) wsEl.classList.toggle('hidden', showPicker);
+  }
+
+  function renderQuickAlgorithmGrids() {
+    const hosts = [$('homeAlgoGridHost'), $('academicPickerHost')].filter(Boolean);
+    if (!hosts.length) return;
+
+    const groups = [
+      {
+        key: 'pickerCatClassical',
+        fallback: 'التشفير الكلاسيكي (التعويض والتبديل)',
+        ids: ['caesar', 'monoalphabetic', 'playfair', 'hill', 'vigenere', 'autokey', 'otp', 'railfence', 'rowtransposition'],
+      },
+      {
+        key: 'pickerCatModern',
+        fallback: 'التشفير الحديث (Symmetric)',
+        ids: ['sdes', 'aes_edu'],
+      },
+      {
+        key: 'pickerCatAsymHash',
+        fallback: 'المفتاح العام والتجزئة (Asymmetric & Hash)',
+        ids: ['rsa', 'sha256'],
+      },
+    ];
+
+    const html = groups
+      .map((grp) => {
+        const heading = tr(grp.key, null, grp.fallback);
+        const cards = grp.ids
+          .map((id) => {
+            const algo = Ciphers.get(id);
+            if (!algo) return '';
+            const loc = I18n ? I18n.getAlgoLocalized(algo) : algo;
+            return `
+              <button type="button" class="quick-algo-card" data-pick-algo="${escapeHtml(id)}">
+                <span class="quick-algo-name">${escapeHtml(loc.name)}</span>
+                <span class="quick-algo-en" dir="ltr">${escapeHtml(algo.englishName)}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="quick-algo-group">
+            <h3 class="quick-algo-group-title">${escapeHtml(heading)}</h3>
+            <div class="quick-algo-cards">${cards}</div>
+          </div>
+        `;
+      })
+      .join('');
+
+    hosts.forEach((host) => {
+      host.innerHTML = html;
+      host.querySelectorAll('[data-pick-algo]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const algoId = btn.getAttribute('data-pick-algo');
+          if (!algoId) return;
+          state.algoChosen = true;
+          selectAlgorithm(algoId);
+          switchMode('academic');
+          showAcademicPicker(false);
+          if (Sound) Sound.tick();
+        });
+      });
+    });
+  }
 
   function renderSidebar() {
     const container = $('sidebarCategories');
@@ -536,7 +611,9 @@
     container.querySelectorAll('.algo-nav-btn:not(:disabled)').forEach((btn) => {
       btn.addEventListener('click', () => {
         const algoId = btn.getAttribute('data-algo-id');
+        state.algoChosen = true;
         selectAlgorithm(algoId);
+        showAcademicPicker(false);
         setSidebarOpen(false);
       });
     });
@@ -2964,6 +3041,14 @@
       switchMode('academic');
       if (Sound) Sound.tick();
     });
+    const backPickerBtn = $('backToAlgoPickerBtn');
+    if (backPickerBtn) {
+      backPickerBtn.addEventListener('click', () => {
+        state.algoChosen = false;
+        showAcademicPicker(true);
+        if (Sound) Sound.tick();
+      });
+    }
     $('tabCryptanalysis').addEventListener('click', () => {
       switchMode('cryptanalysis');
       if (Sound) Sound.tick();
@@ -3109,6 +3194,7 @@
         syncSoundUI();
         setPresenterMode(state.presenterMode);
         renderSidebar();
+        renderQuickAlgorithmGrids();
         const curAlgo = Ciphers.get(state.activeAlgoId);
         if (curAlgo) applyAlgoLocalizedTexts(curAlgo);
         if (Stage && typeof Stage.refresh === 'function') Stage.refresh();
@@ -3560,7 +3646,9 @@
       Companion.attachPasswordPeeker($('vaultDecPassInput'), decToggle);
     }
     renderSidebar();
+    renderQuickAlgorithmGrids();
     selectAlgorithm('caesar');
+    showAcademicPicker(true);
     updatePlainStats();
     bindEvents();
 
